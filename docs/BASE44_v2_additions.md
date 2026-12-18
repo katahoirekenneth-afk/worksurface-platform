@@ -548,3 +548,7 @@ Review saved as `docs/REVIEW_mobius_integration.md`. Fixes 1–5:
 5. **Caption.** The Möbius half-twist is described as the rotation case β = iθ (θ = π/105: −1 at 105, +1 at 210); the real-β ledger telescopes without a sign change.
 
 Tested at 1280px and 400px: seal, trim the log, reload (still valid), tamper a sealed tx (check fails), publish settings (LCFG tx, chain valid), no page errors and no overflow on any tab.
+
+## v22 — Tab switch shows the tab (18/12/2026)
+
+On phones and short windows the tab content starts below the header and the next-step card, so a tab click looked as if nothing happened. A tab click now scrolls the tab bar to the top of the screen (when the content would otherwise be off-screen) and keeps the chosen tab button in view in the scrolling tab bar.

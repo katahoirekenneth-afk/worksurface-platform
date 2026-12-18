@@ -1117,7 +1117,10 @@ $('tmChip').addEventListener('click',()=>{if(TM){st.sel=TM.id;st.tab='sphere';re
 
 // ---------- Events ----------
 const selectTask=id=>{st.sel=+id;render()};
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){st.tab=b.dataset.tab;render()}});
+// After a tab change, bring the tab bar to the top of the screen: on phones and short windows the new tab's content
+// starts below the header and the next-step card, so the switch looked as if nothing had happened.
+function showTab(){const n=document.querySelector('.tabs');if(!n)return;const y=n.getBoundingClientRect().top+scrollY-8;if(scrollY<y-2&&n.getBoundingClientRect().bottom+160>innerHeight||scrollY>y+2)scrollTo({top:y,behavior:'smooth'})}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){st.tab=b.dataset.tab;render();b.scrollIntoView({block:'nearest',inline:'nearest'});showTab()}});
 $('nextBar').addEventListener('click',e=>{if(e.target.id==='doNext'){const t=sel();if(t)doAct(t,nextStep(t).act)}});
 $('bellBtn').addEventListener('click',()=>{const d=$('drawer');d.hidden=!d.hidden;$('bellBtn').setAttribute('aria-expanded',!d.hidden);if(!d.hidden){st.notes.forEach(n=>n.read=true);setTimeout(()=>{renderNotes();save()},1500)}});
 $('readAll').addEventListener('click',()=>{st.notes.forEach(n=>n.read=true);renderNotes();save()});
