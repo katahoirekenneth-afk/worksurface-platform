@@ -276,7 +276,7 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
       <div class="mv" role="group" aria-label="Quarter turns"><button id="spin">Pause spin</button><button data-mv="0,1">Turn XY</button><button data-mv="0,2">Turn XZ</button><button data-mv="1,2">Turn YZ</button><button data-mv="0,3">Turn XW</button><button data-mv="1,3">Turn YW</button><button data-mv="2,3">Turn ZW</button></div>
       <div class="cl" id="cellKey"></div>
       <h2 style="font-size:17px;margin-top:16px">Möbius csch/sech ledger closures</h2>
-      <p class="note">The band round the sphere is a Möbius strip of the selected task's ledger, one segment per ladder step. The orange half is each step's csch term (process ξ), the green half its sech term (outcome η); segments are filled up to the task's step, brighter where the term is larger. Because a Möbius strip has one side, the halves swap after one lap: the guide's 105-step cycle closes with sign −1, and only returns at 210. Start, step size and steps come from the Standards tab.</p>
+      <p class="note">The band round the sphere is a Möbius strip of the selected task's ledger, one segment per ladder step. The orange half is each step's csch term (process ξ), the green half its sech term (outcome η); segments are filled up to the task's step, brighter where the term is larger. The strip's half-twist pictures the guide's rotation case (β = iθ with θ = π/105): that cycle closes after 105 steps with sign −1, and returns with sign +1 after 210. The task's own ledger uses a real step β, so it does not change sign; it telescopes, and the readouts check that. Expected output follows the task's process level: an even share per step for routine work, a centred sech bell for new work. Start, step size and steps are the organization's shared ledger settings from Standards.</p>
       <div class="mv"><button id="mobOn">Hide Möbius band</button></div>
       <div class="ro" id="mobRo" style="margin-top:10px"></div>
       <p class="note" id="mobOrg" style="margin-top:8px"></p>
@@ -454,6 +454,8 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
     <p class="note">A hash-linked, append-only registry of the work value ledger. Every member rebuilds it from the shared records, so everyone gets the same chain and can check it. Block 0 is the organization's registration from Start. Each later block holds one day's transactions: csch/sech ledger entries as tasks climb the 105 steps, evidence, verifications, WVU mints and voids. Each block carries the SHA-256 hash of the one before, a Merkle root of its transactions and the running totals. It is a verifiable registry inside this platform, not a public cryptocurrency: WVU stay non-transferable.</p>
     <div class="ro" id="chRo" style="margin-top:10px"></div>
     <ul class="chk" id="chChk" style="margin-top:10px"></ul>
+    <div class="tools" style="margin-top:8px"><button id="chSeal">Seal closed days</button></div>
+    <p class="note" id="chSealN"></p>
     <h3 style="margin:16px 0 6px;font-size:16px">Blocks, newest first <span class="note">· tap a block to see its transactions</span></h3>
     <div class="scroll"><table class="vt" id="chBlk"></table></div>
     <div class="tools" style="margin-top:8px"><button id="chMore">Show more blocks</button><button id="chCopy">Copy the registry as JSON</button></div>
@@ -636,6 +638,8 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
       <label>Steps N<input id="lgN" type="number" step="1" min="1" value="105"></label>
       <label>Scale K<input id="lgK" type="number" step="1" min="0" value="100"></label>
     </form>
+    <div class="tools" style="margin-top:8px"><button id="lgPub" class="pri">Make these the organization's ledger settings</button><button id="lgRst">Back to the shared settings</button></div>
+    <p class="note" id="lgSh"></p>
     <div class="ro" id="lgRo"></div>
     <h3 style="margin:16px 0 6px;font-size:16px">Guide section 8 checks, run live</h3>
     <ul class="chk" id="lgChk"></ul>
@@ -988,11 +992,17 @@ function drawSbDial(){const c=$('sbDial'),W=c.clientWidth,H=c.clientHeight,d=dev
 // ---------- Möbius csch/sech ledger closures on the tesseract ----------
 // Each task runs the guide's ledger over the 105 ladder steps: step n adds a csch term (process ξ) and a sech term (outcome η).
 // Partial sums telescope: Σξ = coth z₀ − coth zₙ and Ση = tanh zₙ − tanh z₀. The band is a Möbius strip: one side, so after 105 steps
-// the process and outcome halves swap (cycle closes with sign −1) and only after 210 do they return (sign +1).
+// the halves swap. That picture is the rotation case β = iθ (θ = π/105: sign −1 at 105, +1 at 210); a real-β ledger does not change sign.
 let MOBON=true;
-const mobP=()=>({z0:+($('lgZ')&&$('lgZ').value)||0.5,b:+($('lgB')&&$('lgB').value)||0.05,N:Math.max(1,Math.round(+($('lgN')&&$('lgN').value)||105))});
-function mobTask(t){const{z0,b,N}=mobP(),n=Math.max(0,Math.min(N,Math.round(stepOf(t)*N/105))),P=mobLedger(z0,b,n),F=mobLedger(z0,b,N),tg=+t.target||0,Kt=F.co>0?tg/F.co:0,exp=Kt*P.co,dn=+t.done||0;
-  const res=Math.max(Math.abs(P.sx-P.cp),Math.abs(P.se-P.co));return{n,N,z0,b,P,F,Kt,exp,dn,res,closes:res<1e-9,full:n>=N,share:F.co>0?P.co/F.co:0,ahead:dn>=exp}}
+// Ledger settings are shared: config/ledger (editors publish from Standards), so every member hashes the same registry.
+const mobP=()=>{const c=st.lcfg||{};return{z0:+c.z0||0.5,b:+c.b||0.05,N:Math.max(1,Math.round(+c.N||105))}};
+// Expected output by now follows the task's process level (review fix 1). The real-β outcome share is front-loaded
+// (about a third by step 5), so it is kept as a readout only. Routine work expects an even share n/N; new work expects
+// a centred sech bell: cumulative (tanh zₙ − tanh z₀) ÷ (tanh z_N − tanh z₀) with z₀ = −3 and step 6/N.
+const ebell=(n,N)=>{const za=-3,bs=6/N;return(Math.tanh(za+n*bs)-Math.tanh(za))/(Math.tanh(za+N*bs)-Math.tanh(za))};
+function mobTask(t){const{z0,b,N}=mobP(),n=Math.max(0,Math.min(N,Math.round(stepOf(t)*N/105))),P=mobLedger(z0,b,n),F=mobLedger(z0,b,N),tg=+t.target||0,Kt=F.co>0?tg/F.co:0,dn=+t.done||0;
+  const pl=procLevel(prof(t)),shape=pl.model==='sech'?'sech':'flat',eshare=shape==='flat'?n/N:ebell(n,N),exp=tg*eshare;
+  const res=Math.max(Math.abs(P.sx-P.cp),Math.abs(P.se-P.co));return{n,N,z0,b,P,F,Kt,exp,dn,res,closes:res<1e-9,full:n>=N,share:F.co>0?P.co/F.co:0,eshare,shape,pl,ahead:dn>=exp}}
 function drawMobius(g,W,H,cx,cy,Rm,M){const t=sel();if(!t||!MOBON)return null;const L=mobTask(t),{z0,b,N}=L,w=Rm*.24,tilt=1.05,spin=Math.atan2(M[1][0],M[0][0]),ct=Math.cos(tilt),stl=Math.sin(tilt);
   const pt=(u,v)=>{const r=Rm+v*Math.cos(u/2),x=r*Math.cos(u+spin),y=r*Math.sin(u+spin),z=v*Math.sin(u/2);return[cx+x,cy+y*ct-z*stl,y*stl+z*ct]};
   const tx=Array.from({length:N},(_,k)=>{const a=z0+k*b,c=a+b;return[Math.sinh(b)/(Math.sinh(a)*Math.sinh(c)),Math.sinh(b)/(Math.cosh(a)*Math.cosh(c))]}),mx=Math.max(...tx.map(x=>x[0])),me=Math.max(...tx.map(x=>x[1]));
@@ -1005,17 +1015,17 @@ function drawMobius(g,W,H,cx,cy,Rm,M){const t=sel();if(!t||!MOBON)return null;co
   const lab=`step ${L.n}/${N}`;g.strokeText(lab,m[0]+8,m[1]-6);g.fillStyle=css('--ink');g.fillText(lab,m[0]+8,m[1]-6);g.textAlign='center';return L}
 function renderMob(){const t=sel(),el=$('mobRo');if(!el)return;$('mobOn').textContent=MOBON?'Hide Möbius band':'Show Möbius band';if(!t){el.innerHTML='';return}const L=mobTask(t),u=unitOfT(t);
   el.innerHTML=[[`${L.n} of ${L.N}`,'Ledger step (from the ladder)'],[L.P.sx.toFixed(6),`Σ csch, process ξ to step ${L.n}`],[L.P.cp.toFixed(6),'coth z₀ − coth zₙ (closed form)'],[L.P.se.toFixed(6),`Σ sech, outcome η to step ${L.n}`],[L.P.co.toFixed(6),'tanh zₙ − tanh z₀ (closed form)'],
-    [L.res<1e-12?'< 1e-12':L.res.toExponential(1),L.closes?'Telescoping residual ✓ ledger closes':'Telescoping residual ✗'],[pct(L.share),'Share of the full outcome ledger reached'],[`${nf(L.exp,1)} ${u}`,`Ledger-expected output by now (K = ${nf(L.Kt,1)})`],[`${nf(L.dn,0)} ${u}`,L.ahead?'Counted: at or ahead of the ledger ✓':'Counted: behind the ledger'],[L.P.R?L.P.R.toFixed(4):'—','Conversion R = Ση ÷ Σξ']]
+    [L.res<1e-12?'< 1e-12':L.res.toExponential(1),L.closes?'Telescoping residual ✓ ledger closes':'Telescoping residual ✗'],[pct(L.share),'Share of the guide\'s outcome ledger Ση reached (real β, front-loaded)'],[`${nf(L.exp,1)} ${u}`,`Expected output by now: ${pct(L.eshare)} of target, ${L.shape==='flat'?'routine work, even share per step':'new work, centred sech bell'} (${L.pl.label})`],[`${nf(L.dn,0)} ${u}`,L.ahead?'Counted: at or ahead of the ledger ✓':'Counted: behind the ledger'],[L.P.R?L.P.R.toFixed(4):'—','Conversion R = Ση ÷ Σξ']]
     .map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
-  const all=st.tasks.map(mobTask);$('mobOrg').textContent=`Across all ${all.length} tasks: ${all.filter(x=>x.closes).length} ledgers close by telescoping, ${all.filter(x=>x.full).length} have reached step ${mobP().N}, and ${all.filter(x=>x.ahead).length} have counted at or above their ledger-expected output. With the guide's 105-step cycle the band closes with sign −1 at step 105 (process and outcome sides swap) and returns with sign +1 at 210.`}
+  const all=st.tasks.map(mobTask);$('mobOrg').textContent=`Across all ${all.length} tasks: ${all.filter(x=>x.closes).length} ledgers close by telescoping, ${all.filter(x=>x.full).length} have reached step ${mobP().N}, and ${all.filter(x=>x.ahead).length} have counted at or above their ledger-expected output. Expected output follows each task's process level (${all.filter(x=>x.shape==='flat').length} routine, ${all.filter(x=>x.shape==='sech').length} new). The band's half-twist is the rotation case β = iθ, θ = π/105: sign −1 at 105, +1 at 210; the real-β ledgers here telescope without a sign change.`}
 
 // ---------- Blockchain registry inside the tesseract ----------
 // The tesseract's 16 vertices hold the latest 16 blocks in Gray-code order (i XOR i>>1): consecutive codes differ in one bit,
 // so each block links to the one before along a real tesseract edge and the chain walks a Hamiltonian path through the 4D cube.
 let CHON=true;
-const grayV=i=>i^(i>>1),BCOL={REG:'--ink',MINT:'--warn',VOID:'--bad',STEP:'--acc',EVID:'--ok',VERIFY:'--ok'};
-function blkType(b){const c={};b.tx.forEach(x=>c[x.type]=(c[x.type]||0)+1);return['REG','VOID','MINT','VERIFY','EVID','STEP'].find(k=>c[k])||'STEP'}
-function drawChainTes(g,P){if(!CHON||!CHAIN)return;const B=CHAIN.blocks,k0=Math.max(0,B.length-16),vis=B.slice(k0),t=sel(),ok=CHAIN.linkOK&&CHAIN.telOK&&CHAIN.taskOK&&CHAIN.wvuOK;
+const grayV=i=>i^(i>>1),BCOL={REG:'--ink',LCFG:'--ink',MINT:'--warn',VOID:'--bad',STEP:'--acc',EVID:'--ok',VERIFY:'--ok'};
+function blkType(b){const c={};b.tx.forEach(x=>c[x.type]=(c[x.type]||0)+1);return['REG','LCFG','VOID','MINT','VERIFY','EVID','STEP'].find(k=>c[k])||'STEP'}
+function drawChainTes(g,P){if(!CHON||!CHAIN)return;const B=CHAIN.blocks,k0=Math.max(0,B.length-16),vis=B.slice(k0),t=sel(),ok=CHAIN.ok;
   g.lineCap='round';for(let j=1;j<vis.length;j++){const a=P[grayV(j-1)],b=P[grayV(j)];g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.strokeStyle=ok?css('--warn'):css('--bad');g.globalAlpha=.85;g.lineWidth=4;g.stroke();g.globalAlpha=1}
   const pulse=.5+.5*Math.sin(performance.now()/300);
   vis.forEach((b,j)=>{const p=P[grayV(j)],tip=j===vis.length-1,mine=t&&b.tx.some(x=>x.ref==='t'+t.id||x.taskId===t.id||(x.type==='MINT'&&x.task===t.name)),r=tip?7:5;
@@ -1023,7 +1033,7 @@ function drawChainTes(g,P){if(!CHON||!CHAIN)return;const B=CHAIN.blocks,k0=Math.
     g.beginPath();g.arc(p[0],p[1],r,0,7);g.fillStyle=css(BCOL[blkType(b)]);g.fill();if(mine){g.strokeStyle=css('--ink');g.lineWidth=2;g.stroke()}
     g.font='600 11px "Geist Mono",monospace';g.textAlign='left';g.lineJoin='round';g.strokeStyle=css('--panel');g.lineWidth=3;g.strokeText('#'+b.i,p[0]+r+2,p[1]-r);g.fillStyle=css('--ink');g.fillText('#'+b.i,p[0]+r+2,p[1]-r)});g.textAlign='center';g.lineCap='butt'}
 function renderChainTes(){const el=$('tcRo');if(!el)return;$('tcOn').textContent=CHON?'Hide chain':'Show chain';const C=CHAIN;if(!C){el.innerHTML='<div><b>…</b><span>Building the registry</span></div>';return}
-  const B=C.blocks,tip=B[B.length-1],ok=C.linkOK&&C.telOK&&C.taskOK&&C.wvuOK,t=sel(),k0=Math.max(0,B.length-16);
+  const B=C.blocks,tip=B[B.length-1],ok=C.ok,t=sel(),k0=Math.max(0,B.length-16);
   el.innerHTML=[[`#${B[k0].i}–#${tip.i}`,`Blocks on the tesseract (${B.length} in all)`],[tip.hash.slice(0,12)+'…','Tip hash'],[ok?'✓ valid':'✗ check Work value',`Chain verification`],[tip.state.xi.toFixed(4)+' · '+tip.state.eta.toFixed(4),'Σ csch ξ · Σ sech η on the chain'],[nf(tip.state.wvu,2),'WVU live on the chain'],[Object.keys(C.H).length,'Registered holders']]
     .map(([b,s])=>`<div><b>${esc(String(b))}</b><span>${esc(s)}</span></div>`).join('');
   const mine=t?B.flatMap(b=>b.tx.filter(x=>x.ref==='t'+t.id||(x.type==='MINT'&&x.task===t.name)||(x.type==='EVID'&&x.who===t.name)).map(x=>[b,x])):[];
@@ -1035,7 +1045,7 @@ function renderChainTes(){const el=$('tcRo');if(!el)return;$('tcOn').textContent
 function sbChainRows(){const C=CHAIN;if(!C)return null;const rec={};C.blocks.forEach(b=>b.tx.forEach(x=>{const id=x.type==='STEP'?+String(x.ref).slice(1):x.type==='MINT'||x.type==='VOID'?((st.wvu||[]).find(c=>'c'+c.serial===x.ref)||{}).taskId:x.type==='EVID'?((st.backing||[]).find(q=>q.id===x.ref)||{}).taskId:null;if(id==null)return;
     const r=rec[id]=rec[id]||{blocks:new Set(),xi:0,eta:0,s1:0,n:0,wvu:0,certs:0};r.blocks.add(b.i);r.n++;if(x.type==='STEP'){r.xi+=x.xi;r.eta+=x.eta;r.s1=Math.max(r.s1,x.s1)}if(x.type==='MINT'){r.wvu+=x.wvu;r.certs++}if(x.type==='VOID'){r.wvu-=x.wvu;r.certs--}}));return rec}
 function renderSbChain(){if(!$('sbChRo'))return;const C=CHAIN;if(!C){$('sbChRo').innerHTML='<div><b>…</b><span>Building the registry</span></div>';return}
-  const B=C.blocks,tip=B[B.length-1],ok=C.linkOK&&C.telOK&&C.taskOK&&C.wvuOK,rec=sbChainRows(),ev=sbEval(),K=sbLinks(ev),rk=ev.map((e,x)=>({...e,x})).sort((a,b)=>b.score-a.score),SY=SBS;
+  const B=C.blocks,tip=B[B.length-1],ok=C.ok,rec=sbChainRows(),ev=sbEval(),K=sbLinks(ev),rk=ev.map((e,x)=>({...e,x})).sort((a,b)=>b.score-a.score),SY=SBS;
   const lag=rk.filter(q=>stepOf(q.t)>((rec[q.t.id]||{}).s1||0)).length;
   $('sbChRo').innerHTML=[[B.length,'Blocks, genesis included'],[tip.hash.slice(0,12)+'…','Tip hash'],[ok?'✓ valid':'✗ see Work value','Chain verification'],[nf(tip.state.wvu,2),'WVU live on the chain'],[`${rk.length-lag} of ${rk.length}`,'Tasks whose progress is fully on the chain'],[K.count,'Lmn modules']].map(([b,s])=>`<div><b>${esc(String(b))}</b><span>${esc(s)}</span></div>`).join('');
   $('sbChT').innerHTML='<thead><tr><th>Rank · task</th><th>Chain held</th><th>Blocks</th><th>Step now · on chain</th><th>Σ csch ξ · Σ sech η</th><th>Certificates · WVU</th><th>Next on the chain</th></tr></thead><tbody>'+rk.map((q,i)=>{const r=rec[q.t.id]||{blocks:new Set(),xi:0,eta:0,s1:0,n:0,wvu:0,certs:0},sp=stepOf(q.t),M=mintReady(q.t);
@@ -1044,7 +1054,7 @@ function renderSbChain(){if(!$('sbChRo'))return;const C=CHAIN;if(!C){$('sbChRo')
   const mods={};rk.forEach(q=>{const m=K.mod[q.x],r=rec[q.t.id]||{xi:0,eta:0,wvu:0,n:0};(mods[m]=mods[m]||{n:0,xi:0,eta:0,wvu:0,tx:0,held:0,names:[]});const o=mods[m];o.n++;o.xi+=r.xi;o.eta+=r.eta;o.wvu+=r.wvu;o.tx+=r.n;o.held+=q.held;o.names.push(q.t.name)});
   $('sbChM').innerHTML='<thead><tr><th>Lmn module</th><th>Tasks</th><th>Links held</th><th>Chain entries</th><th>Σ csch ξ</th><th>Σ sech η</th><th>WVU live</th></tr></thead><tbody>'+Object.entries(mods).map(([m,o])=>`<tr><td>Module ${+m+1}<br><span class="note">${esc(o.names.slice(0,3).join(', '))}${o.names.length>3?' …':''}</span></td><td class="r">${o.n}</td><td class="r">${o.held} of ${o.n*3}</td><td class="r">${o.tx}</td><td class="r mono">${o.xi.toFixed(4)}</td><td class="r mono">${o.eta.toFixed(4)}</td><td class="r">${nf(o.wvu,2)}</td></tr>`).join('')+'</tbody>'}
 // mini chain on the Switchboard dial: the latest 12 blocks as linked squares across the lower arc
-function drawSbChainArc(g,W,H){if(!CHAIN)return;const B=CHAIN.blocks,vis=B.slice(-12),n=vis.length,cx=W/2,cy=H/2,R=(Math.min(W,H)/2-36)*.62,t=sel(),ok=CHAIN.linkOK&&CHAIN.telOK&&CHAIN.taskOK&&CHAIN.wvuOK;if(!n)return;
+function drawSbChainArc(g,W,H){if(!CHAIN)return;const B=CHAIN.blocks,vis=B.slice(-12),n=vis.length,cx=W/2,cy=H/2,R=(Math.min(W,H)/2-36)*.62,t=sel(),ok=CHAIN.ok;if(!n)return;
   const ang=j=>Math.PI*(n===1?.5:.82-.64*j/(n-1)),pos=vis.map((b,j)=>[cx+Math.cos(ang(j))*R,cy+Math.sin(ang(j))*R]);
   g.beginPath();pos.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=ok?css('--warn'):css('--bad');g.lineWidth=2.5;g.globalAlpha=.8;g.stroke();g.globalAlpha=1;
   vis.forEach((b,j)=>{const[x,y]=pos[j],s=j===n-1?8:6,mine=t&&b.tx.some(q=>q.ref==='t'+t.id||(q.type==='MINT'&&q.task===t.name));g.fillStyle=css(BCOL[blkType(b)]);g.fillRect(x-s,y-s,2*s,2*s);if(mine){g.strokeStyle=css('--ink');g.lineWidth=2;g.strokeRect(x-s-1,y-s-1,2*s+2,2*s+2)}
@@ -1236,6 +1246,8 @@ async function flush(){if(pushing){push();return}pushing=true;
   sub(DB.collection('verify'),s=>{const v={};s.docs.forEach(d=>v[d.id]=d.data());st.verify=v;remote()});
   sub(DB.doc('config/org'),s=>{if(s.exists){st.org={...s.data()};OB=null}remote()});
   sub(DB.doc('config/calc'),s=>{if(s.exists){st.calc={...s.data()};if(!CDdirty)CD=null}remote()});
+  sub(DB.doc('config/ledger'),s=>{if(s.exists){st.lcfg={...s.data()};CHKEY=''}remote()});
+  sub(DB.doc('config/chain'),s=>{if(s.exists){st.seal={...s.data()};CHKEY=''}remote()});
   sub(DB.doc('config/wvu'),s=>{if(s.exists){st.cfg={...s.data()};if(!RDdirty)RD=null}remote()});
 })();
 $('dbImp').addEventListener('click',e=>{if(!e.target.closest('button')||!BACKUP)return;st.tasks=BACKUP.map(t=>({...t}));BACKUP=null;SY.empty=false;setDb('live');renderGrid();render();toast('Copying your tasks to the team database.')});
@@ -1567,6 +1579,7 @@ $('chCert').addEventListener('click',e=>{const b=e.target.closest('[data-chr]');
 $('chRcX').addEventListener('click',()=>{CHRC=null;renderChain()});
 $('chRcCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('chRcT').textContent);toast('Receipt copied.')}catch(e){toast('Copy was blocked here. Open the page on its own to copy.')}});
 $('chMore').addEventListener('click',()=>{CHSHOW+=12;renderChain()});
+$('chSeal').addEventListener('click',sealChain);
 $('chCopy').addEventListener('click',async()=>{const C=await buildChain();if(!C)return;try{await navigator.clipboard.writeText(JSON.stringify({blocks:C.blocks,holders:C.H},null,1));toast('Registry copied as JSON.')}catch(e){toast('Copy was blocked here. Open the page on its own to copy.')}});
 $('vRgSc').addEventListener('click',e=>{const b=e.target.closest('[data-vrg]');if(b){VRG=b.dataset.vrg;renderValue()}});
 ['vRg','obRgT','obRgP'].forEach(i=>$(i).addEventListener('click',e=>{const r=e.target.closest('[data-sel]');if(r){st.sel=+r.dataset.sel;render()}}));
@@ -1628,14 +1641,20 @@ $('sdApply').addEventListener('click',()=>{if(!canMint())return;const c={...JSON
 function mobLedger(z0,b,N){let sx=0,se=0;for(let n=0;n<N;n++){const a=z0+n*b,c=a+b;sx+=Math.sinh(b)/(Math.sinh(a)*Math.sinh(c));se+=Math.sinh(b)/(Math.cosh(a)*Math.cosh(c))}const zN=z0+N*b,coth=x=>1/Math.tanh(x);
   return{sx,se,cp:coth(z0)-coth(zN),co:Math.tanh(zN)-Math.tanh(z0),R:(Math.tanh(zN)-Math.tanh(z0))/(coth(z0)-coth(zN)),c:Math.exp(-2*b)}}
 function cycleChk(t0,t,N){let s=0;for(let n=0;n<N;n++){const a=t0+n*t,b=a+t;s+=Math.sin(t)/(Math.sin(a)*Math.sin(b))}const tr=N*t/Math.PI;return{s,closes:Math.abs(tr-Math.round(tr))<1e-9,sign:Math.round(tr)%2===0?1:-1}}
-function renderLedger2(){const z0=+$('lgZ').value||0.5,b=+$('lgB').value||0.05,N=Math.max(1,Math.round(+$('lgN').value||105)),K=+$('lgK').value||100,M=mobLedger(z0,b,N),t=sel();
+let LGDIRTY=false;
+function lgSync(){if(LGDIRTY)return;const P=mobP();$('lgZ').value=P.z0;$('lgB').value=P.b;$('lgN').value=P.N}
+function renderLedger2(){lgSync();const z0=+$('lgZ').value||0.5,b=+$('lgB').value||0.05,N=Math.max(1,Math.round(+$('lgN').value||105)),K=+$('lgK').value||100,M=mobLedger(z0,b,N),t=sel();
   $('lgRo').innerHTML=[[M.cp.toFixed(6),'Σ ξ process = coth z₀ − coth z_N'],[M.co.toFixed(6),'Σ η outcome = tanh z_N − tanh z₀'],[M.R.toFixed(4),'Conversion R'],[M.c.toFixed(4),'Contraction per step e^(−2β)'],[`${(K*M.cp).toFixed(1)} ± ${(1.96*Math.sqrt(K*M.cp)).toFixed(1)}`,'Expected process events (95%)'],[`${(K*M.co).toFixed(1)} ± ${(1.96*Math.sqrt(K*M.co)).toFixed(1)}`,'Expected outcome events (95%)'],
     [t?nf((+t.target||0)/M.co,1):'—',`K needed for ${t?esc(t.name)+"'s":'the'} target of ${t?nf(+t.target||0):'—'} outcomes`]].map(([v,s])=>`<div><b>${v}</b><span>${s}</span></div>`).join('');
   const V=mobLedger(0.5,0.05,105),c1=cycleChk(Math.PI/210,Math.PI/105,105),c2=cycleChk(Math.PI/210,Math.PI/105,210),coth=x=>1/Math.tanh(x),ms=(c,bb)=>(c*Math.cosh(bb)+Math.sinh(bb))/(c*Math.sinh(bb)+Math.cosh(bb)),tb=(l,a)=>Math.exp(-l+a*(1+Math.log(l/a)));
   const chk=[['Σ ξ = 1.163933153346',Math.abs(V.sx-1.163933153346)<1e-9&&Math.abs(V.sx-V.cp)<1e-12],['Σ η = 0.537862582758',Math.abs(V.se-0.537862582758)<1e-9&&Math.abs(V.se-V.co)<1e-12],['R = 0.462108',Math.abs(V.R-0.462108)<1e-6],['e^(−2β) = 0.904837',Math.abs(V.c-0.904837)<1e-6],
     ['Möbius step coth 0.5 → coth 0.55 = 1.997921',Math.abs(ms(coth(0.5),0.05)-coth(0.55))<1e-12],['Cycle θ = π/105 closes at 105 with sign −1',c1.closes&&c1.sign===-1&&Math.abs(c1.s)<1e-9],['Cycle closes at 210 with sign +1',c2.closes&&c2.sign===1&&Math.abs(c2.s)<1e-9],['Chernoff bound P(N ≥ 80; 53.8) ≈ 0.0039',Math.abs(tb(53.8,80)-0.0039)<5e-5]];
+  {const P=mobP(),c=st.lcfg,dif=+$('lgZ').value!==P.z0||+$('lgB').value!==P.b||+$('lgN').value!==P.N;$('lgSh').textContent=`Shared settings: z₀ ${P.z0}, step ${P.b}, ${P.N} steps${c&&c.publishedAt?`, set ${fd(c.publishedAt.slice(0,10))}${c.by?' by '+c.by:''}`:' (defaults from the guide)'}. The tesseract band, the Möbius readouts and the registry all use these.${dif?' You are exploring other values here: they change only this card until an editor makes them the organization\'s settings.':''}${canMint()?'':' Only editors can change the shared settings.'}`;$('lgPub').disabled=!canMint()||!dif}
   $('lgChk').innerHTML=chk.map(([l,ok])=>`<li><span class="${ok?'y':'x'}">${ok?'✓':'✗'}</span> ${l}</li>`).join('')}
-['lgZ','lgB','lgN','lgK'].forEach(id=>$(id).addEventListener('input',renderLedger2));
+['lgZ','lgB','lgN','lgK'].forEach(id=>$(id).addEventListener('input',()=>{if(id!=='lgK')LGDIRTY=true;renderLedger2()}));
+$('lgPub').addEventListener('click',()=>{if(!canMint())return;const c={z0:+$('lgZ').value||0.5,b:+$('lgB').value||0.05,N:Math.max(1,Math.round(+$('lgN').value||105)),publishedAt:new Date().toISOString(),by:ME||''};
+  if(dbState==='live')liveSet('config/ledger',c);st.lcfg=c;LGDIRTY=false;CHKEY='';toast(`Ledger settings shared: z₀ ${c.z0}, step ${c.b}, ${c.N} steps. The registry records the change as a settings transaction.`);render()});
+$('lgRst').addEventListener('click',()=>{LGDIRTY=false;renderLedger2()});
 
 // ================= WVU blockchain registry =================
 // A hash-linked, append-only registry rebuilt by every member from the shared records, so everyone derives the same chain and can check it.
@@ -1647,33 +1666,58 @@ let CHAIN=null,CHKEY='',CHBUSY=false,CHSHOW=8,CHOPEN=null;
 const cschT=(a,b)=>Math.sinh(b-a)/(Math.sinh(a)*Math.sinh(b)),sechT=(a,b)=>Math.sinh(b-a)/(Math.cosh(a)*Math.cosh(b));
 function mobSpan(s0,s1){const{z0,b,N}=mobP(),sc=N/105,n0=Math.round(s0*sc),n1=Math.round(s1*sc);let sx=0,se=0;for(let n=n0;n<n1;n++){const a=z0+n*b;sx+=cschT(a,a+b);se+=sechT(a,a+b)}
   const za=z0+n0*b,zb=z0+n1*b,coth=x=>1/Math.tanh(x);return{n0,n1,sx,se,cp:n1>n0?coth(za)-coth(zb):0,co:n1>n0?Math.tanh(zb)-Math.tanh(za):0}}
-function chainTx(){const T=[],last={};
+const dayKey=ts=>ts?new Date(+ts+3*3600e3).toISOString().slice(0,10):'undated'; // Kampala, UTC+3 (review fix 4)
+// Canonical JSON (sorted keys, undefined dropped): hashes survive a round trip through the shared database.
+const CJ=o=>Array.isArray(o)?'['+o.map(CJ).join(',')+']':o&&typeof o==='object'?'{'+Object.keys(o).filter(k=>o[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+CJ(o[k])).join(',')+'}':JSON.stringify(o);
+function chainTx(carry){const T=[],last={...(carry||{})};
   [...st.ledger].filter(e=>e.taskId!=null&&e.step!=null).sort((a,b)=>a.ts-b.ts).forEach(e=>{const p=last[e.taskId]==null?0:last[e.taskId];if(e.step>p){const m=mobSpan(p,e.step);
     T.push({ts:e.ts,type:'STEP',ref:'t'+e.taskId,who:e.task,s0:p,s1:e.step,xi:+m.sx.toFixed(12),eta:+m.se.toFixed(12),cp:+m.cp.toFixed(12),co:+m.co.toFixed(12)})}last[e.taskId]=Math.max(p,e.step)});
+  {const c=st.lcfg;if(c&&c.publishedAt)T.push({ts:Date.parse(c.publishedAt)||0,type:'LCFG',who:c.by||'',z0:+c.z0,b:+c.b,N:+c.N})}
   (st.backing||[]).forEach(b=>T.push({ts:+b.ts||0,type:'EVID',ref:b.id,who:(st.tasks.find(t=>t.id===b.taskId)||{}).name||'',cls:b.cls,ugx:+b.value||0,qty:+b.qty||0}));
   Object.entries(st.verify||{}).forEach(([id,v])=>{const b=(st.backing||[]).find(x=>x.id===id);T.push({ts:+v.ts||Date.parse(v.at)||(b?+b.ts+1:0),type:'VERIFY',ref:id,ok:!!(v.ok!=null?v.ok:v.verified!=null?v.verified:v.status==='verified')})});
   (st.wvu||[]).forEach(c=>{T.push({ts:Date.parse(c.at)||0,type:'MINT',ref:'c'+c.serial,who:c.holder,task:c.task,wvu:+c.wvu||0,ugx:+c.ugx||0,cert:c.hash});if(c.void)T.push({ts:Date.parse(c.voidAt||c.at)+1||0,type:'VOID',ref:'c'+c.serial,who:c.holder,wvu:+c.wvu||0})});
   return T.sort((a,b)=>a.ts-b.ts||a.type.localeCompare(b.type)||String(a.ref).localeCompare(String(b.ref)))}
 async function merkle(hs){if(!hs.length)return await sha('empty');let L=hs.slice();while(L.length>1){const N=[];for(let i=0;i<L.length;i+=2)N.push(await sha(L[i]+(L[i+1]||L[i])));L=N}return L[0]}
-async function buildChain(){const o=st.org||{},T=chainTx(),key=J([o.name,o.isic,o.size,o.district,o.at,(o.teams||[]).length,mobP(),T.length,T.length?T[T.length-1].ts:0,(st.wvu||[]).map(c=>c.hash+(c.void?'v':''))]);
+// Append-only (review fix 3): editors seal closed days into config/chain. Members re-verify every sealed block (transaction
+// hashes, Merkle roots, links, block hashes) and derive only what is not sealed yet. Each task's last sealed step carries
+// forward, so a trimmed activity log can never rewrite history. A record dated in a sealed day but not in it (a late or
+// amended record) goes into today's block, marked late.
+const sealOf=()=>{const L=st.seal;return L&&Array.isArray(L.blocks)&&L.blocks.length?L:null};
+async function buildChain(){const o=st.org||{},SL=sealOf(),carry={};
+  if(SL)SL.blocks.forEach(b=>b.tx.forEach(x=>{if(x.type==='STEP'){const id=String(x.ref).slice(1);carry[id]=Math.max(carry[id]||0,+x.s1||0)}}));
+  const T=chainTx(carry),key=J([o.name,o.isic,o.size,o.district,o.at,(o.teams||[]).length,mobP(),T.length,T.length?T[T.length-1].ts:0,(st.wvu||[]).map(c=>c.hash+(c.void?'v':'')),SL?SL.hash+SL.blocks.length:'',dayKey(Date.now())]);
   if(key===CHKEY&&CHAIN)return CHAIN;if(CHBUSY)return CHAIN;CHBUSY=true;
-  try{const P=mobP(),blocks=[];const gtx={type:'REG',org:o.name||'Unregistered desk',isic:o.isic||'',size:o.size||'',district:o.district||'',teams:(o.teams||[]).map(m=>m.name),at:o.at||'',ledger:{z0:P.z0,b:P.b,N:P.N,cycle:'105 steps, sign −1; 210 steps, sign +1'}};
-    const gh=await sha(J(gtx)),groot=await merkle([gh]),gst={xi:0,eta:0,wvu:0};
-    blocks.push({i:0,d:o.at?String(o.at).slice(0,10):'genesis',prev:'0'.repeat(64),root:groot,tx:[{...gtx,h:gh}],state:gst,hash:await sha(J([0,o.at||'',('0'.repeat(64)),groot,gst]))});
-    const byDay=new Map();T.forEach(x=>{const d=x.ts?new Date(x.ts).toISOString().slice(0,10):'undated';byDay.set(d,(byDay.get(d)||[]).concat([x]))});
-    let S={...gst};for(const[d,txs]of byDay){const hs=[];for(const x of txs){x.h=await sha(J(x));hs.push(x.h)}
+  try{const P=mobP(),Z='0'.repeat(64);let blocks=[],sealOK=true;const sealedH=new Set();
+    if(SL){blocks=SL.blocks.map(b=>({...b,tx:b.tx.map(x=>({...x}))}));
+      for(let i=0;i<blocks.length;i++){const b=blocks[i],hs=[];for(const x of b.tx){const{h,...r}=x,hh=await sha(CJ(r));if(hh!==h)sealOK=false;hs.push(hh);sealedH.add(hh)}
+        if(b.i!==i||b.prev!==(i?blocks[i-1].hash:Z)||await merkle(hs)!==b.root||await sha(CJ([b.i,b.d,b.prev,b.root,b.state]))!==b.hash)sealOK=false;b.sealed=true}}
+    else{const gtx={type:'REG',org:o.name||'Unregistered desk',isic:o.isic||'',size:o.size||'',district:o.district||'',teams:(o.teams||[]).map(m=>m.name),at:o.at||'',ledger:{z0:P.z0,b:P.b,N:P.N,cycle:'rotation case θ = π/105: 105 steps, sign −1; 210 steps, sign +1'}};
+      const gh=await sha(CJ(gtx)),groot=await merkle([gh]),gst={xi:0,eta:0,wvu:0},gd=o.at?String(o.at).slice(0,10):'genesis';
+      blocks.push({i:0,d:gd,prev:Z,root:groot,tx:[{...gtx,h:gh}],state:gst,hash:await sha(CJ([0,gd,Z,groot,gst]))})}
+    const sealN=SL?blocks.length:0,cut=SL&&blocks.length>1?blocks[blocks.length-1].d:'',inSeal=d=>!!SL&&(d==='undated'||(!!cut&&d<=cut)),today=dayKey(Date.now());
+    const byDay=new Map();let late=0;
+    for(const x of T){let d=dayKey(x.ts);if(inSeal(d)){if(sealedH.has(await sha(CJ(x))))continue;x.late=true;late++;d=today}byDay.set(d,(byDay.get(d)||[]).concat([x]))}
+    const days=[...byDay.keys()].sort((a,b)=>a==='undated'?-1:b==='undated'?1:a<b?-1:a>b?1:0);
+    let S={...blocks[blocks.length-1].state};for(const d of days){const txs=byDay.get(d),hs=[];for(const x of txs){x.h=await sha(CJ(x));hs.push(x.h)}
       txs.forEach(x=>{if(x.type==='STEP'){S.xi+=x.xi;S.eta+=x.eta}if(x.type==='MINT')S.wvu+=x.wvu;if(x.type==='VOID')S.wvu-=x.wvu});
       const st_={xi:+S.xi.toFixed(12),eta:+S.eta.toFixed(12),wvu:+S.wvu.toFixed(6)},prev=blocks[blocks.length-1].hash,root=await merkle(hs),i=blocks.length;
-      blocks.push({i,d,prev,root,tx:txs,state:st_,hash:await sha(J([i,d,prev,root,st_]))});S={...st_}}
-    // verification: links, Merkle roots, telescoping closure of every STEP, and state against the live records
+      blocks.push({i,d,prev,root,tx:txs,state:st_,hash:await sha(CJ([i,d,prev,root,st_]))});S={...st_}}
+    // verification: links, Merkle roots, telescoping closure of every STEP, contiguous task spans, and state against the live records
     let linkOK=true;for(let i=1;i<blocks.length;i++)if(blocks[i].prev!==blocks[i-1].hash)linkOK=false;
-    const steps=T.filter(x=>x.type==='STEP'),telOK=steps.every(x=>Math.abs(x.xi-x.cp)<1e-9&&Math.abs(x.eta-x.co)<1e-9);
+    const all=blocks.flatMap(b=>b.tx.map(x=>({x,b}))),steps=all.filter(q=>q.x.type==='STEP').map(q=>q.x),telOK=steps.every(x=>Math.abs(x.xi-x.cp)<1e-9&&Math.abs(x.eta-x.co)<1e-9);
     const live=(st.wvu||[]).filter(c=>!c.void).reduce((a,c)=>a+(+c.wvu||0),0),wvuOK=Math.abs(live-S.wvu)<1e-6;
-    const per={};steps.forEach(x=>{(per[x.ref]=per[x.ref]||{who:x.who,s1:0,xi:0,eta:0});per[x.ref].xi+=x.xi;per[x.ref].eta+=x.eta;per[x.ref].s1=Math.max(per[x.ref].s1,x.s1)});
-    const taskOK=Object.values(per).every(p=>{const m=mobSpan(0,p.s1);return Math.abs(m.cp-p.xi)<1e-9&&Math.abs(m.co-p.eta)<1e-9});
+    let lastCfg=-1;all.forEach((q,k)=>{if(q.x.type==='LCFG')lastCfg=k});
+    const per={};all.forEach((q,k)=>{const x=q.x;if(x.type!=='STEP')return;const p=(per[x.ref]=per[x.ref]||{who:x.who,s1:0,xi:0,eta:0,sp:[],before:false});p.xi+=x.xi;p.eta+=x.eta;p.s1=Math.max(p.s1,x.s1);p.sp.push([x.s0,x.s1]);if(k<lastCfg)p.before=true});
+    const taskOK=Object.values(per).every(p=>{let e=0;for(const[a,b]of p.sp.slice().sort((u,v)=>u[0]-v[0])){if(a!==e)return false;e=b}if(p.before)return true;const m=mobSpan(0,p.s1);return Math.abs(m.cp-p.xi)<1e-9&&Math.abs(m.co-p.eta)<1e-9});
     const H={};(st.wvu||[]).forEach(c=>{const k=String(c.holder).trim().toLowerCase();(H[k]=H[k]||{n:c.holder,w:0,u:0,c:0});if(!c.void){H[k].w+=+c.wvu||0;H[k].u+=+c.ugx||0;H[k].c++}});
     for(const k in H)H[k].addr='wvu1'+(await sha('holder:'+(o.name||'')+':'+k)).slice(0,20);
-    CHAIN={blocks,T,linkOK,telOK,taskOK,wvuOK,live,S,per,H,steps:steps.length};CHKEY=key}finally{CHBUSY=false}return CHAIN}
+    const open=blocks.filter(b=>!b.sealed&&(b.i===0||b.d==='undated'||b.d<today)).length;
+    CHAIN={blocks,T:all.map(q=>q.x).filter(x=>x.type!=='REG'),linkOK,telOK,taskOK,wvuOK,sealOK,ok:linkOK&&telOK&&taskOK&&wvuOK&&sealOK,sealN,cut,late,open,today,live,S,per,H,steps:steps.length};CHKEY=key}finally{CHBUSY=false}return CHAIN}
+async function sealChain(){if(!canMint())return;CHKEY='';const C=await buildChain();if(!C)return;if(!C.ok){toast('The chain does not verify: fix the failed check before sealing.');return}
+  let k=0;while(k<C.blocks.length&&(C.blocks[k].sealed||C.blocks[k].i===0||C.blocks[k].d==='undated'||C.blocks[k].d<C.today))k++;
+  if(k<=C.sealN){toast('Nothing new to seal: only closed days (before today, Kampala time) are sealed.');return}
+  const bl=C.blocks.slice(0,k).map(({sealed,...b})=>b),tip=bl[bl.length-1],seal={blocks:JSON.parse(J(bl)),hash:tip.hash,upTo:tip.d,at:new Date().toISOString(),by:ME||''};
+  if(dbState==='live')liveSet('config/chain',seal);st.seal=seal;CHKEY='';toast(`Sealed ${k-C.sealN} block${k-C.sealN===1?'':'s'} through ${tip.d==='genesis'||tip.d==='undated'?tip.d:fd(tip.d)}. Members now verify these blocks instead of rebuilding them.`);render()}
 
 // ---------- Mint certificates to the chain, and on-chain certificate receipts ----------
 // A mint writes the certificate (same rules as the mint form: step 105, nothing missing, verified evidence, reserve ratio ≥ 1, editor),
@@ -1696,18 +1740,20 @@ async function renderChainMint(C){if(!$('chMint'))return;const rows=st.tasks.map
   const L=await chainCerts(C);$('chCert').innerHTML='<thead><tr><th>Certificate</th><th>Holder · address</th><th>WVU · UGX</th><th>Block · position</th><th>Transaction hash</th><th>Merkle proof</th><th></th></tr></thead><tbody>'+(L.length?L.map(r=>`<tr${CHRC===r.x.ref?' class="sel"':''}${r.c.void?' style="opacity:.55"':''}><td class="mono">${esc(r.x.ref)}${r.c.void?'<br><span class="x">void</span>':''}</td><td>${esc(r.x.who)}<br><span class="note mono">${esc(r.addr)}</span></td><td class="r">${nf(r.x.wvu)}<br><span class="note">${ugx(r.x.ugx)}</span></td><td class="r">#${r.b.i} · ${r.i+1} of ${r.b.tx.length}</td><td class="mono">${esc(r.x.h.slice(0,12))}</td><td>${r.ok?'<span class="y">✓ in block</span>':'<span class="x">✗ failed</span>'}<br><span class="note">${r.path.length} ${r.path.length===1?'hash':'hashes'}</span></td><td><button data-chr="${esc(r.x.ref)}">Receipt</button></td></tr>`).join(''):'<tr><td colspan="7" class="note">No certificates on the chain yet. Mint one above when a task is ready.</td></tr>')+'</tbody>';
   const r=L.find(q=>q.x.ref===CHRC);$('chRc').hidden=!r;if(r){$('chRcT').textContent=receiptText(r)}}
 
-const TXL={REG:'Registration',STEP:'csch/sech ledger',EVID:'Evidence',VERIFY:'Verification',MINT:'WVU mint',VOID:'Void'};
-function txLine(x){if(x.type==='REG')return`${esc(x.org)} registered · ISIC ${esc(x.isic)} · ${esc(x.district)} · ${x.teams.length} teams · ledger z₀ ${x.ledger.z0}, step ${x.ledger.b}, N ${x.ledger.N}`;
+const TXL={REG:'Registration',LCFG:'Ledger settings',STEP:'csch/sech ledger',EVID:'Evidence',VERIFY:'Verification',MINT:'WVU mint',VOID:'Void'};
+function txLine(x){if(x.type==='LCFG')return`Shared ledger settings: z₀ ${x.z0}, step ${x.b}, N ${x.N}${x.who?' · by '+esc(x.who):''}`;if(x.type==='REG')return`${esc(x.org)} registered · ISIC ${esc(x.isic)} · ${esc(x.district)} · ${x.teams.length} teams · ledger z₀ ${x.ledger.z0}, step ${x.ledger.b}, N ${x.ledger.N}`;
   if(x.type==='STEP')return`${esc(x.who)} · steps ${x.s0}→${x.s1} · Σcsch ξ ${x.xi.toFixed(6)} vs coth closed form ${x.cp.toFixed(6)} ${Math.abs(x.xi-x.cp)<1e-9?'✓':'✗'} · Σsech η ${x.eta.toFixed(6)} vs tanh closed form ${x.co.toFixed(6)} ${Math.abs(x.eta-x.co)<1e-9?'✓':'✗'}`;
   if(x.type==='EVID')return`${esc(CLS[x.cls]||x.cls)} for ${esc(x.who)} · ${ugx(x.ugx)}${x.qty?' · '+nf(x.qty)+' units':''}`;if(x.type==='VERIFY')return`Evidence ${esc(x.ref)} ${x.ok?'verified':'rejected'}`;
   if(x.type==='MINT')return`${esc(x.ref)} · ${nf(x.wvu)} WVU (${ugx(x.ugx)}) to ${esc(x.who)} · ${esc(x.task)} · certificate ${esc(String(x.cert||'').slice(0,10))}`;return`${esc(x.ref)} voided · −${nf(x.wvu)} WVU from ${esc(x.who)}`}
-async function renderChain(){if(!$('chRo'))return;const C=await buildChain();if(!C)return;const B=C.blocks,tip=B[B.length-1],ok=C.linkOK&&C.telOK&&C.taskOK&&C.wvuOK;
+async function renderChain(){if(!$('chRo'))return;const C=await buildChain();if(!C)return;const B=C.blocks,tip=B[B.length-1],ok=C.ok;
   $('chRo').innerHTML=[[B.length,'Blocks, genesis included'],[C.T.length+1,'Transactions'],[tip.hash.slice(0,12)+'…','Tip hash'],[nf(tip.state.wvu,2),'WVU live on the chain'],[tip.state.xi.toFixed(6),'Σ csch, process ξ'],[tip.state.eta.toFixed(6),'Σ sech, outcome η'],[Object.keys(C.H).length,'Registered holders'],[ok?'✓ valid':'✗ check below','Chain verification']].map(([b,s])=>`<div><b>${esc(String(b))}</b><span>${esc(s)}</span></div>`).join('');
-  $('chChk').innerHTML=[[C.linkOK,'Every block links to the hash of the block before it'],[C.telOK,`All ${C.steps} csch/sech entries close: Σcsch = coth z_a − coth z_b and Σsech = tanh z_b − tanh z_a`],[C.taskOK,'Each task\'s entries add up to its whole ledger from step 0 (telescoping closure)'],[C.wvuOK,`WVU on the chain (${nf(C.S.wvu,2)}) equals live certificates (${nf(C.live,2)})`]].map(([o,l])=>`<li><span class="${o?'y':'x'}">${o?'✓':'✗'}</span> ${l}</li>`).join('');
+  $('chChk').innerHTML=[[C.linkOK,'Every block links to the hash of the block before it'],[C.telOK,`All ${C.steps} csch/sech entries close: Σcsch = coth z_a − coth z_b and Σsech = tanh z_b − tanh z_a`],[C.taskOK,'Each task\'s entries add up to its whole ledger from step 0 (telescoping closure)'],[C.wvuOK,`WVU on the chain (${nf(C.S.wvu,2)}) equals live certificates (${nf(C.live,2)})`],[C.sealOK,C.sealN?`${C.sealN} sealed blocks re-verified: transaction hashes, Merkle roots, links and block hashes`:'No blocks sealed yet: the whole chain is rebuilt from the records']].map(([o,l])=>`<li><span class="${o?'y':'x'}">${o?'✓':'✗'}</span> ${l}</li>`).join('');
   const show=B.slice().reverse().slice(0,CHSHOW);
   $('chBlk').innerHTML='<thead><tr><th>Block</th><th>Date</th><th>Transactions</th><th>Σ ξ · Σ η · WVU</th><th>Merkle root</th><th>Hash · previous</th></tr></thead><tbody>'+show.map(b=>{const ty={};b.tx.forEach(x=>ty[x.type]=(ty[x.type]||0)+1);
-    return`<tr data-blk="${b.i}" style="cursor:pointer"${CHOPEN===b.i?' class="sel"':''}><td class="r">#${b.i}</td><td>${b.d==='genesis'||b.d==='undated'?b.d:fd(b.d)}</td><td>${Object.entries(ty).map(([k,v])=>`${v} ${TXL[k]}`).join(', ')}</td><td class="r mono">${b.state.xi.toFixed(4)} · ${b.state.eta.toFixed(4)} · ${nf(b.state.wvu,2)}</td><td class="mono">${b.root.slice(0,10)}</td><td class="mono">${b.hash.slice(0,10)}<br><span class="note">${b.prev.slice(0,10)}</span></td></tr>`+(CHOPEN===b.i?`<tr><td colspan="6"><ul class="chk">${b.tx.map(x=>`<li><b class="mono">${x.type}</b> ${txLine(x)} <span class="note mono">${String(x.h).slice(0,10)}</span></li>`).join('')}</ul></td></tr>`:'')}).join('')+'</tbody>';
+    return`<tr data-blk="${b.i}" style="cursor:pointer"${CHOPEN===b.i?' class="sel"':''}><td class="r">#${b.i}</td><td>${b.d==='genesis'||b.d==='undated'?b.d:fd(b.d)}${b.sealed?'<br><span class="note">sealed</span>':''}</td><td>${Object.entries(ty).map(([k,v])=>`${v} ${TXL[k]}`).join(', ')}</td><td class="r mono">${b.state.xi.toFixed(4)} · ${b.state.eta.toFixed(4)} · ${nf(b.state.wvu,2)}</td><td class="mono">${b.root.slice(0,10)}</td><td class="mono">${b.hash.slice(0,10)}<br><span class="note">${b.prev.slice(0,10)}</span></td></tr>`+(CHOPEN===b.i?`<tr><td colspan="6"><ul class="chk">${b.tx.map(x=>`<li><b class="mono">${x.type}</b> ${x.late?'<span class="note">late or amended</span> ':''}${txLine(x)} <span class="note mono">${String(x.h).slice(0,10)}</span></li>`).join('')}</ul></td></tr>`:'')}).join('')+'</tbody>';
   $('chMore').hidden=B.length<=CHSHOW;
+  $('chSealN').textContent=(C.sealN?`Sealed through ${(d=>d==='genesis'||d==='undated'?d:fd(d))(C.blocks[C.sealN-1].d)} (${C.sealN} blocks, ${st.seal.by?'by '+st.seal.by+', ':''}${fd(String(st.seal.at).slice(0,10))}). `:'Nothing sealed yet. ')+(C.open?`${C.open} closed ${C.open===1?'day is':'days are'} waiting to be sealed. `:'Every closed day is sealed. ')+(C.late?`${C.late} late or amended ${C.late===1?'record is':'records are'} in today's block. `:'')+'Days close at midnight Kampala time (UTC+3).'+(canMint()?'':' Only editors can seal.');
+  $('chSeal').disabled=!canMint()||!C.open;
   const hs=Object.values(C.H).sort((a,b)=>b.w-a.w);$('chReg').innerHTML='<thead><tr><th>Registry address</th><th>Holder</th><th>Certificates</th><th>WVU</th><th>UGX at mint</th></tr></thead><tbody>'+(hs.length?hs.map(h=>`<tr><td class="mono">${h.addr}</td><td>${esc(h.n)}</td><td class="r">${h.c}</td><td class="r">${nf(h.w)}</td><td class="r">${ugx(h.u)}</td></tr>`).join(''):'<tr><td colspan="5" class="note">No holders yet: an address is registered with a holder\'s first WVU certificate.</td></tr>')+'</tbody>';
   renderChainMint(C);if($('obChain'))renderStartLedger(C)}
 function renderStartLedger(C){const g=C.blocks[0],P=mobP();

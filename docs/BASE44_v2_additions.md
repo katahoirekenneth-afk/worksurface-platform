@@ -536,3 +536,15 @@ The Switchboard's performance rank (from the work) is shown beside it.
 
   - a roll-up by Lmn module: tasks, links held, chain entries, Σξ, Ση and live WVU.
 - **Dial:** the latest 12 blocks are drawn as linked squares across the lower arc, coloured by block type. The path is gold when the chain is valid and red when it isn't. Squares holding the selected task's entries are outlined.
+
+## v21 — Möbius integration review fixes (18/12/2026)
+
+Review saved as `docs/REVIEW_mobius_integration.md`. Fixes 1–5:
+
+1. **Expected output by process level.** `mobTask` now expects `target × n/N` for routine (flat) work and a centred sech bell for new work: `(tanh(−3 + 6n/N) − tanh(−3)) ÷ (tanh 3 − tanh(−3))`. The guide's real-β outcome share Ση stays as a readout, labelled front-loaded.
+2. **Shared ledger settings.** `mobP()` reads `st.lcfg`, kept in editor-only `config/ledger` (`{z0, b, N, publishedAt, by}`). Standards inputs are for exploring; editors use "Make these the organization's ledger settings". A change is recorded on the chain as an `LCFG` transaction.
+3. **Append-only sealing.** Editors use "Seal closed days" to store the verified chain prefix in editor-only `config/chain` (`{blocks, hash, upTo, at, by}`). Members re-verify every sealed block (tx hashes, Merkle roots, links, block hashes) and derive only unsealed records. Each task's last sealed step carries forward, so trimming the 400-entry activity log no longer rewrites history. Records dated in a sealed day but not in the seal go into today's block, marked "late or amended". Hashing uses canonical JSON (sorted keys) so it survives the database round trip. New check: sealed blocks re-verified. Task check is now "spans contiguous from step 0" plus closed-form sums when the settings have not changed since.
+4. **Kampala days.** Blocks are keyed by UTC+3 date (`dayKey`).
+5. **Caption.** The Möbius half-twist is described as the rotation case β = iθ (θ = π/105: −1 at 105, +1 at 210); the real-β ledger telescopes without a sign change.
+
+Tested at 1280px and 400px: seal, trim the log, reload (still valid), tamper a sealed tx (check fails), publish settings (LCFG tx, chain valid), no page errors and no overflow on any tab.
