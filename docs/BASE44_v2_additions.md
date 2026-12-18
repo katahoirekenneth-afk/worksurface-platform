@@ -519,3 +519,20 @@ The Switchboard's performance rank (from the work) is shown beside it.
   - The Receipt button opens an on-chain receipt with the block hash, transaction hash, Merkle root, Merkle proof (sibling hashes with L/R sides), proof check, certificate hash, previous certificate and void status. It can be copied as text.
 - **Merkle proof:** at each level, the sibling is the neighbour hash, or the hash itself when it is the odd last one. Hashing along the path, L: sibling+current or R: current+sibling, must reproduce the block root.
 - **Tested end to end:** evidence submitted, verified, minted to the chain, receipt proof valid, holder registered, then voided. After the void, chain WVU and live certificates were both 0 and all checks passed.
+
+## v20 — Blockchain registry on the Switchboard
+- **New Switchboard card, "Blockchain registry on the Switchboard":**
+  - read-outs: blocks, tip hash, verification, live WVU, how many tasks have their progress fully on the chain, and the number of Lmn modules;
+  - a table in Switchboard rank order with these columns:
+
+    | Column | Shows |
+    |---|---|
+    | Chain held | The i>Σ>j>k links, green when held |
+    | Blocks | Which blocks hold the task's entries |
+    | Step now · on chain | The ladder step against the last STEP recorded; a red dot means progress not yet on the chain |
+    | Σcsch ξ · Σsech η | The task's ledger entries on the chain |
+    | Certificates · WVU | Certificates and WVU on the chain |
+    | Next on the chain | Mint to the chain (runs mintToChain and opens Work value), log progress, the missing gate, or steps still to climb |
+
+  - a roll-up by Lmn module: tasks, links held, chain entries, Σξ, Ση and live WVU.
+- **Dial:** the latest 12 blocks are drawn as linked squares across the lower arc, coloured by block type. The path is gold when the chain is valid and red when it isn't. Squares holding the selected task's entries are outlined.

@@ -593,6 +593,13 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
       <label style="display:grid;gap:4px;margin-top:12px;font-size:15px">People on the selected task, comma separated<input id="sbPeople" placeholder="Defaults to the owner"></label>
     </div>
   </div>
+  <div class="card" style="margin-top:16px"><h2>Blockchain registry on the Switchboard</h2>
+    <p class="note">The WVU registry next to each task's inequality chain. "Step now · on chain" compares the ladder step with the last step the registry has recorded: a red dot means progress not yet on the chain. Σ csch (process ξ) and Σ sech (outcome η) are the task's ledger entries on the chain. On the dial above, the gold arc of squares is the latest 12 blocks; outlined squares hold the selected task's entries. Tasks that are ready can be minted to the chain from here.</p>
+    <div class="ro" id="sbChRo" style="margin-top:10px"></div>
+    <div class="scroll" style="margin-top:10px"><table class="vt" id="sbChT"></table></div>
+    <h3 style="margin:16px 0 6px;font-size:16px">By Lmn module</h3>
+    <div class="scroll"><table class="vt" id="sbChM"></table></div>
+  </div>
   <div class="card" style="margin-top:16px"><h2 id="sbH">Norms and suggested actions</h2>
     <div class="ro" id="sbRo"></div>
     <div class="scroll"><table class="vt" id="sbNrm"></table></div>
@@ -972,7 +979,7 @@ function drawDial(g,W,H,cc,mode){const cx=W/2,cy=H/2,Rd=Math.min(W,H)/2-12,S=tmS
   if(S){g.font='12px Geist,sans-serif';g.fillStyle=mute;g.textAlign='left';g.fillText(S.mine?(S.run?'● LIVE  ':'❚❚ PAUSED  ')+hms(S.ms):'TIMER  0:00',8,16);g.fillText(`${nf(S.q,0)} ${S.unit} · ${S.rate?nf(S.rate,1)+' an hour':S.mine&&S.warm?'rate after 1 min':'—'}`,8,32);
     g.textAlign='right';g.fillText(S.eff!=null?`performance ${Math.round(S.eff*100)}%`:'performance —',W-8,16);g.fillText(S.tgt!=null?`today ${nf(S.today,0)} of ${nf(S.tgt,1)} target`:`today ${nf(S.today,0)}`,W-8,32);g.textAlign='center'}}
 function drawSbDial(){const c=$('sbDial'),W=c.clientWidth,H=c.clientHeight,d=devicePixelRatio||1;if(!W)return;c.width=W*d;c.height=H*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
-  drawDial(g,W,H,[],'sb');const t=sel(),S=tmStats();if(!t)return;const e=sbEval().find(x=>x.t.id===t.id),ord=sbOrd();
+  drawDial(g,W,H,[],'sb');drawSbChainArc(g,W,H);const t=sel(),S=tmStats();if(!t)return;const e=sbEval().find(x=>x.t.id===t.id),ord=sbOrd();
   const a=S&&S.mine?hms(S.ms):'',ch=e?ord.map((k,x)=>SBS[k]+(x<3?(e.links[x]?' > ':' ≯ '):'')).join(''):'',b=t.name.length>26?t.name.slice(0,25)+'…':t.name;
   g.textAlign='center';g.lineJoin='round';g.strokeStyle=css('--panel');g.lineWidth=5;const tx=(s,y,f,col)=>{g.font=f;g.strokeText(s,W/2,y);g.fillStyle=col;g.fillText(s,W/2,y)};
   if(a)tx(a,H/2-14,'600 22px "Geist Mono",monospace',css('--ink'));tx(ch,H/2+(a?10:0),'600 16px "Geist Mono",monospace',e&&e.held===3?css('--ok'):css('--ink'));tx(b,H/2+(a?30:20),'13px Geist,sans-serif',css('--mute'));
@@ -1021,6 +1028,27 @@ function renderChainTes(){const el=$('tcRo');if(!el)return;$('tcOn').textContent
     .map(([b,s])=>`<div><b>${esc(String(b))}</b><span>${esc(s)}</span></div>`).join('');
   const mine=t?B.flatMap(b=>b.tx.filter(x=>x.ref==='t'+t.id||(x.type==='MINT'&&x.task===t.name)||(x.type==='EVID'&&x.who===t.name)).map(x=>[b,x])):[];
   $('tcTx').innerHTML=t?(mine.length?mine.slice(-8).reverse().map(([b,x])=>`<li><b class="mono">#${b.i} ${x.type}</b> ${txLine(x)}</li>`).join(''):`<li class="note">${esc(t.name)} has no entries on the chain yet: they appear as it climbs the ladder, gets evidence or mints WVU.</li>`):''}
+
+// ---------- Blockchain registry on the Switchboard ----------
+// Each task's chain record next to its inequality chain: what the registry holds (csch/sech entries, last step recorded, certificates)
+// against what the Switchboard measures now. Modules (Lmn) and departments roll up the same totals.
+function sbChainRows(){const C=CHAIN;if(!C)return null;const rec={};C.blocks.forEach(b=>b.tx.forEach(x=>{const id=x.type==='STEP'?+String(x.ref).slice(1):x.type==='MINT'||x.type==='VOID'?((st.wvu||[]).find(c=>'c'+c.serial===x.ref)||{}).taskId:x.type==='EVID'?((st.backing||[]).find(q=>q.id===x.ref)||{}).taskId:null;if(id==null)return;
+    const r=rec[id]=rec[id]||{blocks:new Set(),xi:0,eta:0,s1:0,n:0,wvu:0,certs:0};r.blocks.add(b.i);r.n++;if(x.type==='STEP'){r.xi+=x.xi;r.eta+=x.eta;r.s1=Math.max(r.s1,x.s1)}if(x.type==='MINT'){r.wvu+=x.wvu;r.certs++}if(x.type==='VOID'){r.wvu-=x.wvu;r.certs--}}));return rec}
+function renderSbChain(){if(!$('sbChRo'))return;const C=CHAIN;if(!C){$('sbChRo').innerHTML='<div><b>…</b><span>Building the registry</span></div>';return}
+  const B=C.blocks,tip=B[B.length-1],ok=C.linkOK&&C.telOK&&C.taskOK&&C.wvuOK,rec=sbChainRows(),ev=sbEval(),K=sbLinks(ev),rk=ev.map((e,x)=>({...e,x})).sort((a,b)=>b.score-a.score),SY=SBS;
+  const lag=rk.filter(q=>stepOf(q.t)>((rec[q.t.id]||{}).s1||0)).length;
+  $('sbChRo').innerHTML=[[B.length,'Blocks, genesis included'],[tip.hash.slice(0,12)+'…','Tip hash'],[ok?'✓ valid':'✗ see Work value','Chain verification'],[nf(tip.state.wvu,2),'WVU live on the chain'],[`${rk.length-lag} of ${rk.length}`,'Tasks whose progress is fully on the chain'],[K.count,'Lmn modules']].map(([b,s])=>`<div><b>${esc(String(b))}</b><span>${esc(s)}</span></div>`).join('');
+  $('sbChT').innerHTML='<thead><tr><th>Rank · task</th><th>Chain held</th><th>Blocks</th><th>Step now · on chain</th><th>Σ csch ξ · Σ sech η</th><th>Certificates · WVU</th><th>Next on the chain</th></tr></thead><tbody>'+rk.map((q,i)=>{const r=rec[q.t.id]||{blocks:new Set(),xi:0,eta:0,s1:0,n:0,wvu:0,certs:0},sp=stepOf(q.t),M=mintReady(q.t);
+    const nx=M.ok?`<button class="pri" data-sbmint="${q.t.id}"${canMint()?'':' disabled'}>Mint to the chain</button>`:sp>r.s1?`Log progress: steps ${r.s1}→${sp} are not recorded yet`:r.certs>0?'Certified ✓':sp===105?`Needs ${M.miss.join(', ')}`:`Climb to step 105 (${105-sp} to go)`;
+    return`<tr data-sel="${q.t.id}" style="cursor:pointer"${q.t.id===st.sel?' class="sel"':''}><td>${i+1} · ${esc(q.t.name)}<br><span class="note">module ${K.mod[q.x]+1}</span></td><td>${q.links.map((h,x)=>`<span class="${h?'y':'x'}">${SY[sbOrd()[x]]}&gt;${SY[sbOrd()[x+1]]}</span>`).join(' ')} <span class="note">${q.held}/3</span></td><td>${r.blocks.size?[...r.blocks].slice(-4).map(b=>'#'+b).join(' '):'—'}</td><td class="r">${sp} · ${r.s1}${sp>r.s1?' <span class="x">●</span>':' <span class="y">✓</span>'}</td><td class="r mono">${r.xi.toFixed(4)} · ${r.eta.toFixed(4)}</td><td class="r">${r.certs} · ${nf(r.wvu,2)}</td><td class="note">${nx}</td></tr>`}).join('')+'</tbody>';
+  const mods={};rk.forEach(q=>{const m=K.mod[q.x],r=rec[q.t.id]||{xi:0,eta:0,wvu:0,n:0};(mods[m]=mods[m]||{n:0,xi:0,eta:0,wvu:0,tx:0,held:0,names:[]});const o=mods[m];o.n++;o.xi+=r.xi;o.eta+=r.eta;o.wvu+=r.wvu;o.tx+=r.n;o.held+=q.held;o.names.push(q.t.name)});
+  $('sbChM').innerHTML='<thead><tr><th>Lmn module</th><th>Tasks</th><th>Links held</th><th>Chain entries</th><th>Σ csch ξ</th><th>Σ sech η</th><th>WVU live</th></tr></thead><tbody>'+Object.entries(mods).map(([m,o])=>`<tr><td>Module ${+m+1}<br><span class="note">${esc(o.names.slice(0,3).join(', '))}${o.names.length>3?' …':''}</span></td><td class="r">${o.n}</td><td class="r">${o.held} of ${o.n*3}</td><td class="r">${o.tx}</td><td class="r mono">${o.xi.toFixed(4)}</td><td class="r mono">${o.eta.toFixed(4)}</td><td class="r">${nf(o.wvu,2)}</td></tr>`).join('')+'</tbody>'}
+// mini chain on the Switchboard dial: the latest 12 blocks as linked squares across the lower arc
+function drawSbChainArc(g,W,H){if(!CHAIN)return;const B=CHAIN.blocks,vis=B.slice(-12),n=vis.length,cx=W/2,cy=H/2,R=(Math.min(W,H)/2-36)*.62,t=sel(),ok=CHAIN.linkOK&&CHAIN.telOK&&CHAIN.taskOK&&CHAIN.wvuOK;if(!n)return;
+  const ang=j=>Math.PI*(n===1?.5:.82-.64*j/(n-1)),pos=vis.map((b,j)=>[cx+Math.cos(ang(j))*R,cy+Math.sin(ang(j))*R]);
+  g.beginPath();pos.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=ok?css('--warn'):css('--bad');g.lineWidth=2.5;g.globalAlpha=.8;g.stroke();g.globalAlpha=1;
+  vis.forEach((b,j)=>{const[x,y]=pos[j],s=j===n-1?8:6,mine=t&&b.tx.some(q=>q.ref==='t'+t.id||(q.type==='MINT'&&q.task===t.name));g.fillStyle=css(BCOL[blkType(b)]);g.fillRect(x-s,y-s,2*s,2*s);if(mine){g.strokeStyle=css('--ink');g.lineWidth=2;g.strokeRect(x-s-1,y-s-1,2*s+2,2*s+2)}
+    if(j===0||j===n-1){g.font='600 11px "Geist Mono",monospace';g.textAlign='center';g.lineJoin='round';g.strokeStyle=css('--panel');g.lineWidth=3;g.strokeText('#'+b.i,x,y+s+13);g.fillStyle=css('--ink');g.fillText('#'+b.i,x,y+s+13)}})}
 
 // ---------- Measure: timer and department dial ----------
 const TCOL=['#2f6fdf','#18794e','#b26a00','#8e44ad','#c4320a','#00838f','#6d4c41','#d81b60','#5b6068'];
@@ -1071,6 +1099,7 @@ $('mobOn').addEventListener('click',()=>{MOBON=!MOBON;renderMob();drawTes()});
 $('tmGo').addEventListener('click',tmGo);$('sbTmGo').addEventListener('click',tmGo);$('sbTmStop').addEventListener('click',()=>tmStop());$('sbTmAdd').addEventListener('click',()=>tmAdd(Math.round(+$('sbTmN').value||0)));
 $('msTmGo').addEventListener('click',tmGo);$('msTmStop').addEventListener('click',()=>tmStop());$('msTmAdd').addEventListener('click',()=>tmAdd(Math.round(+$('msTmN').value||0)));
 $('msDial').addEventListener('click',e=>{const r=$('msDial').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,h=MSDN.find(([a,b,rr])=>Math.hypot(a-x,b-y)<=rr);if(h){st.sel=h[3];render()}});
+$('sbChT').addEventListener('click',e=>{const m=e.target.closest('[data-sbmint]');if(m){st.tab='value';render();mintToChain(+m.dataset.sbmint);return}const r=e.target.closest('[data-sel]');if(r){st.sel=+r.dataset.sel;render()}});
 $('sbDial').addEventListener('click',e=>{const r=$('sbDial').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,h=SBDN.find(([a,b,rr])=>Math.hypot(a-x,b-y)<=rr);if(h){st.sel=h[3];render()}});$('tmStop').addEventListener('click',()=>tmStop());
 document.querySelectorAll('[data-tq]').forEach(b=>b.addEventListener('click',()=>tmAdd(+b.dataset.tq)));$('tmAdd').addEventListener('click',()=>tmAdd(Math.round(+$('tmN').value||0)));
 $('tes').addEventListener('click',e=>{const r=$('tes').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,h=TESN.find(([a,b,rr])=>Math.hypot(a-x,b-y)<=rr);if(h){st.sel=h[3];render()}});
@@ -1757,7 +1786,7 @@ function renderSB(){const C=sbCfg(),ord=sbOrd(),ev=sbEval(),n=ev.length,t=sel();
   const fired=SBG.map(g=>({g,s:g[4]*f[g[3]]})).filter(x=>x.s>0.15).sort((a,b)=>b.s-a.s).slice(0,4);
   $('sbBot').innerHTML=fired.length?fired.map(({g,s})=>`<li><b class="mono">${g[0]}</b> <b>${esc(g[1])}</b> <span class="note">score ${s.toFixed(2)}</span><br>${esc(g[2])}</li>`).join(''):'<li>No guideline fires: the task is aligned, staffed and unblocked.</li>';
   if(document.activeElement!==$('sbPeople'))$('sbPeople').value=sbPpl(t).join(', ');
-  $('sbRg').innerHTML=rgLine(t);tmRender();sbTmRender();
+  $('sbRg').innerHTML=rgLine(t);tmRender();sbTmRender();renderSbChain();buildChain().then(()=>{if(st.tab==='switch'){renderSbChain();drawSbDial()}});
   {const X=t.raci,who=p=>{const om=orgMember(p);return esc(p)+(om?` <span class="note">${esc(om.role)}, ${esc(om.team)} · ${SBRK[om.rank-1]}</span>`:'')};$('sbRaci').innerHTML=X?`<b>Roles on ${esc(t.name)}</b><ul class="chk" style="margin-top:4px">${[['A',[X.A]],['R',X.R||[]],['C',X.C||[]],['I',X.I||[]]].filter(([,w])=>w.length&&w[0]).map(([k,w])=>`<li><b class="mono">${k}</b> ${w.map(who).join('; ')}<br><span class="note">${esc(RESP[k])}</span></li>`).join('')}</ul>`:'<span class="note">No roles set: tasks created in Start carry accountable, responsible, consulted and informed people.</span>'}
   // unit limits: organization → department (module) → task → person
   const R=ev.map((q,k)=>{const tt=q.t,ps=sbPpl(tt),np=Math.max(1,ps.length),tg=+tt.target||0,dn=Math.min(+tt.done||0,tg||+tt.done||0),Hp=wvCalc(tt,tg).H,He=wvCalc(tt,dn).H,proj=tt.status==='Done'?(+tt.done||0):Math.min(tg*1.5,(+tt.done||0)+q.r.j*q.r.left);
