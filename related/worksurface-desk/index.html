@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Worksurface Desk</title>
+<meta name="claude:search" content="A plain-language work desk for teams: a spreadsheet-style task grid that suggests each task's next step, a document editor with a writing assistant that checks house style and date and currency norms, notifications for task status, and switchable on-screen keyboards that measure which layout saves the most typing, plus a rotating Rubik-style tesseract holding the work sphere, an on-time gauge, a progress meter, an estimation graph with projected finish dates and a review log. Clean instrument-panel look in light and dark.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm office instrument for people who don't do the maths.
+   IDEA: a desk with one task in front of you, its next step always printed on the top line.
+   PICTURE: the task grid itself, with a "Next step" column that reads like an instruction.
+   COLOUR and TYPE: aluminium, black, one orange pointer for what needs doing; Geist + Geist Mono.
+   LAYOUT: top bar with bell, tabs, then the working tab full width. */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#ffffff,#1d1f22);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#5b6068,#9aa0a8);--line:light-dark(#cfd2d6,#2e3135);--acc:#ff4f00;--ok:light-dark(#18794e,#4cc38a);--warn:light-dark(#a15c00,#f5a524);--bad:light-dark(#c4320a,#ff7a50)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(16px,3vw,32px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,42px);line-height:1.05;margin:0;font-weight:600;text-wrap:balance}h2{font-size:20px;margin:0 0 10px;font-weight:600}
+.num,.mono{font-family:"Geist Mono",ui-monospace,monospace}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px}
+button{cursor:pointer;font-weight:500}button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.note{color:var(--mute);font-size:14px;margin:0}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.bell{position:relative}.bell b{position:absolute;top:-6px;right:-6px;background:var(--acc);color:#fff;font:600 12px/20px Geist,sans-serif;min-width:20px;height:20px;border-radius:10px;padding:0 5px}
+.drawer{position:fixed;right:max(4vw,14px);top:76px;width:min(380px,calc(100vw - 28px));max-height:70vh;overflow:auto;z-index:20;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.nt{padding:10px 0;border-bottom:1px solid var(--line)}.nt small{color:var(--mute);font-size:13px}.nt.unread b{color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;max-width:min(520px,92vw);z-index:30;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none}.toast.show{opacity:1}
+.next{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-left:5px solid var(--acc);margin-top:16px}
+.next p{margin:0;font-size:18px}.next small{display:block;color:var(--mute);font-size:14px}
+</style>
+<header class="band" style="padding-bottom:0">
+  <div class="top">
+    <div><h1>Worksurface Desk</h1><p class="note" style="margin-top:6px">Tasks, writing and keyboards in plain words. The next step for each task is always suggested.</p></div>
+    <div style="display:flex;gap:8px"><button class="bell" id="bellBtn" aria-label="Notifications" aria-expanded="false">Notifications <b id="badge" hidden>0</b></button><button id="setBtn" aria-expanded="false">Norms</button></div>
+  </div>
+  <div class="card next" id="nextBar"></div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="tasks">Tasks</button><button role="tab" data-tab="editor">Editor</button><button role="tab" data-tab="keys">Keyboard</button><button role="tab" data-tab="sphere">Sphere</button><button role="tab" data-tab="guide">Guide</button>
+  </nav>
+</header>
+<div class="card drawer" id="drawer" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Notifications</h2><button id="readAll">Mark all read</button></div><div id="ntList"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<style>
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+label.row{flex-direction:row;align-items:center;gap:10px;color:var(--ink)}
+</style>
+<section class="band" id="setPanel" hidden>
+  <div class="card"><h2>Communication norms</h2>
+    <div class="set">
+      <label>Region norm<select id="nRegion"><option value="UG">Uganda (DD/MM/YYYY, UGX 1,000)</option><option value="INT">International (ISO 8601 YYYY-MM-DD)</option></select></label>
+      <label>Tone<select id="nTone"><option value="plain">Plain and direct</option><option value="formal">Formal</option></select></label>
+      <label>House limit: words per sentence<input id="nMax" type="number" min="10" max="40"></label>
+      <label class="row"><input type="checkbox" id="nOwner" style="width:22px;height:22px;min-height:0"> Every action needs an owner and a date</label>
+    </div>
+    <p class="note" style="margin-top:10px">These norms apply everywhere: dates and money in the grid, text the editor inserts, and the writing assistant's checks.</p>
+  </div>
+</section>
+
+<style>
+table.grid{border-collapse:separate;border-spacing:0;width:100%;font-size:15px}
+.grid th{position:sticky;top:0;background:var(--panel);text-align:left;font-weight:500;font-size:13px;color:var(--mute);padding:8px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+.grid td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;vertical-align:middle;background:var(--panel)}
+.grid td:first-child,.grid th:first-child{position:sticky;left:0;z-index:1}
+.grid input,.grid select{border:0;border-radius:0;min-height:42px;width:100%;background:transparent;padding:6px 8px}
+.grid input:focus,.grid select:focus{outline:2px solid var(--acc);outline-offset:-2px}
+.grid .c{padding:6px 8px;white-space:nowrap}.grid .r{text-align:right;font-family:"Geist Mono",monospace}
+.grid tr.sel td{background:light-dark(#fff3ec,#2a211c)}
+.grid .nx{white-space:normal;min-width:220px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;border:1px solid currentColor}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.grid tfoot td{font-weight:600;background:var(--bg)}
+</style>
+<main>
+<section class="band" data-pane="tasks">
+  <div class="tools"><input id="q" placeholder="Filter tasks" aria-label="Filter tasks" style="flex:1 1 200px"><button id="addRow">Add task</button><button id="delRow">Delete selected</button><button id="undoDel" hidden>Undo delete</button><button id="copyCsv">Copy as CSV</button></div>
+  <p class="note" style="margin-bottom:8px">Sample tasks, to show how it works. Click a cell to edit. Up and Down arrows or Enter move between rows, Tab moves right. Click a column title to sort.</p>
+  <div class="card scroll" style="padding:0"><table class="grid" id="grid"></table></div>
+</section>
+
+<style>
+.ed{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.ed{grid-template-columns:minmax(0,1fr)}}
+textarea#doc{width:100%;min-height:420px;font:16px/1.6 Geist,sans-serif;resize:vertical}
+.sug{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.sug p{margin:0;font-size:15px}.sug button{min-height:36px;padding:4px 10px;font-size:14px;flex:none}
+.chk{list-style:none;padding:0;margin:0}.chk li{padding:4px 0;font-size:15px}.chk .y{color:var(--ok)}.chk .x{color:var(--bad)}
+.stat{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:8px 0}
+</style>
+<section class="band" data-pane="editor" hidden>
+  <div class="tools">
+    <select id="tpl" aria-label="Template"><option value="status">Status update</option><option value="brief">Task brief</option><option value="handoff">Handoff note</option><option value="minutes">Meeting notes</option></select>
+    <button id="newDoc">Start from template</button><button id="insTable">Insert task table</button><button id="insNext">Insert next step</button><button id="copyDoc">Copy text</button>
+  </div>
+  <div class="ed">
+    <div class="card"><label for="doc" style="color:var(--ink);font-size:16px;margin-bottom:6px">Document <span class="note" id="docFor"></span></label><textarea id="doc" spellcheck="true"></textarea><div class="stat" id="dstat"></div></div>
+    <div class="card"><h2>Writing assistant</h2><button class="pri" id="nextSec" style="width:100%;margin-bottom:12px">Add the next section</button><div id="sugs"></div><h2 style="font-size:17px;margin-top:14px">Composition guide</h2><ul class="chk" id="guideChk"></ul></div>
+  </div>
+</section>
+
+<style>
+.kb{display:flex;flex-direction:column;gap:6px}.kr{display:flex;gap:6px;flex-wrap:wrap}
+.kr button{flex:1 1 0;min-width:0;min-height:48px;padding:6px 4px;font-size:16px}
+.kr button.act{background:var(--ink);color:var(--bg);border-color:var(--ink)}.kr button.ph{flex:1 1 45%;text-align:left;font-size:14px;padding:6px 10px}
+.kr button.w2{flex-grow:2}.kr button.w4{flex-grow:5}
+.kstat td,.kstat th{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);font-size:15px}.kstat td:first-child,.kstat th:first-child{text-align:left}
+</style>
+<section class="band" data-pane="keys" hidden>
+  <div class="tools" role="group" aria-label="Keyboard layout"><button data-kb="standard">Standard</button><button data-kb="desk">Task desk</button><button data-kb="numbers">Numbers</button></div>
+  <p class="note" style="margin-bottom:10px">Keys type into the last field you used in the grid or the editor. The Task desk layout is tailored to the selected task: action keys change its status, and phrase keys write whole sentences in your norms. The table below counts taps and characters, so you can see which layout saves the most work.</p>
+  <div class="ed">
+    <div class="card"><p class="note" id="kbTarget" style="margin-bottom:8px"></p><div class="kb" id="kb"></div></div>
+    <div class="card"><h2>Which keyboard works better?</h2><table class="kstat" id="kstat" style="width:100%"></table><p id="kbVerdict" style="margin:10px 0 0"></p><button id="kbReset" style="margin-top:10px">Reset counts</button></div>
+  </div>
+</section>
+
+<style>
+.gl td,.gl th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:15px}
+.gl th{color:var(--mute);font-weight:500;font-size:13px}
+@media(max-width:600px){.gl thead{display:none}.gl tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.gl td{border:0;padding:2px 0}}
+</style>
+<section class="band" data-pane="guide" hidden>
+  <div class="ed">
+    <div class="card"><h2>Plain-language glossary</h2><p class="note" style="margin-bottom:8px">The switchboard's maths, said for everyone. The writing assistant uses this list to suggest replacements.</p><table class="gl" id="gloss"></table></div>
+    <div class="card"><h2>Shortcuts</h2><ul class="chk">
+      <li><span class="mono">Alt + 1–5</span> switch tabs</li><li><span class="mono">Alt + N</span> do the suggested next step</li><li><span class="mono">Alt + D</span> mark the selected task done</li><li><span class="mono">Enter / ↑ ↓</span> move between rows in the grid</li></ul>
+      <h2 style="margin-top:16px">Norms applied</h2><ul class="chk">
+      <li>Dates: ISO 8601 (YYYY-MM-DD) internationally, or DD/MM/YYYY in Uganda.</li><li>Money: ISO 4217 code UGX with thousands separators, such as UGX 450,000.</li><li>Times in 24-hour clock.</li><li>Sphere tab: the tesseract's 8 cells hold the first 8 tasks; quarter turns work like Rubik's cube moves in the six planes of 4D space.</li><li>Plain language in the spirit of ISO 24495-1: one idea per sentence, active voice, the reader's words.</li><li>House style: every action names an owner and a date, and sentences stay under the house limit.</li><li>Data classes: α means net gain and β means process. γ and ψ are kept for classes still to be defined.</li></ul></div>
+  </div>
+</section>
+<style>
+.sg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.sg{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:340px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.mv{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.mv button{min-height:40px;padding:4px 10px;font-size:14px}
+.cl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:10px}.cl span{display:inline-flex;align-items:center;gap:6px}.cl i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.mt{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 10px;align-items:center;font-size:14px;margin-top:6px}
+.mbar{position:relative;height:14px;background:var(--bg);border:1px solid var(--line);border-radius:7px;overflow:hidden}.mbar i{position:absolute;inset:0 auto 0 0;background:var(--ink)}.mbar b{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--acc)}
+.ro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.ro div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}.ro b{display:block;font:500 20px/1.2 "Geist Mono",monospace}.ro span{font-size:13px;color:var(--mute)}
+.rv{border-bottom:1px solid var(--line);padding:8px 0;font-size:15px}.rv small{color:var(--mute)}
+form.rf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}form.rf .full{grid-column:1/-1}
+</style>
+<section class="band" data-pane="sphere" hidden>
+  <div class="sg">
+    <div class="card">
+      <h2>Work sphere in a tesseract</h2>
+      <p class="note">A tesseract is a 4D cube with 8 cubic cells. Each cell holds one task, coloured by its pace. The sphere at the centre fills up as the whole desk's work gets done. Turn it like a Rubik's cube: each button makes a quarter turn in one plane.</p>
+      <div class="fig" style="min-height:360px"><canvas id="tes" aria-label="Rotating tesseract with tasks in its cells and a work sphere at the centre"></canvas></div>
+      <div class="mv" role="group" aria-label="Quarter turns"><button id="spin">Pause spin</button><button data-mv="0,1">Turn XY</button><button data-mv="0,2">Turn XZ</button><button data-mv="1,2">Turn YZ</button><button data-mv="0,3">Turn XW</button><button data-mv="1,3">Turn YW</button><button data-mv="2,3">Turn ZW</button></div>
+      <div class="cl" id="cellKey"></div>
+    </div>
+    <div class="card">
+      <h2>Gauge and meter</h2>
+      <div class="fig" style="min-height:170px"><svg id="gauge" role="img" aria-label="On-time gauge"></svg></div>
+      <p class="note" id="gaugeTxt" style="text-align:center"></p>
+      <h2 style="font-size:17px;margin-top:14px">Progress meter</h2>
+      <p class="note">Bar = work done. Orange line = where the task should be by today.</p>
+      <div id="meter"></div>
+    </div>
+  </div>
+  <div class="sg" style="margin-top:16px">
+    <div class="card">
+      <h2 id="estT">Estimation</h2>
+      <p class="note">Plan line from start to due date, actual progress from the log, and a dashed projection at today's pace.</p>
+      <div class="fig" style="min-height:260px"><svg id="est" role="img" aria-label="Planned against actual progress with projection"></svg></div>
+      <div class="ro" id="estRo"></div>
+    </div>
+    <div class="card">
+      <h2>Reviews</h2>
+      <form class="rf" id="rvf">
+        <label class="full">Task<select id="rvTask"></select></label>
+        <label>How good was the estimate?<select id="rvRate"><option value="5">5 · spot on</option><option value="4">4 · close</option><option value="3" selected>3 · fair</option><option value="2">2 · off</option><option value="1">1 · way off</option></select></label>
+        <label>Reviewed by<input id="rvBy" placeholder="Name or role"></label>
+        <label class="full">What went well<input id="rvGood"></label>
+        <label class="full">What to change<input id="rvChange"></label>
+        <button class="pri full" type="submit">Save review</button>
+      </form>
+      <div class="fig" style="min-height:150px;margin-top:12px"><svg id="rvChart" role="img" aria-label="Review ratings over time"></svg></div>
+      <div class="ro" id="rvRo"></div>
+      <div id="rvList" style="margin-top:8px"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,parse=s=>{const[a,b,c]=String(s||'').split('-').map(Number);return a?new Date(a,b-1,c):null};
+const TODAY=new Date();TODAY.setHours(0,0,0,0);const off=n=>{const d=new Date(TODAY);d.setDate(d.getDate()+n);return iso(d)};
+const STATUSES=['Not started','In progress','Blocked','Done'];
+const SAMPLE=[
+ {name:'Cold room stock count',owner:'Stores lead',status:'In progress',start:off(-6),due:off(2),done:310,target:400,cost:120000,value:450000,missing:[]},
+ {name:'Rider dispatch reconciliation',owner:'Dispatch',status:'In progress',start:off(-8),due:off(-1),done:110,target:200,cost:60000,value:150000,missing:[]},
+ {name:'Supplier invoice batch',owner:'Accounts',status:'In progress',start:off(-5),due:off(1),done:150,target:150,cost:80000,value:200000,missing:[]},
+ {name:'New lender onboarding',owner:'Lending desk',status:'Not started',start:off(1),due:off(20),done:0,target:10,cost:200000,value:600000,missing:['Signed loan agreement template','KYC checklist','Collection account']},
+ {name:'Market price survey',owner:'Field team',status:'In progress',start:off(-3),due:off(4),done:240,target:300,cost:40000,value:90000,missing:[]},
+ {name:'Warehouse layout redesign',owner:'Facilities',status:'Blocked',start:off(-12),due:off(10),done:0.6,target:1,cost:150000,value:120000,missing:['Racking supplier quotes']}];
+let st={reviews:null,tasks:SAMPLE.map((t,i)=>({...t,id:i+1})),next:7,sel:1,tab:'tasks',norms:{region:'UG',tone:'plain',max:20,owner:true},notes:[],seen:{},doc:'',tpl:'status',kb:'desk',kstat:{},sort:null};
+try{const s=JSON.parse(localStorage.getItem('wsdesk-v1'));if(s&&Array.isArray(s.tasks))st={...st,...s}}catch(e){}
+if(!Array.isArray(st.reviews)){const tt=st.tasks;st.reviews=[{task:(tt[2]||{}).name||'',taskId:(tt[2]||{}).id,date:off(-7),rating:4,by:'Accounts',good:'Invoices arrived on time.',change:'Batch smaller suppliers together.',err:-1},{task:(tt[1]||{}).name||'',taskId:(tt[1]||{}).id,date:off(-4),rating:2,by:'Dispatch',good:'Riders logged trips daily.',change:'Allow time for missing statements.',err:4},{task:(tt[0]||{}).name||'',taskId:(tt[0]||{}).id,date:off(-2),rating:3,by:'Stores lead',good:'Count sheets were ready.',change:'Start the cold room earlier in the day.',err:1}]}
+const save=()=>{try{localStorage.setItem('wsdesk-v1',JSON.stringify(st))}catch(e){}};
+const N=()=>st.norms,fd=s=>{const d=parse(s);if(!d)return'';return N().region==='UG'?`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`:iso(d)};
+const ugx=n=>'UGX '+Math.round(+n||0).toLocaleString('en-GB'),pct=x=>Math.round(x*100)+'%';
+const sel=()=>st.tasks.find(t=>t.id===st.sel)||st.tasks[0];
+function calc(t){const prog=(+t.target)>0?Math.min(1.5,(+t.done||0)/(+t.target)):0,s=parse(t.start),d=parse(t.due);
+  let el=null;if(s&&d&&d>s)el=Math.max(0,Math.min(1,(TODAY-s)/(d-s)));
+  let pace='No dates';if(t.status==='Done')pace='Finished';else if(s&&TODAY<s)pace='Not due to start';else if(el!==null){const g=prog-el;pace=g>0.1?'Ahead':g<-0.1?'Behind':'On track'}
+  const overdue=d&&d<TODAY&&t.status!=='Done',net=(+t.value||0)-(+t.cost||0),sofar=(+t.value||0)*Math.min(1,prog)-(+t.cost||0);
+  return{prog,pace,overdue,net,sofar}}
+function nextStep(t){const c=calc(t),m=t.missing||[];
+  if(t.status==='Done')return{text:'Write the handoff note for this task.',act:'handoff',btn:'Open handoff note'};
+  if(c.prog>=1)return{text:'All the work is in. Check it and mark the task done.',act:'done',btn:'Mark done'};
+  if(m.length&&t.status!=='Blocked'&&t.status!=='Not started')return{text:`Work can't go on without "${m[0]}". Mark it blocked and chase it.`,act:'block',btn:'Mark blocked'};
+  if(m.length&&t.status==='Blocked')return{text:`Chase "${m[0]}"${m.length>1?` and ${m.length-1} more`:''}. Resume when it arrives.`,act:'missing',btn:'Show missing items'};
+  if(m.length)return{text:`Get "${m[0]}" first${m.length>1?` (and ${m.length-1} more item${m.length>2?'s':''})`:''}. Then the task can start.`,act:'missing',btn:'Show missing items'};
+  if(t.status==='Blocked')return{text:'Nothing is missing any more. Resume the work.',act:'progress',btn:'Resume'};
+  if(t.status==='Not started')return{text:'Everything is in place. Start the task.',act:'progress',btn:'Start task'};
+  if(c.overdue)return{text:`Overdue since ${fd(t.due)}. Agree a new due date with ${t.owner||'the owner'}.`,act:'due',btn:'Change due date'};
+  if(c.pace==='Behind')return{text:'Behind plan. Log today\'s progress, or move the due date if the plan has changed.',act:'log',btn:'Log progress'};
+  if(c.net<0)return{text:'This task costs more than it earns. Review the costs before going further.',act:'cost',btn:'Review cost'};
+  return{text:'On course. Log progress as the work gets done.',act:'log',btn:'Log progress'}}
+function setStatus(t,s){if(t.status===s)return;const old=t.status;t.status=s;notify(`${t.name}: ${old} → ${s}`,'status')}
+function doAct(t,a){const col=k=>{st.tab='tasks';render();const el=document.querySelector(`#grid tr[data-id="${t.id}"] [data-k="${k}"]`);if(el){el.focus();el.select?.()}};
+  if(a==='done')setStatus(t,'Done');else if(a==='block')setStatus(t,'Blocked');else if(a==='progress')setStatus(t,'In progress');
+  else if(a==='handoff'){st.tpl='handoff';st.doc=tplText('handoff',t);st.tab='editor'}else if(a==='missing')return col('missing');else if(a==='due')return col('due');else if(a==='log')return col('done');else if(a==='cost')return col('cost');
+  render()}
+// notifications
+let toastT;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),3200)}
+function notify(msg,kind){const d=new Date();st.notes.unshift({msg,kind,at:`${fd(iso(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}`,read:false});st.notes=st.notes.slice(0,60);toast(msg)}
+function scan(){st.tasks.forEach(t=>{const c=calc(t),k={overdue:c.overdue,blocked:(t.missing||[]).length>0&&t.status!=='Not started'&&t.status!=='Done',ready:c.prog>=1&&t.status!=='Done',loss:c.net<0},prev=st.seen[t.id]||{};
+  const msgs={overdue:`${t.name} is overdue (due ${fd(t.due)}).`,blocked:`${t.name} is missing: ${(t.missing||[])[0]||''}.`,ready:`${t.name} has all its work in. Ready to mark done.`,loss:`${t.name} costs more than it earns (${ugx(c.net)}).`};
+  Object.keys(k).forEach(x=>{if(k[x]&&!prev[x])notify(msgs[x],x)});st.seen[t.id]=k})}
+function renderNotes(){const u=st.notes.filter(n=>!n.read).length;$('badge').hidden=!u;$('badge').textContent=u;
+  $('ntList').innerHTML=st.notes.length?st.notes.map(n=>`<div class="nt ${n.read?'':'unread'}"><b>${n.read?'':'● '}</b>${esc(n.msg)}<br><small>${esc(n.at)}</small></div>`).join(''):'<p class="note">No notifications yet.</p>'}
+// grid
+const COLS=[['name','Task','text'],['owner','Owner','text'],['status','Status (β process)','status'],['start','Start','date'],['due','Due','date'],['done','Done','num'],['target','Target','num'],['cost','Cost (UGX)','num'],['value','Value (UGX)','num'],['missing','Missing items','list'],['_prog','Progress','c'],['_pace','Pace','c'],['_net','Net gain so far (α)','c'],['_next','Next step','c']];
+function rows(){const q=($('q').value||'').toLowerCase();let r=st.tasks.filter(t=>!q||(t.name+t.owner+t.status).toLowerCase().includes(q));
+  if(st.sort){const[k,dir]=st.sort,v=t=>k==='_prog'?calc(t).prog:k==='_net'?calc(t).sofar:k==='_pace'?calc(t).pace:t[k];r=[...r].sort((a,b)=>{const x=v(a),y=v(b);return(x>y?1:x<y?-1:0)*dir})}return r}
+const paceCol=p=>p==='Ahead'||p==='Finished'?'var(--ok)':p==='Behind'?'var(--bad)':p==='On track'?'var(--ink)':'var(--mute)';
+function renderGrid(){const r=rows();let tc=0,tv=0,tn=0;
+  const head=`<thead><tr>${COLS.map(([k,l])=>`<th data-sort="${k}" scope="col">${l}${st.sort&&st.sort[0]===k?(st.sort[1]>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead>`;
+  const body=r.map(t=>{const c=calc(t),n=nextStep(t);tc+=+t.cost||0;tv+=+t.value||0;tn+=c.sofar;return`<tr data-id="${t.id}" class="${t.id===st.sel?'sel':''}">${COLS.map(([k,,ty])=>{
+    if(ty==='text')return`<td><input data-k="${k}" value="${esc(t[k])}" aria-label="${k}"></td>`;
+    if(ty==='status')return`<td><select data-k="status" aria-label="Status">${STATUSES.map(s=>`<option${s===t.status?' selected':''}>${s}</option>`).join('')}</select></td>`;
+    if(ty==='date')return`<td><input type="date" data-k="${k}" value="${esc(t[k])}" aria-label="${k}" title="${fd(t[k])}"></td>`;
+    if(ty==='num')return`<td><input type="number" step="any" min="0" data-k="${k}" value="${esc(t[k])}" class="r" aria-label="${k}"></td>`;
+    if(ty==='list')return`<td><input data-k="missing" value="${esc((t.missing||[]).join('; '))}" placeholder="none" aria-label="Missing items, separated by ;"></td>`;
+    if(k==='_prog')return`<td class="c r">${pct(c.prog)}</td>`;if(k==='_pace')return`<td class="c"><span class="pill" style="color:${paceCol(c.pace)}">${c.pace}</span></td>`;
+    if(k==='_net')return`<td class="c r" style="color:${c.sofar<0?'var(--bad)':'var(--ok)'}">${ugx(c.sofar)}</td>`;
+    return`<td class="c nx">${esc(n.text)}</td>`}).join('')}</tr>`}).join('');
+  const foot=`<tfoot><tr><td class="c">Totals · ${r.length} task${r.length===1?'':'s'}</td><td colspan="6"></td><td class="c r">${ugx(tc)}</td><td class="c r">${ugx(tv)}</td><td colspan="3"></td><td class="c r">${ugx(tn)}</td><td></td></tr></tfoot>`;
+  $('grid').innerHTML=head+`<tbody>${body||'<tr><td class="c" colspan="14">No tasks match.</td></tr>'}</tbody>`+foot}
+function renderNext(){const t=sel();if(!t){$('nextBar').innerHTML='<p>No tasks yet. Add one in the grid.</p>';return}const n=nextStep(t),c=calc(t);
+  $('nextBar').innerHTML=`<div><small>Next step · ${esc(t.name)} · ${esc(t.status)} · ${c.pace}</small><p>${esc(n.text)}</p></div><button class="pri" id="doNext">${esc(n.btn)}</button>`}
+// editor
+const GLOSS=[['orthocentre','peak point','The day or step where the most work happens.'],['vacuum','what\'s missing','Items or quantity still needed to start or finish.'],['bijuncture','break-even point','Where two measures meet, such as cost and value.'],['gain moment','checkpoint result','Work done minus work planned, at the end of each round.'],['sech','work curve','The planned rise and fall of work across steps.'],['tensor','task table','All tasks and their measures in one table.'],['poisson','arrival pattern','How often pieces of work turn up.'],['elasticity','output response','How much output changes when effort changes.'],['kurtosis','surprise level','How often big, unexpected swings happen.'],['sigma','normal spread','How much work usually varies from plan.'],['alignment','balance check','Whether the task\'s measures are in the expected order.'],['divergence','drift','The task moving away from plan.'],['α','net gain','Value earned minus cost.'],['β','process','The way the work moves through its stages.']];
+const TPL={status:['Summary','Progress','Next steps','Risks'],brief:['Purpose','Scope','What\'s missing','Steps','Done when'],handoff:['Summary','What\'s done','What\'s left','Contacts'],minutes:['Attendees','Decisions','Actions']};
+function scaffold(h,t){const c=calc(t),n=nextStep(t),own=`(Owner: ${t.owner||'—'}, due ${fd(t.due)})`;return({
+  'Summary':`${t.name} is ${c.pace.toLowerCase()}. Progress is ${+t.done} of ${+t.target} (${pct(c.prog)}).`,'Progress':`- Done so far: ${+t.done} of ${+t.target}.\n- Net gain so far: ${ugx(c.sofar)}.`,
+  'Next steps':`- [ ] ${n.text} ${own}`,'Risks':(t.missing||[]).length?(t.missing.map(m=>`- Missing: ${m}.`).join('\n')):'- None known.',
+  'Purpose':`Say in one sentence why ${t.name} matters.`,'Scope':'- In scope: \n- Out of scope: ',"What's missing":(t.missing||[]).length?t.missing.map(m=>`- [ ] ${m} ${own}`).join('\n'):'- Nothing missing.',
+  'Steps':'- [ ] First step\n- [ ] Second step','Done when':`${+t.target} done and checked by ${t.owner||'the owner'}.`,"What's done":`- ${+t.done} of ${+t.target} done.`,"What's left":`- ${Math.max(0,(+t.target)-(+t.done))} still to do.\n- [ ] ${n.text} ${own}`,
+  'Contacts':`- Owner: ${t.owner||'—'}`,'Attendees':'- ','Decisions':'- ','Actions':`- [ ] ${n.text} ${own}`})[h]||''}
+function tplText(k,t){const h=N().tone==='formal'?'Dear colleagues,\n\n':'';const title={status:'Status update',brief:'Task brief',handoff:'Handoff note',minutes:'Meeting notes'}[k];
+  return`# ${title}: ${t.name}\nDate: ${fd(iso(TODAY))}\n\n${h}`+TPL[k].map(x=>`## ${x}\n${scaffold(x,t)}\n`).join('\n')}
+function checks(text){const t=sel(),out=[],max=+N().max||20,has=h=>new RegExp('^##\\s*'+h.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*$','mi').test(text);
+  const miss=TPL[st.tpl].filter(h=>!has(h));miss.forEach(h=>out.push({m:`Add the "${h}" section.`,fix:'sec:'+h}));
+  GLOSS.forEach(([w,p])=>{const re=new RegExp(w.length>1?`\\b${w}\\b`:w,'i');if(re.test(text))out.push({m:`Replace "${w}" with "${p}" so every reader follows.`,fix:`rep:${w}|${p}`})});
+  const reIso=/\b(\d{4})-(\d{2})-(\d{2})\b/g,reUg=/\b(\d{2})\/(\d{2})\/(\d{4})\b/g;
+  if(N().region==='UG'){for(const m of text.matchAll(reIso))out.push({m:`Write ${m[0]} as ${m[3]}/${m[2]}/${m[1]} (Uganda norm).`,fix:`swap:${m[0]}|${m[3]}/${m[2]}/${m[1]}`})}
+  else{for(const m of text.matchAll(reUg))out.push({m:`Write ${m[0]} as ${m[3]}-${m[2]}-${m[1]} (ISO 8601).`,fix:`swap:${m[0]}|${m[3]}-${m[2]}-${m[1]}`})}
+  for(const m of text.matchAll(/\bUGX\s?(\d{4,})\b|\b(\d{4,})\s?UGX\b|\b(\d{4,})\s?(?:shillings|\/=)/gi)){const n=m[1]||m[2]||m[3];out.push({m:`Write ${m[0]} as ${ugx(n)}.`,fix:`swap:${m[0]}|${ugx(n)}`})}
+  const sents=text.replace(/^#.*$/gm,'').split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(s=>s&&!/^[-#]/.test(s)||/^- (?!\[)/.test(s));
+  let long=0;sents.forEach(s=>{const w=s.replace(/^- /,'').split(/\s+/).filter(Boolean).length;if(w>max){long++;if(long<=3)out.push({m:`Shorten "${s.split(/\s+/).slice(0,6).join(' ')}…" (${w} words; house limit ${max}).`})}});
+  for(const m of text.matchAll(/\b(was|were|been|being|is|are)\s+(\w+ed)\b/gi))out.push({m:`Say who does it: "${m[0]}" is passive.`});
+  if(N().owner)text.split('\n').forEach(l=>{if(/^- \[ \]/.test(l)&&!/Owner:/i.test(l))out.push({m:`Give this action an owner and date: "${l.slice(6,46)}…"`,fix:`own:${l}`})});
+  text.split('\n').forEach(l=>{if(/^-\s*$/.test(l))out.push({m:'Fill in or remove the empty bullet.'})});
+  const words=text.split(/\s+/).filter(Boolean).length,ns=sents.length||1;
+  return{out,miss,long,words,avg:words/ns,date:!out.some(o=>/norm\)|ISO 8601\)/.test(o.m)),money:!out.some(o=>/^Write .* as UGX/.test(o.m)),jar:!out.some(o=>/^Replace/.test(o.m)),act:!out.some(o=>/owner and date/.test(o.m))}}
+function renderEditor(){const d=$('doc');if(d.value!==st.doc)d.value=st.doc;$('tpl').value=st.tpl;const t=sel();$('docFor').textContent=t?`· for ${t.name}`:'';
+  const c=checks(st.doc);$('nextSec').textContent=c.miss.length?`Add the next section: ${c.miss[0]}`:'All sections are in';$('nextSec').disabled=!c.miss.length;
+  $('sugs').innerHTML=c.out.length?c.out.slice(0,12).map((s,i)=>`<div class="sug"><p>${esc(s.m)}</p>${s.fix?`<button data-fix="${i}">${s.fix.startsWith('sec:')?'Insert':s.fix.startsWith('own:')?'Add':'Fix'}</button>`:''}</div>`).join(''):'<p class="note">No suggestions. The document meets the norms.</p>';
+  checks._last=c.out;
+  const g=[[!c.miss.length,'Every section of the template is there'],[c.long===0,`Sentences under ${N().max} words`],[c.jar,'No unexplained maths terms'],[c.date,'Dates follow the region norm'],[c.money,'Money written as UGX 1,000'],[!N().owner||c.act,'Every action has an owner and a date']];
+  $('guideChk').innerHTML=g.map(([ok,l])=>`<li class="${ok?'y':'x'}">${ok?'✓':'✗'} <span style="color:var(--ink)">${l}</span></li>`).join('');
+  $('dstat').innerHTML=`<span>${c.words} words</span><span>${c.avg.toFixed(1)} words per sentence</span><span>${Math.max(1,Math.round(c.words/200))} min read</span><span>${g.filter(x=>x[0]).length}/${g.length} guide checks pass</span>`}
+function applyFix(f){const t=sel();let d=st.doc;if(f.startsWith('sec:')){const h=f.slice(4);d=d.replace(/\s*$/,'')+`\n\n## ${h}\n${scaffold(h,t)}\n`}
+  else if(f.startsWith('rep:')){const[w,p]=f.slice(4).split('|');d=d.replace(new RegExp(w.length>1?`\\b${w}\\b`:w,'gi'),p)}
+  else if(f.startsWith('swap:')){const[a,b]=f.slice(5).split('|');d=d.split(a).join(b)}
+  else if(f.startsWith('own:')){const l=f.slice(4);d=d.replace(l,`${l} (Owner: ${t.owner||'—'}, due ${fd(t.due)})`)}st.doc=d;render()}
+// keyboard
+let lastField=null;
+const LAY={standard:()=>[['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l'],['⇧','z','x','c','v','b','n','m','⌫'],['123','space','.','↵']],
+  numbers:()=>[['7','8','9','⌫'],['4','5','6','UGX '],['1','2','3','000'],['0','.',',','↵']],
+  desk:()=>{const t=sel();if(!t)return[['space','⌫','↵']];const c=calc(t),n=nextStep(t),m=(t.missing||[])[0];return[['@done','@block','@plus','@next'],
+    ['#'+`${t.name} is ${c.pace.toLowerCase()}. `,'#'+`Next step: ${n.text} `],['#'+`Progress: ${+t.done} of ${+t.target} (${pct(c.prog)}). `,'#'+`Owner: ${t.owner}. Due: ${fd(t.due)}. `],
+    ['#'+(m?`Blocked by: ${m}. `:'Nothing is missing. '),'#'+`Net gain so far: ${ugx(c.sofar)}. `],['space','⌫','↵']]}};
+let shift=false;
+function renderKb(){document.querySelectorAll('[data-kb]').forEach(b=>b.classList.toggle('on',b.dataset.kb===st.kb));const L=LAY[st.kb]();
+  const lab={'@done':'✓ Mark done','@block':'⛔ Blocked','@plus':'+1 done','@next':'→ Next step','space':'space','⌫':'⌫','↵':'↵','⇧':'⇧','123':'123'};
+  $('kb').innerHTML=L.map(r=>`<div class="kr">${r.map(k=>{const ph=k[0]==='#'&&k.length>1,ac=k[0]==='@';const l=ph?k.slice(1):lab[k]||(shift?k.toUpperCase():k);
+    return`<button type="button" data-key="${esc(k)}" class="${ph?'ph':ac?'act':''} ${k==='space'?'w4':k==='↵'||k==='⌫'?'w2':''}">${esc(l)}</button>`}).join('')}</div>`).join('');
+  $('kbTarget').textContent=lastField?`Typing into: ${lastField.id==='doc'?'the editor':'the grid ('+(lastField.dataset.k||'cell')+')'}`:'Typing into: the editor (tap a grid cell to type there)';
+  const S=st.kstat,rowsK=['physical','standard','desk','numbers'],nm={physical:'Physical keyboard',standard:'Standard',desk:'Task desk',numbers:'Numbers'};
+  $('kstat').innerHTML=`<tr><th>Layout</th><th>Taps</th><th>Characters</th><th>Actions</th><th>Chars per tap</th></tr>`+rowsK.map(k=>{const s=S[k]||{t:0,c:0,a:0};return`<tr><td>${nm[k]}</td><td class="num">${s.t}</td><td class="num">${s.c}</td><td class="num">${s.a}</td><td class="num">${s.t?(s.c/s.t).toFixed(1):'—'}</td></tr>`}).join('');
+  const best=rowsK.filter(k=>(S[k]||{}).t>=5).sort((a,b)=>(S[b].c+S[b].a*20)/S[b].t-(S[a].c+S[a].a*20)/S[a].t)[0];
+  $('kbVerdict').textContent=best?`So far, ${nm[best]} gets the most done per tap (counting each action key as about 20 characters of clicking saved).`:'Use a layout for at least 5 taps to compare it.'}
+function count(k,c,a){const s=st.kstat[k]=st.kstat[k]||{t:0,c:0,a:0};s.t++;s.c+=c;s.a+=a}
+function typeInto(txt,back){const el=lastField&&document.body.contains(lastField)?lastField:$('doc');
+  if(el.type==='number'){el.value=back?String(el.value).slice(0,-1):(el.value+txt.replace(/[^0-9.]/g,''));el.dispatchEvent(new Event('change',{bubbles:true}));return}
+  if(el.type==='date')return;const a=el.selectionStart??el.value.length,b=el.selectionEnd??a;
+  if(back){if(a===b&&a>0)el.setRangeText('',a-1,a,'end');else el.setRangeText('',a,b,'end')}else el.setRangeText(txt,a,b,'end');
+  el.dispatchEvent(new Event('input',{bubbles:true}));if(el.dataset.k)el.dispatchEvent(new Event('change',{bubbles:true}))}
+function render(){document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==st.tab);document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab===st.tab);b.setAttribute('aria-selected',b.dataset.tab===st.tab)});
+  $('nRegion').value=N().region;$('nTone').value=N().tone;$('nMax').value=N().max;$('nOwner').checked=!!N().owner;
+  scan();renderNext();if(st.tab==='tasks'&&!$('grid').contains(document.activeElement))renderGrid();if(st.tab==='editor')renderEditor();if(st.tab==='keys')renderKb();if(st.tab==='sphere')renderSphere();
+  $('gloss').innerHTML='<thead><tr><th>Switchboard term</th><th>Say instead</th><th>What it tells you</th></tr></thead><tbody>'+GLOSS.map(g=>`<tr><td class="mono">${esc(g[0])}</td><td><b>${esc(g[1])}</b></td><td>${esc(g[2])}</td></tr>`).join('')+'</tbody>';
+  renderNotes();save()}
+// ---------- Sphere tab ----------
+const dayN=s=>{const d=parse(s);return d?Math.round(d/864e5):null},fromN=n=>iso(new Date(n*864e5+12*36e5));
+function ensureLog(t){const td=iso(TODAY);if(!Array.isArray(t.log)){t.log=[];const s=parse(t.start);if(s&&s<=TODAY){const n0=dayN(t.start),n1=dayN(td),span=Math.max(1,n1-n0);let sd=t.id*7919%233280;const r=()=>(sd=(sd*9301+49297)%233280)/233280;
+    for(let n=n0;n<n1;n+=2){const f=(n-n0)/span;t.log.push({d:fromN(n),v:+((+t.done||0)*Math.pow(f,1.1)*(0.9+0.2*r())).toFixed(2)})}}}
+  const L=t.log,v=+t.done||0;if(L.length&&L[L.length-1].d===td)L[L.length-1].v=v;else if(!L.length||L[L.length-1].v!==v||parse(t.start)<=TODAY)L.push({d:td,v})}
+function estimate(t){ensureLog(t);const L=t.log.filter(p=>p.d<=iso(TODAY));const tg=+t.target||0,v=+t.done||0;
+  if(t.status==='Done'||v>=tg)return{done:true,L};if(L.length<2)return{L,rate:null};const a=L[0],b=L[L.length-1],days=dayN(b.d)-dayN(a.d),rate=days>0?(b.v-a.v)/days:0;
+  if(rate<=0)return{L,rate:0};const need=Math.ceil((tg-v)/rate),proj=fromN(dayN(iso(TODAY))+need);return{L,rate,proj,late:dayN(proj)-dayN(t.due)}}
+let R4=[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]],spinOn=!matchMedia('(prefers-reduced-motion:reduce)').matches,turn=null,raf=0;
+const V4=[];for(let i=0;i<16;i++)V4.push([i&1?1:-1,i&2?1:-1,i&4?1:-1,i&8?1:-1]);
+const E4=[];for(let i=0;i<16;i++)for(let b=0;b<4;b++){const j=i^(1<<b);if(j>i)E4.push([i,j])}
+const CELLS=[];for(let a=0;a<4;a++)for(const s of[-1,1])CELLS.push({a,s,edges:E4.filter(([i,j])=>V4[i][a]===s&&V4[j][a]===s),verts:V4.map((v,i)=>i).filter(i=>V4[i][a]===s)});
+function rot(p,q,th){const M=[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];M[p][p]=Math.cos(th);M[q][q]=Math.cos(th);M[p][q]=-Math.sin(th);M[q][p]=Math.sin(th);return M}
+const mul=(A,B)=>A.map((r,i)=>B[0].map((_,j)=>r.reduce((s,_,k)=>s+A[i][k]*B[k][j],0)));
+const paceC=p=>p==='Ahead'||p==='Finished'?css('--ok'):p==='Behind'?css('--bad'):p==='On track'?css('--acc'):css('--mute');
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function drawTes(){const c=$('tes'),W=c.clientWidth,H=c.clientHeight,d=devicePixelRatio||1;if(!W)return;c.width=W*d;c.height=H*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+  let M=R4;if(turn){const k=Math.min(1,(performance.now()-turn.t0)/600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;M=mul(rot(turn.p,turn.q,e*Math.PI/2),R4)}
+  const S=Math.min(W,H)*0.36,P=V4.map(v=>{const r=M.map(row=>row.reduce((s,m,k)=>s+m*v[k],0)),k4=2.6/(3.2-r[3]),x=r[0]*k4,y=r[1]*k4,z=r[2]*k4;
+    const cy=Math.cos(.45),sy=Math.sin(.45),x2=x*cy+z*sy,z2=-x*sy+z*cy,cx_=Math.cos(.35),sx=Math.sin(.35),y2=y*cx_-z2*sx,z3=y*sx+z2*cx_,k3=4.2/(5.2-z3);return[W/2+x2*k3*S*.55,H/2-y2*k3*S*.55,z3]});
+  const tasks=st.tasks.slice(0,8),all=st.tasks.length?st.tasks.reduce((a,t)=>a+Math.min(1,calc(t).prog),0)/st.tasks.length:0,sr=S*.42;
+  g.save();g.beginPath();g.arc(W/2,H/2,sr,0,7);g.clip();g.fillStyle=css('--acc');g.globalAlpha=.22;g.fillRect(W/2-sr,H/2+sr-2*sr*all,2*sr,2*sr*all);g.restore();
+  g.beginPath();g.arc(W/2,H/2,sr,0,7);g.strokeStyle=css('--acc');g.lineWidth=1.5;g.globalAlpha=.7;g.stroke();g.globalAlpha=1;
+  g.font='600 18px "Geist Mono",monospace';g.fillStyle=css('--ink');g.textAlign='center';g.fillText(pct(all),W/2,H/2+6);g.font='13px Geist,sans-serif';g.fillStyle=css('--mute');g.fillText('all work done',W/2,H/2+24);
+  g.strokeStyle=css('--line');g.lineWidth=1;E4.forEach(([i,j])=>{g.beginPath();g.moveTo(P[i][0],P[i][1]);g.lineTo(P[j][0],P[j][1]);g.stroke()});
+  CELLS.forEach((cell,ci)=>{const t=tasks[ci];if(!t)return;const on=t.id===st.sel;g.strokeStyle=paceC(calc(t).pace);g.lineWidth=on?3.5:1.6;g.globalAlpha=on?1:.75;
+    cell.edges.forEach(([i,j])=>{g.beginPath();g.moveTo(P[i][0],P[i][1]);g.lineTo(P[j][0],P[j][1]);g.stroke()});g.globalAlpha=1;
+    const cx=cell.verts.reduce((a,i)=>a+P[i][0],0)/8,cy=cell.verts.reduce((a,i)=>a+P[i][1],0)/8;g.beginPath();g.arc(cx,cy,on?13:10,0,7);g.fillStyle=css('--panel');g.fill();g.strokeStyle=paceC(calc(t).pace);g.lineWidth=2;g.stroke();
+    g.fillStyle=css('--ink');g.font=`600 ${on?14:12}px "Geist Mono",monospace`;g.fillText(String(ci+1),cx,cy+4)});
+  if(turn&&performance.now()-turn.t0>=600){R4=mul(rot(turn.p,turn.q,Math.PI/2),R4);turn=null}
+  if(spinOn&&!turn){R4=mul(rot(0,3,.004),mul(rot(1,2,.003),R4))}}
+function loop(){drawTes();if(st.tab==='sphere'&&(spinOn||turn))raf=requestAnimationFrame(loop);else raf=0}
+function kick(){if(!raf)raf=requestAnimationFrame(loop)}
+function drawGauge(){const s=$('gauge'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const act=st.tasks.filter(t=>t.status!=='Done'&&calc(t).pace!=='Not due to start'&&calc(t).pace!=='No dates'),ok=act.filter(t=>['Ahead','On track'].includes(calc(t).pace)).length,f=act.length?ok/act.length:1;
+  const cx=W/2,cy=H-18,R=Math.min(W/2-20,H-30),pt=a=>[cx-R*Math.cos(a),cy-R*Math.sin(a)],arc=(a0,a1,col,w)=>{const[x0,y0]=pt(a0),[x1,y1]=pt(a1);return`<path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`};
+  const[nx,ny]=pt(f*Math.PI);s.innerHTML=arc(0,Math.PI,'var(--line)',16)+(f>0?arc(0,f*Math.PI,f>=.7?'var(--ok)':f>=.4?'var(--warn)':'var(--bad)',16):'')+`<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="var(--ink)"/><text x="${cx}" y="${cy-R*.38}" text-anchor="middle" font-size="28" font-family="Geist Mono" fill="var(--ink)">${pct(f)}</text>`;
+  $('gaugeTxt').textContent=`On time: ${ok} of ${act.length} active task${act.length===1?'':'s'} are on track or ahead.`;
+  $('meter').innerHTML=st.tasks.map(t=>{const c=calc(t),s0=parse(t.start),d0=parse(t.due),el=s0&&d0&&d0>s0?Math.max(0,Math.min(1,(TODAY-s0)/(d0-s0))):0;return`<div class="mt"><span title="${esc(t.name)}">${esc(t.name.length>16?t.name.slice(0,15)+'…':t.name)}</span><div><div class="mbar" aria-label="${pct(Math.min(1,c.prog))} done, should be ${pct(el)}"><i style="width:${Math.min(100,c.prog*100)}%;background:${paceC(c.pace)}"></i><b style="left:calc(${el*100}% - 1px)"></b></div><small class="note">${pct(Math.min(1,c.prog))} done · should be ${t.status==='Done'?'100%':pct(el)}</small></div></div>`}).join('')}
+function drawEst(){const t=sel(),s=$('est'),W=s.clientWidth,H=s.clientHeight;if(!t||!W){s.innerHTML='';$('estRo').innerHTML='';return}const E=estimate(t);$('estT').textContent='Estimation · '+(t.name.length>28?t.name.slice(0,27)+'…':t.name);
+  const n0=dayN(t.start)??dayN(iso(TODAY)),nd=dayN(t.due)??n0+7,nT=dayN(iso(TODAY)),n1=Math.max(nd,nT,E.proj?dayN(E.proj):0)+1,tg=Math.max(+t.target||1,...E.L.map(p=>p.v)),L=40,B=H-26,T=12;
+  const X=n=>L+(n-n0)/Math.max(1,n1-n0)*(W-L-12),Y=v=>B-v/(tg*1.1)*(B-T);
+  let h=`<line x1="${L}" y1="${B}" x2="${W-12}" y2="${B}" stroke="var(--line)"/><line x1="${L}" y1="${Y(tg)}" x2="${W-12}" y2="${Y(tg)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${L-6}" y="${Y(tg)+4}" text-anchor="end" font-size="13" fill="var(--mute)">${+t.target}</text><text x="${L-6}" y="${B}" text-anchor="end" font-size="13" fill="var(--mute)">0</text>`;
+  h+=`<line x1="${X(n0)}" y1="${Y(0)}" x2="${X(nd)}" y2="${Y(+t.target||0)}" stroke="var(--mute)" stroke-width="2"/>`;
+  h+=`<line x1="${X(nT)}" y1="${T}" x2="${X(nT)}" y2="${B}" stroke="var(--line)"/><text x="${X(nT)}" y="${H-8}" text-anchor="middle" font-size="13" fill="var(--mute)">Today</text>`;
+  if(W>420)h+=`<text x="${X(nd)}" y="${T+2}" text-anchor="middle" font-size="13" fill="var(--mute)">Due ${fd(t.due)}</text>`;
+  if(E.L.length)h+=`<polyline points="${E.L.map(p=>`${X(dayN(p.d))},${Y(p.v)}`).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`+E.L.map(p=>`<circle cx="${X(dayN(p.d))}" cy="${Y(p.v)}" r="3" fill="var(--ink)"/>`).join('');
+  if(E.proj){const lp=E.L[E.L.length-1];h+=`<line x1="${X(dayN(lp.d))}" y1="${Y(lp.v)}" x2="${X(dayN(E.proj))}" y2="${Y(+t.target)}" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="${X(dayN(E.proj))}" cy="${Y(+t.target)}" r="5" fill="var(--acc)"/>`}
+  s.innerHTML=h;
+  $('estRo').innerHTML=(E.done?[['Finished','Status'],[pct(calc(t).prog),'Done']]:[[E.rate==null?'—':E.rate.toFixed(2),'Pace per day'],[E.proj?fd(E.proj):'No projection','Projected finish'],[fd(t.due)||'—','Due date'],[E.proj?(E.late>0?`${E.late} day${E.late===1?'':'s'} late`:E.late<0?`${-E.late} day${E.late===-1?'':'s'} early`:'On the day'):E.rate===0?'No progress yet':'Need 2+ log points','Finish against due']]).map(([b,x])=>`<div><b>${esc(b)}</b><span>${x}</span></div>`).join('')}
+function renderReviews(){const R=st.reviews||[];$('rvTask').innerHTML=st.tasks.map(t=>`<option value="${t.id}"${t.id===st.sel?' selected':''}>${esc(t.name)}</option>`).join('');
+  const s=$('rvChart'),W=s.clientWidth,H=s.clientHeight;if(W){const L=24,B=H-20,bw=Math.min(40,(W-L-10)/Math.max(1,R.length));let h=`<line x1="${L}" y1="${B}" x2="${W-8}" y2="${B}" stroke="var(--line)"/>`;
+    [1,3,5].forEach(v=>h+=`<text x="${L-6}" y="${B-(v/5)*(B-10)+4}" text-anchor="end" font-size="13" fill="var(--mute)">${v}</text>`);
+    R.slice(-20).forEach((r,i)=>{const hh=(r.rating/5)*(B-10);h+=`<rect x="${L+4+i*bw}" y="${B-hh}" width="${bw*.7}" height="${hh}" rx="3" fill="${r.rating>=4?'var(--ok)':r.rating>=3?'var(--warn)':'var(--bad)'}"><title>${esc(r.task)} · ${r.rating}/5</title></rect>`});s.innerHTML=R.length?h:`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="var(--mute)">No reviews yet</text>`}
+  const avg=R.length?R.reduce((a,r)=>a+r.rating,0)/R.length:null,errs=R.filter(r=>r.err!=null),ae=errs.length?errs.reduce((a,r)=>a+Math.abs(r.err),0)/errs.length:null;
+  $('rvRo').innerHTML=[[avg==null?'—':avg.toFixed(1)+' / 5','Average estimate rating'],[ae==null?'—':ae.toFixed(1)+' days','Average finish error']].map(([b,x])=>`<div><b>${b}</b><span>${x}</span></div>`).join('');
+  $('rvList').innerHTML=R.slice().reverse().slice(0,8).map(r=>`<div class="rv"><b>${esc(r.task)}</b> · ${r.rating}/5<br><small>${esc(fd(r.date))}${r.by?' · '+esc(r.by):''}${r.err!=null?` · projected ${r.err>0?r.err+(r.err===1?' day':' days')+' late':r.err<0?(-r.err)+(r.err===-1?' day':' days')+' early':'on the day'}`:''}</small>${r.good?`<br>Went well: ${esc(r.good)}`:''}${r.change?`<br>Change: ${esc(r.change)}`:''}</div>`).join('')}
+function renderSphere(){st.tasks.forEach(ensureLog);$('spin').textContent=spinOn?'Pause spin':'Spin';
+  $('cellKey').innerHTML=st.tasks.slice(0,8).map((t,i)=>`<span><i style="background:${paceC(calc(t).pace)}"></i>${i+1} · ${esc(t.name.length>22?t.name.slice(0,21)+'…':t.name)}</span>`).join('')+(st.tasks.length>8?`<span class="note">+${st.tasks.length-8} more not shown in cells</span>`:'');
+  drawGauge();drawEst();renderReviews();drawTes();kick()}
+
+// events
+// After a tab change, bring the tab bar to the top of the screen when the new tab's content would start off-screen
+// (phones and short windows): otherwise the switch looks as if nothing happened.
+function showTab(){const n=document.querySelector('.tabs');if(!n)return;const r=n.getBoundingClientRect(),y=r.top+scrollY-8;if(scrollY<y-2&&r.bottom+160>innerHeight||scrollY>y+2)scrollTo({top:y,behavior:'smooth'})}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){st.tab=b.dataset.tab;render();showTab()}});
+$('nextBar').addEventListener('click',e=>{if(e.target.id==='doNext'){const t=sel();if(t)doAct(t,nextStep(t).act)}});
+$('bellBtn').addEventListener('click',()=>{const d=$('drawer');d.hidden=!d.hidden;$('bellBtn').setAttribute('aria-expanded',!d.hidden);if(!d.hidden){st.notes.forEach(n=>n.read=true);setTimeout(()=>{renderNotes();save()},1500)}});
+$('readAll').addEventListener('click',()=>{st.notes.forEach(n=>n.read=true);renderNotes();save()});
+$('setBtn').addEventListener('click',()=>{const p=$('setPanel');p.hidden=!p.hidden;$('setBtn').setAttribute('aria-expanded',!p.hidden)});
+$('nRegion').addEventListener('change',e=>{N().region=e.target.value;renderGrid();render()});$('nTone').addEventListener('change',e=>{N().tone=e.target.value;render()});
+$('nMax').addEventListener('change',e=>{N().max=Math.max(10,+e.target.value||20);render()});$('nOwner').addEventListener('change',e=>{N().owner=e.target.checked;render()});
+const g=$('grid');
+g.addEventListener('focusin',e=>{const tr=e.target.closest('tr[data-id]');if(tr&&+tr.dataset.id!==st.sel){st.sel=+tr.dataset.id;document.querySelectorAll('#grid tr.sel').forEach(r=>r.classList.remove('sel'));tr.classList.add('sel');renderNext()}});
+g.addEventListener('change',e=>{const el=e.target,tr=el.closest('tr[data-id]');if(!tr||!el.dataset.k)return;const t=st.tasks.find(x=>x.id===+tr.dataset.id),k=el.dataset.k;
+  if(k==='status')setStatus(t,el.value);else if(k==='missing')t.missing=el.value.split(';').map(s=>s.trim()).filter(Boolean);else if(['done','target','cost','value'].includes(k))t[k]=el.value===''?0:+el.value;else t[k]=el.value;
+  const a=document.activeElement,ak=a&&a.dataset&&a.dataset.k,aid=a&&a.closest&&a.closest('tr[data-id]')?.dataset.id;renderGrid();render();
+  if(ak&&aid){const n=document.querySelector(`#grid tr[data-id="${aid}"] [data-k="${ak}"]`);if(n){n.focus();if(n.setSelectionRange&&n.type==='text')n.setSelectionRange(n.value.length,n.value.length)}}});
+g.addEventListener('keydown',e=>{const el=e.target;if(!el.dataset||!el.dataset.k)return;if(el.tagName==='SELECT'&&(e.key==='ArrowUp'||e.key==='ArrowDown'))return;
+  if(e.key==='Enter'||e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();el.blur();const tr=el.closest('tr'),to=e.key==='ArrowUp'?tr.previousElementSibling:tr.nextElementSibling;const n=to&&to.querySelector(`[data-k="${el.dataset.k}"]`);if(n){n.focus();n.select?.()}}
+  else if(e.key.length===1||e.key==='Backspace')count('physical',e.key.length===1?1:0,0)});
+g.addEventListener('click',e=>{const th=e.target.closest('th[data-sort]');if(!th)return;const k=th.dataset.sort;st.sort=st.sort&&st.sort[0]===k?(st.sort[1]>0?[k,-1]:null):[k,1];renderGrid();save()});
+$('q').addEventListener('input',renderGrid);
+$('addRow').addEventListener('click',()=>{const t={id:st.next++,name:'New task',owner:'',status:'Not started',start:iso(TODAY),due:off(7),done:0,target:1,cost:0,value:0,missing:[]};st.tasks.push(t);st.sel=t.id;notify(`Task added: ${t.name}`,'status');st.tab='tasks';renderGrid();render();const n=document.querySelector(`#grid tr[data-id="${t.id}"] [data-k="name"]`);if(n){n.focus();n.select()}});
+let gone=null;$('delRow').addEventListener('click',()=>{const i=st.tasks.findIndex(t=>t.id===st.sel);if(i<0)return;gone=[i,st.tasks[i]];st.tasks.splice(i,1);st.sel=(st.tasks[0]||{}).id;$('undoDel').hidden=false;toast(`Deleted ${gone[1].name}.`);renderGrid();render()});
+$('undoDel').addEventListener('click',()=>{if(gone){st.tasks.splice(gone[0],0,gone[1]);st.sel=gone[1].id;gone=null}$('undoDel').hidden=true;renderGrid();render()});
+$('copyCsv').addEventListener('click',async()=>{const q=v=>`"${String(v).replace(/"/g,'""')}"`;const L=[['Task','Owner','Status','Start','Due','Done','Target','Cost UGX','Value UGX','Missing','Progress','Pace','Net gain so far UGX','Next step'].map(q).join(',')].concat(st.tasks.map(t=>{const c=calc(t);return[t.name,t.owner,t.status,fd(t.start),fd(t.due),t.done,t.target,t.cost,t.value,(t.missing||[]).join('; '),pct(c.prog),c.pace,Math.round(c.sofar),nextStep(t).text].map(q).join(',')}));
+  try{await navigator.clipboard.writeText(L.join('\n'));toast('Copied the grid as CSV. Paste it into Excel or Sheets.')}catch(e){toast('Copy was blocked here. Select the grid and copy it instead.')}});
+const doc=$('doc');let dT;doc.addEventListener('input',()=>{st.doc=doc.value;clearTimeout(dT);dT=setTimeout(()=>{renderEditor();save()},250)});
+doc.addEventListener('keydown',e=>{if(e.key.length===1||e.key==='Backspace'||e.key==='Enter')count('physical',e.key.length===1?1:e.key==='Enter'?1:0,0)});
+$('newDoc').addEventListener('click',()=>{const t=sel();if(!t)return;st.tpl=$('tpl').value;st.doc=tplText(st.tpl,t);render()});
+$('tpl').addEventListener('change',e=>{st.tpl=e.target.value;renderEditor();save()});
+$('insTable').addEventListener('click',()=>{const L=['| Task | Status | Progress | Pace | Due | Next step |','|---|---|---|---|---|---|'].concat(st.tasks.map(t=>{const c=calc(t);return`| ${t.name} | ${t.status} | ${pct(c.prog)} | ${c.pace} | ${fd(t.due)} | ${nextStep(t).text} |`}));lastField=doc;typeInto('\n'+L.join('\n')+'\n');st.doc=doc.value;renderEditor();save()});
+$('insNext').addEventListener('click',()=>{const t=sel();if(!t)return;lastField=doc;typeInto(`\n- [ ] ${nextStep(t).text} (Owner: ${t.owner||'—'}, due ${fd(t.due)})\n`);st.doc=doc.value;renderEditor();save()});
+$('copyDoc').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(doc.value);toast('Copied the document text.')}catch(e){toast('Copy was blocked here. Select the text and copy it instead.')}});
+$('nextSec').addEventListener('click',()=>{const c=checks(st.doc);if(c.miss.length)applyFix('sec:'+c.miss[0])});
+$('sugs').addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(b){const s=checks._last[+b.dataset.fix];if(s&&s.fix)applyFix(s.fix)}});
+document.addEventListener('focusin',e=>{const el=e.target;if(el.id==='doc'||(el.closest&&el.closest('#grid')&&el.tagName==='INPUT'&&el.type!=='date'))lastField=el});
+document.querySelector('[aria-label="Keyboard layout"]').addEventListener('click',e=>{const b=e.target.closest('[data-kb]');if(b){st.kb=b.dataset.kb;renderKb();save()}});
+$('kb').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('kb').addEventListener('click',e=>{const b=e.target.closest('[data-key]');if(!b)return;const k=b.dataset.key,t=sel();
+  if(k[0]==='@'&&t){count(st.kb,0,1);if(k==='@done')setStatus(t,'Done');else if(k==='@block')setStatus(t,'Blocked');else if(k==='@plus'){t.done=(+t.done||0)+1;toast(`${t.name}: ${t.done} of ${t.target} done.`)}else doAct(t,nextStep(t).act);renderGrid();render();return}
+  if(k==='⇧'){shift=!shift;count(st.kb,0,0);renderKb();return}if(k==='123'){st.kb='numbers';count('standard',0,0);renderKb();return}
+  let txt=k==='space'?' ':k==='↵'?'\n':k[0]==='#'&&k.length>1?k.slice(1):shift?k.toUpperCase():k;
+  if(k==='⌫'){typeInto('',true);count(st.kb,0,0)}else{if(lastField&&lastField.dataset.k&&txt==='\n'){count(st.kb,0,0);return}typeInto(txt);count(st.kb,txt.length,0);if(shift&&k.length===1){shift=false}}
+  if(document.activeElement!==doc)st.doc=doc.value;renderKb();save()});
+$('kbReset').addEventListener('click',()=>{st.kstat={};renderKb();save()});
+document.addEventListener('keydown',e=>{if(!e.altKey)return;const m={'1':'tasks','2':'editor','3':'keys','4':'sphere','5':'guide'};if(m[e.key]){e.preventDefault();st.tab=m[e.key];render()}
+  else if(e.key.toLowerCase()==='n'){e.preventDefault();const t=sel();if(t)doAct(t,nextStep(t).act)}else if(e.key.toLowerCase()==='d'){e.preventDefault();const t=sel();if(t){setStatus(t,'Done');renderGrid();render()}}});
+$('spin').addEventListener('click',()=>{spinOn=!spinOn;$('spin').textContent=spinOn?'Pause spin':'Spin';kick()});
+document.querySelector('[aria-label="Quarter turns"]').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b||turn)return;const[p,q]=b.dataset.mv.split(',').map(Number);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){R4=mul(rot(p,q,Math.PI/2),R4);drawTes()}else{turn={p,q,t0:performance.now()};kick()}});
+$('rvf').addEventListener('submit',e=>{e.preventDefault();const t=st.tasks.find(x=>x.id===+$('rvTask').value);if(!t)return;const E=estimate(t);
+  st.reviews.push({task:t.name,taskId:t.id,date:iso(TODAY),rating:+$('rvRate').value,by:$('rvBy').value.trim(),good:$('rvGood').value.trim(),change:$('rvChange').value.trim(),err:E.proj?E.late:null});
+  ['rvBy','rvGood','rvChange'].forEach(k=>$(k).value='');notify(`Review saved for ${t.name} (${$('rvRate').value}/5).`,'status');render()});
+const roS=new ResizeObserver(()=>{if(st.tab==='sphere'){drawGauge();drawEst();renderReviews();drawTes()}});['tes','gauge','est','rvChart'].forEach(id=>roS.observe($(id)));
+if(!st.doc){const t=sel();if(t)st.doc=tplText(st.tpl,t)}
+renderGrid();render();
+}
+</script>
+</body>
+</html>

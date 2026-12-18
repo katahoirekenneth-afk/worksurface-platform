@@ -29,3 +29,7 @@ Without the shared database, data stays in the browser (localStorage). As a Clau
 - `parts/`: earlier source blocks that were spliced into `index.html`. They are kept for reference and may be older than `index.html`.
 - `docs/BASE44_v2_additions.md`: the change log and specification (v2 to v18) for porting to Base44.
 - `docs/screenshots/`: reference screenshots.
+
+## Related pages
+
+`related/` holds copies of the earlier standalone pages (Worksurface Desk, Work Value Calculator), kept in step with their artifacts. The platform's own files are `index.html` and `ladder-core.js` at the top.

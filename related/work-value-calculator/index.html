@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work Value Calculator</title>
+<meta name="claude:search" content="A work value calculator for tasks, projects and operations. Pick the occupation group from the ILO ISCO-08 classification, set the worker's education and experience, hours, quantity, learning rate and location, and it builds the baseline principal value in work value units, then cost, budget and price in local currency with conversions at market and purchasing-power-parity rates and the forex burden. Workflow templates give three-point estimates per phase, history regression calibrates them, a Poisson model adds rework, AACE estimate classes set the accuracy range, and a strip benchmarks the hourly price against Upwork rates. Instrument-panel look with a live build-up chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quantity surveyor's instrument, exact and calm.
+   IDEA: a rate build-up sheet, read from principal to price like a ledger.
+   PICTURE: the live build-up bar from principal work value to price, with the forex line under it.
+   COLOUR and TYPE: aluminium, black, orange pointer for the result; Geist + Geist Mono.
+   LAYOUT: inputs left in numbered blocks, result panel right and sticky on wide screens. */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#ffffff,#1d1f22);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#5b6068,#9aa0a8);--line:light-dark(#cfd2d6,#2e3135);--acc:#ff4f00;--ok:light-dark(#18794e,#4cc38a);--warn:light-dark(#a15c00,#f5a524);--bad:light-dark(#c4320a,#ff7a50)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(16px,3vw,32px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,42px);line-height:1.05;margin:0;font-weight:600;text-wrap:balance}h2{font-size:19px;margin:0 0 10px;font-weight:600}
+.mono,.num{font-family:"Geist Mono",ui-monospace,monospace}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 10px;width:100%}
+button{cursor:pointer;font-weight:500;width:auto}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.note{color:var(--mute);font-size:14px;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:901px){.res{position:sticky;top:12px}}
+.pbar{display:none}
+@media(max-width:900px){.pbar{display:flex;box-sizing:border-box;width:auto;max-width:none;align-items:center;justify-content:space-between;gap:10px;position:fixed;left:8px;right:8px;bottom:8px;z-index:20;padding:10px 14px;border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);text-align:left;font:inherit;cursor:pointer;box-shadow:0 4px 16px rgb(0 0 0/.25)}.pbar span{flex:1 1 0;font-size:13px;opacity:.85;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pbar b{flex:none;font:500 17px/1.2 "Geist Mono",monospace;white-space:nowrap}body{padding-bottom:76px}.pbar.flash{animation:pbf .6s}}
+@keyframes pbf{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+.blk{margin-bottom:14px}.blk h2 b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px;margin-right:8px}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.f .full{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tag{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:4px 6px 0 0}
+.wbs{border-collapse:collapse;width:100%;font-size:14px}.wbs th{font-weight:500;color:var(--mute);font-size:13px;text-align:left;padding:4px}.wbs td{padding:3px;vertical-align:middle}.wbs input,.wbs select{min-height:40px;padding:6px;font-size:15px}.wbs td.n{text-align:right;font-family:"Geist Mono",monospace;white-space:nowrap;padding:3px 6px}.wbs button{min-height:36px;padding:2px 10px}
+.scroll{overflow-x:auto}.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.chips div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}.chips b{display:block;font:500 19px/1.2 "Geist Mono",monospace}.chips span{font-size:13px;color:var(--mute)}
+.fit{border-left:4px solid var(--acc);padding:8px 10px;background:var(--bg);border-radius:6px;margin-top:10px;font-size:15px}
+</style>
+<header class="band" style="padding-bottom:0">
+  <h1>Work value calculator</h1>
+  <p class="note" style="margin-top:6px;max-width:70ch">Prices a task, project or operation from the ILO occupation group, the education and experience it needs, time, quantity and location. It gives the baseline principal value in work value units (WVU), then cost, budget and price in local currency, with forex conversions and the parity burden.</p>
+</header>
+<main class="band wrap">
+<div>
+  <div class="card blk"><h2><b>1</b>Work type</h2>
+    <div class="seg" role="group" aria-label="Work type"><button data-wt="task">Task</button><button data-wt="project">Project</button><button data-wt="ops">Operations (recurring)</button></div>
+    <div class="f" style="margin-top:10px"><label class="full">Name<input id="name"></label>
+      <label id="perL">Periods per year<input id="periods" type="number" min="1" step="1"></label></div>
+  </div>
+
+  <div class="card blk"><h2><b>2</b>ILO occupation and requirements</h2>
+    <div class="f">
+      <label class="full">ISCO-08 major group<select id="isco"></select></label>
+      <label>Worker's education (ISCED)<select id="edu"></select></label>
+      <label>Years of relevant experience<input id="exp" type="number" min="0" max="50" step="0.5"></label>
+    </div>
+    <div id="req"></div><div class="fit" id="fit"></div>
+  </div>
+
+  <div class="card blk"><h2><b>3</b>Time, quantity and exponent</h2>
+    <div class="seg" role="group" aria-label="Estimate hours from"><button data-md="curve">Learning curve</button><button data-md="wbs">Workflow template (WBS)</button></div>
+    <div class="f" id="curveBox" style="margin-top:10px">
+      <label>Quantity (units of output)<input id="qty" type="number" min="1" step="1"></label>
+      <label>Hours for the first unit<input id="t1" type="number" min="0.01" step="any"></label>
+      <label class="full">Learning rate: each doubling of output takes this % of the time<input id="lr" type="range" min="70" max="100" step="1"><span class="num" id="lrv"></span></label>
+    </div>
+    <p class="note" id="wbsNote" style="margin-top:10px" hidden>Hours come from the workflow template below. Each phase is priced at its own ISCO skill level and assumed to be staffed at the requirement.</p>
+  </div>
+
+  <div class="card blk" id="wbsCard"><h2><b>3a</b>Workflow template and three-point estimate</h2>
+    <div class="f">
+      <label>Template<select id="tpl"></select></label>
+      <label>Reference standard or professional body<input id="stdRef" placeholder="e.g. engineers' institution, trade union scheme"></label>
+    </div>
+    <p class="note" style="margin:10px 0 6px">Give each phase optimistic (O), most likely (M) and pessimistic (P) hours. Expected hours E = (O + 4M + P) ÷ 6, and the spread σ = (P − O) ÷ 6. The phases must cover 100% of the work.</p>
+    <div class="scroll"><table class="wbs" id="wbs"></table></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button id="addPh">Add phase</button></div>
+  </div>
+
+  <div class="card blk" id="histCard"><h2><b>3b</b>Your history: regression and Poisson</h2>
+    <p class="note" style="margin-bottom:6px">For each past job, enter estimated hours, actual hours and rework events (change requests, defects, re-dos). These rows are sample history: replace them with your own.</p>
+    <div class="scroll"><table class="wbs" id="hist"></table></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button id="addHi">Add past job</button></div>
+    <div class="chips" id="regChips"></div>
+    <div class="f" style="margin-top:10px">
+      <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="useReg" style="width:22px;height:22px;min-height:0;flex:none"> Apply calibration and rework rate from history</label>
+      <label>Rework events per 100 hours (if not from history)<input id="lam100" type="number" min="0" step="0.1"></label>
+      <label>Hours per rework event<input id="hpe" type="number" min="0" step="0.5"></label>
+    </div>
+    <h2 style="font-size:16px;margin-top:12px">Poisson: chance of k rework events on this job</h2>
+    <p class="note">P(k) = λᵏ e<sup>−λ</sup> ÷ k!, with λ = events per hour × job hours.</p>
+    <div class="scroll"><table class="wbs" id="poi"></table></div>
+  </div>
+
+  <div class="card blk" id="clsCard"><h2><b>3c</b>Estimate class (AACE International)</h2>
+    <div class="f">
+      <label>How complete is the scope definition? (%)<input id="def" type="number" min="0" max="100" step="1"></label>
+      <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="useStat" style="width:22px;height:22px;min-height:0;flex:none"> Set contingency from the statistics (P80 hours + P90 rework)</label>
+    </div>
+    <div class="fit" id="clsTxt"></div>
+  </div>
+
+  <div class="card blk"><h2><b>4</b>Location and local rates</h2>
+    <div class="f">
+      <label>Execution location<select id="loc"><option value="1">Capital city (factor 1.00)</option><option value="0.9">Other town (0.90)</option><option value="0.8">Rural (0.80)</option><option value="1.25">Remote or hardship post (1.25)</option><option value="custom">Custom factor</option></select></label>
+      <label>Location factor<input id="locf" type="number" min="0.1" step="0.01"></label>
+      <label>Local currency code<input id="cur" maxlength="3"></label>
+      <label>Employer social contributions %<input id="soc" type="number" min="0" step="0.5"></label>
+    </div>
+    <p class="note" style="margin:12px 0 6px">Base hourly rate by skill level, in local currency. These are sample rates: replace them with your payroll or ILOSTAT figures for the location.</p>
+    <div class="f" id="rates"></div>
+  </div>
+
+  <div class="card blk"><h2><b>5</b>Ratios</h2>
+    <div class="f">
+      <label>Overhead %<input id="oh" type="number" min="0" step="0.5"></label>
+      <label>Contingency (risk) %<input id="ct" type="number" min="0" step="0.5"></label>
+      <label>Margin %<input id="mg" type="number" min="0" step="0.5"></label>
+      <label>Share of costs paid in foreign currency %<input id="fxs" type="number" min="0" max="100" step="1"></label>
+    </div>
+  </div>
+
+  <div class="card blk"><h2><b>6</b>Forex and parity</h2>
+    <div class="f">
+      <label>Market rate: local per 1 USD<input id="usd" type="number" min="0.0001" step="any"></label>
+      <label>PPP factor: local per international $<input id="ppp" type="number" min="0.0001" step="any"></label>
+      <label>Market rate: local per 1 EUR<input id="eur" type="number" min="0.0001" step="any"></label>
+      <label>Conversion fee and spread %<input id="fee" type="number" min="0" step="0.1"></label>
+      <label>Volatility buffer %<input id="vol" type="number" min="0" step="0.5"></label>
+      <label>Extra currency code and rate (local per 1)<span style="display:flex;gap:6px"><input id="xc" maxlength="3" style="width:5em;flex:none"><input id="xr" type="number" min="0" step="any"></span></label>
+    </div>
+    <p class="note" style="margin-top:10px">Defaults for UGX: about 4,327 per USD and 4,668 per EUR (mid-market, 13 December 2026), and a PPP factor of about 1,222 (2025). Check today's rate before quoting.</p>
+  </div>
+</div>
+
+<style>
+.big{font:600 clamp(30px,4.6vw,44px)/1.05 "Geist Mono",monospace;margin:4px 0 2px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px;margin-top:8px}.kv span:nth-child(even){font-family:"Geist Mono",monospace;text-align:right;white-space:nowrap}
+.kv .t{border-top:1px solid var(--line);padding-top:6px;font-weight:600}
+.fig{position:relative;min-height:220px;margin-top:12px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.chips div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}.chips b{display:block;font:500 19px/1.2 "Geist Mono",monospace}.chips span{font-size:13px;color:var(--mute)}
+</style>
+<button class="pbar" id="pbar" aria-label="Go to the result"><span id="pbT">Price</span><b id="pbP"></b></button>
+<aside class="res">
+  <div class="card">
+    <p class="note" id="rT">Price</p>
+    <div class="big" id="price"></div>
+    <p class="note" id="priceSub"></p>
+    <div class="fig"><svg id="build" role="img" aria-label="Build-up from principal work value to price"></svg></div>
+    <div class="kv" id="kv"></div>
+    <h2 style="font-size:17px;margin-top:16px">Forex and parity burden</h2>
+    <div class="kv" id="fxkv"></div>
+    <p id="fxTxt" style="font-size:15px;margin:10px 0 0"></p>
+    <h2 style="font-size:17px;margin-top:16px">Exponents and ratios</h2>
+    <div class="chips" id="chips"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button id="copy">Copy summary</button><button id="reset">Reset to sample</button></div>
+    <p class="note" id="msg" role="status" aria-live="polite" style="margin-top:6px"></p>
+  </div>
+</aside>
+</main>
+
+<style>
+.fx td,.fx th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:15px}.fx th{font-size:13px;color:var(--mute);font-weight:500}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="card"><h2>Benchmark against international freelance rates</h2>
+    <p class="note" style="max-width:75ch">The orange marker shows this job's price per hour converted at the market rate. The black marker shows the same price at purchasing-power parity. The bands are published Upwork reference rates:</p>
+    <ul class="note" style="max-width:75ch;margin:6px 0 0;padding-left:20px"><li>entry and administrative work: $10–20 an hour</li><li>Kampala Blender3D developers: $22–36</li><li>a Kampala data analyst profile: $25</li><li>the 2026 Africa freelance average: about $28</li><li>advanced development and consulting: $100 and up</li></ul>
+    <div class="fig" style="min-height:230px"><svg id="bench" role="img" aria-label="Hourly price against Upwork rate bands"></svg></div>
+    <div class="chips" id="benchChips"></div>
+    <p id="benchTxt" style="font-size:15px;margin:10px 0 0"></p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="card"><h2>How the numbers are built</h2>
+    <table class="fx" style="width:100%"><thead><tr><th>Step</th><th>Formula</th><th>In plain words</th></tr></thead><tbody>
+      <tr><td>Hours</td><td class="mono">H = T₁ · Σₙ₌₁^Q n^b, b = log₂(learning rate)</td><td>Each time output doubles, a unit takes the learning-rate share of the time (Wright's learning curve).</td></tr>
+      <tr><td>Three-point (PERT)</td><td class="mono">E = (O + 4M + P) ÷ 6, σ = (P − O) ÷ 6, σ_total = √Σσ²</td><td>Expected hours and spread for each phase of the work breakdown (PMI and ISO 21502 practice).</td></tr>
+      <tr><td>Calibration</td><td class="mono">actual = k · estimate (least squares through zero)</td><td>Your team's history shows actual hours running k times the estimate.</td></tr>
+      <tr><td>Rework (Poisson)</td><td class="mono">λ = rate per hour · H, P(k) = λᵏe^−λ ÷ k!</td><td>The chance of k rework events. Expected rework hours = λ × hours per event.</td></tr>
+      <tr><td>Estimate class</td><td class="mono">AACE 18R-97 Class 5 … 1</td><td>How complete the scope definition is sets the accuracy range: from about −50%/+100% for a concept to about −10%/+15% for a detailed estimate.</td></tr>
+      <tr><td>Fit</td><td class="mono">c = (1 + 0.02·min(exp, 15)) · (1 − 0.10·gap)</td><td>Experience adds up to 30%. Each ISCED level below the requirement takes 10% off and adds 10% supervision.</td></tr>
+      <tr><td>Principal value</td><td class="mono">P = H · rate(skill) · c · location</td><td>The baseline value of the labour itself.</td></tr>
+      <tr><td>Work value units</td><td class="mono">WVU = P ÷ (rate(skill 1) · location)</td><td>The principal expressed in hours of elementary work at the same place, so values compare across locations and currencies.</td></tr>
+      <tr><td>Cost, budget, price</td><td class="mono">Cost = P(1 + social + supervision + overhead); Budget = Cost(1 + contingency) + forex burden; Price = Budget(1 + margin)</td><td>Ratios stack in that order.</td></tr>
+      <tr><td>Forex burden</td><td class="mono">FXB = Cost · foreign share · (fee + volatility buffer)</td><td>The extra cost carried by the part of the work paid in foreign currency.</td></tr>
+      <tr><td>Parity</td><td class="mono">PLI = PPP ÷ market rate</td><td>Below 1, local work buys more locally than its dollar price suggests. Paid in USD at market rate, the client pays PLI times the purchasing-power value.</td></tr>
+    </tbody></table>
+    <p class="note" style="margin-top:10px">ISCO-08 skill levels and their education links follow the ILO's classification. Mapping 0 Armed forces: commissioned officers at skill level 4, non-commissioned at 2, other ranks at 1. This calculator estimates. It is not a statutory wage schedule, so check minimum wage and contribution rules for the location.</p>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ISCO=[['1','1 Managers',4,'Skill level 3–4: tertiary, usually a degree plus management experience'],['2','2 Professionals',4,'Skill level 4: bachelor\'s degree or higher (ISCED 6–8)'],['3','3 Technicians and associate professionals',3,'Skill level 3: short-cycle tertiary, diploma (ISCED 5)'],['4','4 Clerical support workers',2,'Skill level 2: secondary education (ISCED 2–3), often with vocational training'],['5','5 Service and sales workers',2,'Skill level 2: secondary education (ISCED 2–3)'],['6','6 Skilled agricultural, forestry and fishery workers',2,'Skill level 2: secondary education with practical training'],['7','7 Craft and related trades workers',2,'Skill level 2: secondary plus apprenticeship or trade test'],['8','8 Plant and machine operators, and assemblers',2,'Skill level 2: secondary plus operator certification'],['9','9 Elementary occupations',1,'Skill level 1: primary education (ISCED 1)'],['01','0 Armed forces: commissioned officers',4,'Skill level 4: tertiary'],['02','0 Armed forces: non-commissioned officers',2,'Skill level 2: secondary'],['03','0 Armed forces: other ranks',1,'Skill level 1: primary']];
+const ISCED=[[0,'0 Early childhood or none'],[1,'1 Primary'],[2,'2 Lower secondary'],[3,'3 Upper secondary'],[4,'4 Post-secondary non-tertiary'],[5,'5 Short-cycle tertiary (diploma)'],[6,"6 Bachelor's or equivalent"],[7,"7 Master's or equivalent"],[8,'8 Doctoral']];
+const REQ={1:1,2:2,3:5,4:6};
+const TPL={
+ iso:{name:'Project life cycle (ISO 21502 / PMI WBS)',std:'ISO 21502:2020 guidance; PMI Practice Standard for WBS',ph:[['Pre-project and initiation','1',4,6,10],['Planning and estimating','2',8,12,20],['Execution: delivering the outputs','3',40,60,100],['Monitoring and control','1',6,10,16],['Closure and handover','4',3,5,8]]},
+ sw:{name:'Software (ISO/IEC/IEEE 12207 life cycle)',std:'ISO/IEC/IEEE 12207 software life cycle processes',ph:[['Requirements','2',10,16,28],['Architecture and design','2',12,20,36],['Construction (coding)','2',40,64,120],['Integration and testing','3',16,24,48],['Transition and deployment','3',4,8,16],['Maintenance set-up and documentation','3',4,6,12]]},
+ field:{name:'Field works and production (12 routine steps + gain review)',std:'REI house template',ph:[['Site survey and measurement','3',4,6,10],['Mobilise crew and materials','8',3,4,8],['Routine production (12 steps)','7',30,40,64],['Quality check and snag list','3',3,5,9],['Gain review and handover','1',1,2,4]]},
+ custom:{name:'Custom (your professional body or union)',std:'',ph:[['Phase 1','3',1,2,4]]}};
+const AACE=[[5,2,-0.35,0.65,'−20% to −50%','+30% to +100%','concept screening'],[4,15,-0.225,0.35,'−15% to −30%','+20% to +50%','study or feasibility'],[3,40,-0.15,0.20,'−10% to −20%','+10% to +30%','budget authorisation'],[2,75,-0.10,0.125,'−5% to −15%','+5% to +20%','control or bid'],[1,100,-0.065,0.09,'−3% to −10%','+3% to +15%','check estimate or bid']];
+const BANDS=[['Entry and admin',10,20],['Kampala Blender3D',22,36],['Africa average',28,28],['Kampala data analyst',25,25],['Advanced',100,140]];
+const tplPh=k=>TPL[k].ph.map(([name,isco,o,m,p])=>({name,isco,o,m,p}));
+const DEF={wt:'project',name:'Cold room fit-out survey',periods:12,isco:'3',edu:5,exp:4,qty:24,t1:6,lr:85,loc:'1',locf:1,cur:'UGX',soc:10,rates:{1:3000,2:6500,3:12000,4:25000},oh:15,ct:10,mg:20,fxs:20,usd:4327,ppp:1221.56,eur:4668,fee:2,vol:8,xc:'',xr:'',
+  md:'curve',tpl:'iso',stdRef:TPL.iso.std,phases:tplPh('iso'),hist:[{name:'Cold room count Q2',est:40,act:46,ev:2},{name:'Lender onboarding pilot',est:60,act:78,ev:5},{name:'Market survey round 3',est:24,act:25,ev:1},{name:'Warehouse racking plan',est:32,act:41,ev:3}],useReg:true,lam100:5,hpe:4,def:20,useStat:false};
+let S=JSON.parse(JSON.stringify(DEF));try{const s=JSON.parse(localStorage.getItem('wvcalc-v1'));if(s&&s.rates)S={...S,...s}}catch(e){}
+if(!Array.isArray(S.phases))S.phases=tplPh('iso');if(!Array.isArray(S.hist))S.hist=JSON.parse(JSON.stringify(DEF.hist));
+const save=()=>{try{localStorage.setItem('wvcalc-v1',JSON.stringify(S))}catch(e){}};
+$('isco').innerHTML=ISCO.map(g=>`<option value="${g[0]}">${esc(g[1])}</option>`).join('');$('edu').innerHTML=ISCED.map(e=>`<option value="${e[0]}">${esc(e[1])}</option>`).join('');
+$('tpl').innerHTML=Object.entries(TPL).map(([k,t])=>`<option value="${k}">${esc(t.name)}</option>`).join('');
+const fmt=(n,c)=>(c?c+' ':'')+Math.round(n).toLocaleString('en-GB'),f2=n=>(+n).toLocaleString('en-GB',{maximumFractionDigits:2}),pct=x=>Math.round(x*100)+'%';
+const slOf=i=>(ISCO.find(x=>x[0]===i)||ISCO[0])[2];
+let fact=[1];for(let i=1;i<=170;i++)fact[i]=fact[i-1]*i;
+const pois=(mu,k)=>mu<=0?(k===0?1:0):Math.exp(-mu+k*Math.log(mu)-Math.log(fact[Math.min(k,170)]));
+function reg(){const h=S.hist.filter(r=>+r.est>0&&+r.act>0);if(h.length<2)return{k:1,r2:null,n:h.length,lam:null};let se=0,see=0;h.forEach(r=>{se+=r.est*r.act;see+=r.est*r.est});const k=se/see,mean=h.reduce((a,r)=>a+ +r.act,0)/h.length;let ssr=0,sst=0;h.forEach(r=>{ssr+=(r.act-k*r.est)**2;sst+=(r.act-mean)**2});
+  const ev=h.reduce((a,r)=>a+(+r.ev||0),0),ah=h.reduce((a,r)=>a+ +r.act,0);return{k,r2:sst?Math.max(0,1-ssr/sst):null,n:h.length,lam:ah?ev/ah*100:null}}
+const aaceOf=d=>AACE.find(a=>(+d||0)<=a[1])||AACE[4];
+function compute(){const loc=Math.max(0.01,+S.locf||1),r1=+S.rates[1]||0,per=S.wt==='ops'?Math.max(1,+S.periods||1):1;let R={per,loc};
+  if(S.md==='wbs'){const G=reg(),k=S.useReg?G.k:1,rows=S.phases.map(p=>{const o=+p.o||0,m=+p.m||0,pp=+p.p||0,E=(o+4*m+pp)/6,sd=Math.max(0,(pp-o)/6),sl=slOf(p.isco),rate=+S.rates[sl]||0,H=E*k*per;return{...p,E,sd,sl,rate,H,V:H*rate*loc}});
+    const Hb=rows.reduce((a,r)=>a+r.H,0),Pb=rows.reduce((a,r)=>a+r.V,0),lam=S.useReg&&G.lam!=null?G.lam:(+S.lam100||0),mu=lam*Hb/100,hpe=+S.hpe||0,Hr=mu*hpe,avg=Hb?Pb/Hb/loc:0;
+    let cdf=0,p90=0;for(let n=0;n<200;n++){cdf+=pois(mu,n);if(cdf>=0.9){p90=n;break}}
+    const sdT=Math.sqrt(rows.reduce((a,r)=>a+r.sd*r.sd,0))*k*per,H=Hb+Hr,statCt=H?(0.8416*sdT+Math.max(0,p90-mu)*hpe)/H*100:0;
+    R={...R,mode:'wbs',G,k,rows,Hb,Hr,mu,p90,lam,sdT,statCt,H,Hflat:H,P:Pb+Hr*avg*loc,c:1,sup:0,gap:0,b:null,Q:rows.length,rate:avg,g:ISCO.find(x=>x[0]===S.isco)||ISCO[0]};R.sl=R.g[2];R.req=REQ[R.sl]}
+  else{const g=ISCO.find(x=>x[0]===S.isco)||ISCO[0],sl=g[2],req=REQ[sl],gap=Math.max(0,req-(+S.edu)),exp=Math.max(0,+S.exp||0);
+    const c=(1+0.02*Math.min(exp,15))*(1-0.10*gap),sup=0.10*gap,b=Math.log2(Math.max(0.5,Math.min(1,(+S.lr||100)/100)));
+    const Q=Math.max(1,Math.round(+S.qty||1)),T1=Math.max(0,+S.t1||0);let sum=0;for(let n=1;n<=Math.min(Q,200000);n++)sum+=Math.pow(n,b);
+    const Hp=T1*sum,rate=+S.rates[sl]||0;R={...R,mode:'curve',g,sl,req,gap,c,sup,b,Q,Hp,H:Hp*per,Hflat:T1*Q*per,rate,P:Hp*per*rate*c*loc,lastUnit:T1*Math.pow(Q,b)}}
+  const ctPct=S.md==='wbs'&&S.useStat?R.statCt:(+S.ct||0);
+  R.wvu=r1>0?R.P/(r1*loc):0;R.soc=R.P*(+S.soc||0)/100;R.supC=R.P*R.sup;R.oh=R.P*(+S.oh||0)/100;R.cost=R.P+R.soc+R.supC+R.oh;
+  R.fxb=R.cost*((+S.fxs||0)/100)*(((+S.fee||0)+(+S.vol||0))/100);R.ctPct=ctPct;R.ctg=R.cost*ctPct/100;R.budget=R.cost+R.ctg+R.fxb;R.mg=R.budget*(+S.mg||0)/100;R.price=R.budget+R.mg;
+  R.usd=+S.usd||0;R.ppp=+S.ppp||0;R.pli=R.usd&&R.ppp?R.ppp/R.usd:null;R.cls=aaceOf(S.def);R.mult=R.P?R.price/R.P:0;return R}
+function bind(){['name','periods','exp','qty','t1','lr','locf','cur','soc','oh','ct','mg','fxs','usd','ppp','eur','fee','vol','xc','xr','stdRef','lam100','hpe','def'].forEach(k=>{const el=$(k);if(el&&document.activeElement!==el)el.value=S[k]??''});
+  $('isco').value=S.isco;$('edu').value=String(S.edu);$('tpl').value=S.tpl;$('useReg').checked=!!S.useReg;$('useStat').checked=!!S.useStat;
+  $('loc').value=['1','0.9','0.8','1.25'].includes(String(S.loc))?String(S.loc):'custom';$('locf').disabled=$('loc').value!=='custom';
+  document.querySelectorAll('[data-wt]').forEach(b=>b.classList.toggle('on',b.dataset.wt===S.wt));$('perL').hidden=S.wt!=='ops';
+  document.querySelectorAll('[data-md]').forEach(b=>b.classList.toggle('on',b.dataset.md===S.md));const w=S.md==='wbs';$('curveBox').hidden=w;$('wbsNote').hidden=!w;['wbsCard','histCard','clsCard'].forEach(id=>$(id).hidden=!w);
+  const cur=esc(S.cur||'');$('rates').innerHTML=[1,2,3,4].map(l=>`<label>Skill level ${l} (${cur}/hour)<input data-rate="${l}" type="number" min="0" step="any" value="${esc(S.rates[l])}"></label>`).join('');
+  $('wbs').innerHTML=`<tr><th>Phase</th><th>ISCO group</th><th>O</th><th>M</th><th>P</th><th>E</th><th>σ</th><th>Value</th><th></th></tr>`+S.phases.map((p,i)=>`<tr><td><input data-ph="${i}" data-f="name" value="${esc(p.name)}" aria-label="Phase name"></td><td><select data-ph="${i}" data-f="isco" aria-label="ISCO group">${ISCO.map(g=>`<option value="${g[0]}"${g[0]===p.isco?' selected':''}>${esc(g[1].split(' ').slice(0,3).join(' '))}</option>`).join('')}</select></td>${['o','m','p'].map(f=>`<td><input data-ph="${i}" data-f="${f}" type="number" min="0" step="any" value="${esc(p[f])}" style="width:5em" aria-label="${f.toUpperCase()} hours"></td>`).join('')}<td class="n" id="phE${i}"></td><td class="n" id="phS${i}"></td><td class="n" id="phV${i}"></td><td><button data-delph="${i}" aria-label="Remove phase">×</button></td></tr>`).join('');
+  $('hist').innerHTML=`<tr><th>Past job</th><th>Estimated h</th><th>Actual h</th><th>Rework events</th><th></th></tr>`+S.hist.map((r,i)=>`<tr><td><input data-hi="${i}" data-f="name" value="${esc(r.name)}" aria-label="Job"></td>${['est','act','ev'].map(f=>`<td><input data-hi="${i}" data-f="${f}" type="number" min="0" step="any" value="${esc(r[f])}" style="width:6em" aria-label="${f}"></td>`).join('')}<td><button data-delhi="${i}" aria-label="Remove job">×</button></td></tr>`).join('')}
+function render(){const R=compute(),cur=S.cur||'',C=n=>fmt(n,cur);
+  $('lrv').textContent=`${S.lr}%  ·  exponent b = ${Math.log2((+S.lr||100)/100).toFixed(3)}`;
+  $('req').innerHTML=`<span class="tag">Skill level ${R.sl}</span><span class="tag">Needs ISCED ${R.req}+</span><p class="note" style="margin-top:6px">${esc(R.g[3])}</p>`;
+  $('fit').textContent=R.mode==='wbs'?'Workflow mode: each phase is priced at its own skill level and assumed to be staffed to the requirement.':R.gap?`Below the requirement by ${R.gap} ISCED level${R.gap>1?'s':''}: the rate drops ${R.gap*10}% and ${R.gap*10}% supervision is added. Consider upskilling or pairing with a qualified lead.`:`Meets the requirement. Experience adds ${Math.round((R.c-1)*100)}% to the rate (capped at 30%).`;
+  $('rT').textContent=`Price · ${S.name||'Untitled'}${S.wt==='ops'?' · per year':''}`;$('price').textContent=C(R.price);$('pbT').textContent=$('rT').textContent+' · see the result ↓';$('pbP').textContent=C(R.price);
+  const cl=R.cls;$('priceSub').textContent=`${f2(R.H)} hours · ${f2(R.wvu)} WVU · about ${R.usd?'USD '+f2(R.price/R.usd):'—'}`+(R.mode==='wbs'?` · Class ${cl[0]} range ${C(R.price*(1+cl[2]))} – ${C(R.price*(1+cl[3]))}`:'');
+  const kv=[['Principal work value',R.P],['Social contributions',R.soc],['Supervision for skill gap',R.supC],['Overhead',R.oh],['Cost',R.cost,1],[`Contingency (${f2(R.ctPct)}%)`,R.ctg],['Forex burden',R.fxb],['Budget',R.budget,1],['Margin',R.mg],['Price',R.price,1]];
+  $('kv').innerHTML=kv.map(([k,v,t])=>`<span class="${t?'t':''}">${k}</span><span class="${t?'t':''}">${C(v)}</span>`).join('');
+  drawBuild(R);
+  const fx=[['USD at market rate',R.usd?'USD '+f2(R.price/R.usd):'—'],['International $ at PPP',R.ppp?'Int$ '+f2(R.price/R.ppp):'—'],['EUR at market rate',+S.eur?'EUR '+f2(R.price/+S.eur):'—']];
+  if(S.xc&&+S.xr)fx.push([`${esc(String(S.xc).toUpperCase())} at your rate`,`${esc(String(S.xc).toUpperCase())} ${f2(R.price/+S.xr)}`]);fx.push(['Price level index (PPP ÷ market)',R.pli?R.pli.toFixed(3):'—'],['Forex burden in the budget',C(R.fxb)]);
+  $('fxkv').innerHTML=fx.map(([k,v])=>`<span>${k}</span><span>${v}</span>`).join('');
+  $('fxTxt').textContent=R.pli?`Paid in USD at the market rate, this work costs ${f2(R.price/R.usd)} dollars, but it carries ${f2(R.price/R.ppp)} international dollars of local purchasing power: ${(1/R.pli).toFixed(2)} times more. That gap is the parity burden carried by local work priced in foreign currency.${R.fxb?` The ${S.fxs}% of costs paid in foreign currency adds ${C(R.fxb)} for fees and volatility.`:''}`:'Enter market and PPP rates to see the parity burden.';
+  const chips=R.mode==='wbs'?[[f2(R.Hb),'Phase hours (PERT, calibrated)'],[f2(R.sdT),'σ of total hours'],[f2(R.H+0.8416*R.sdT),'P80 hours'],[f2(R.H+1.645*R.sdT),'P95 hours'],[f2(R.mu),'Expected rework events'],[f2(R.Hr),'Rework hours added'],[pct(R.cost?R.P/R.cost:0),'Labour share of cost'],[R.k.toFixed(2)+'×','Calibration factor']]
+    :[[R.b.toFixed(3),'Learning exponent b'],[pct(R.Hflat?1-R.H/R.Hflat:0),'Hours saved by learning'],[f2(R.Hp/(R.Q||1)),'Average hours per unit'],[f2(R.lastUnit),'Hours for the last unit'],[R.c.toFixed(2)+'×','Requirement fit factor'],[R.loc.toFixed(2)+'×','Location factor'],[pct(R.cost?R.P/R.cost:0),'Labour share of cost'],[C(R.Q?R.price/(R.Q*R.per):0),'Price per unit']];
+  $('chips').innerHTML=chips.map(([b,s])=>`<div><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+  if(R.mode==='wbs'){R.rows.forEach((r,i)=>{const e=$('phE'+i);if(e){e.textContent=f2(r.E);$('phS'+i).textContent=f2(r.sd);$('phV'+i).textContent=fmt(r.V,'')}});
+    const G=R.G;$('regChips').innerHTML=[[G.k.toFixed(2)+'×','Actual ÷ estimate'],[G.r2==null?'—':G.r2.toFixed(2),'Fit R²'],[G.lam==null?'—':f2(G.lam),'Rework events per 100 h'],[String(G.n),'Past jobs used']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+    let cdf=0;$('poi').innerHTML=`<tr><th>k events</th><th>k!</th><th>P(k)</th><th>P(≤ k)</th></tr>`+[0,1,2,3,4,5,6,7,8].map(k=>{const p=pois(R.mu,k);cdf+=p;return`<tr><td class="n" style="text-align:left">${k}</td><td class="n">${fact[k].toLocaleString('en-GB')}</td><td class="n">${(p*100).toFixed(1)}%</td><td class="n">${(cdf*100).toFixed(1)}%</td></tr>`}).join('')+`<tr><td colspan="4" class="note" style="padding-top:6px">λ = ${f2(R.mu)} expected events. 90% of the time there are ${R.p90} or fewer.</td></tr>`;
+    $('clsTxt').textContent=`Class ${cl[0]} estimate (${cl[6]}): scope about ${S.def}% defined. Typical accuracy: low ${cl[4]}, high ${cl[5]}. Using the middle of that range, the price could land between ${C(R.price*(1+cl[2]))} and ${C(R.price*(1+cl[3]))}.${S.useStat?` Contingency is set from the statistics at ${f2(R.statCt)}%.`:` A statistical contingency would be ${f2(R.statCt)}%.`}`}
+  drawBench(R);save()}
+function drawBuild(R){const s=$('build'),W=s.clientWidth,Hh=s.clientHeight;if(!W)return;const steps=[['Principal',R.P,'var(--ink)'],['Social',R.soc,'var(--mute)'],['Supervision',R.supC,'var(--warn)'],['Overhead',R.oh,'var(--mute)'],['Contingency',R.ctg,'var(--mute)'],['Forex',R.fxb,'var(--bad)'],['Margin',R.mg,'var(--ok)']].filter(x=>x[1]>0);
+  const L=8,B=Hh-26,T=8,bw=(W-L-8)/(steps.length+1),Y=v=>B-v/(R.price||1)*(B-T);let acc=0,h='';
+  steps.forEach(([n,v,col],i)=>{const y0=Y(acc+v),y1=Y(acc);h+=`<rect x="${L+i*bw+bw*.12}" y="${y0}" width="${bw*.76}" height="${Math.max(1,y1-y0)}" rx="3" fill="${col}"/>`;if(W>420||i%2===0)h+=`<text x="${L+i*bw+bw/2}" y="${Hh-8}" text-anchor="middle" font-size="13" fill="var(--mute)">${n}</text>`;acc+=v});
+  const i=steps.length;h+=`<rect x="${L+i*bw+bw*.12}" y="${Y(R.price)}" width="${bw*.76}" height="${B-Y(R.price)}" rx="3" fill="var(--acc)"/><text x="${L+i*bw+bw/2}" y="${Hh-8}" text-anchor="middle" font-size="13" fill="var(--acc)">Price</text><line x1="${L}" y1="${B}" x2="${W-8}" y2="${B}" stroke="var(--line)"/>`;s.innerHTML=h}
+function drawBench(R){const s=$('bench'),W=s.clientWidth,H=s.clientHeight;const hr=R.H?R.price/R.H:0,mk=R.usd?hr/R.usd:0,pp=R.ppp?hr/R.ppp:0,wvuL=(+S.rates[1]||0)*R.loc*R.mult;
+  $('benchChips').innerHTML=[[fmt(hr,S.cur),'Price per hour (local)'],['USD '+f2(mk),'Per hour at market'],['Int$ '+f2(pp),'Per hour at PPP'],[`${fmt(wvuL,S.cur)} · USD ${R.usd?f2(wvuL/R.usd):'—'} · Int$ ${R.ppp?f2(wvuL/R.ppp):'—'}`,'1 WVU at price (local · market · PPP)']].map(([b,x])=>`<div><b style="font-size:16px">${esc(b)}</b><span>${x}</span></div>`).join('');
+  const inBand=v=>v>=10&&v<=36?'inside the Upwork band for entry to mid-level work':v<10?'below the entry band':v<=100?'above the mid band, toward specialist rates':'at advanced specialist rates';
+  $('benchTxt').textContent=`At the market rate this job bills ${f2(mk)} dollars an hour (${inBand(mk)}). At purchasing-power parity it is ${f2(pp)} international dollars an hour (${inBand(pp)}). For international clients, quote the PPP figure; for local clients, quote ${S.cur}.`;
+  if(!W)return;const max=Math.max(60,Math.ceil(Math.max(pp,mk)*1.15/10)*10),L=8,Rr=W-8,X=v=>L+Math.min(v,max)/max*(Rr-L),rowH=26,top=10;let h='';
+  BANDS.forEach(([n,a,b],i)=>{if(a>max)return;const y=top+i*rowH;h+=`<rect x="${X(a)}" y="${y}" width="${Math.max(4,X(Math.min(b,max))-X(a))}" height="16" rx="4" fill="var(--line)"/><text x="${X(a)+(X(Math.min(b,max))-X(a))/2}" y="${y+12}" text-anchor="middle" font-size="13" fill="var(--ink)">${n}${W>520?` $${a}${b!==a?'–'+b:''}`:''}</text>`});
+  const yb=top+BANDS.length*rowH+6;h+=`<line x1="${L}" y1="${yb}" x2="${Rr}" y2="${yb}" stroke="var(--mute)"/>`;
+  for(let v=0;v<=max;v+=max>100?40:10)h+=`<line x1="${X(v)}" y1="${yb}" x2="${X(v)}" y2="${yb+5}" stroke="var(--mute)"/>`+(W>420||v%20===0?`<text x="${X(v)}" y="${yb+20}" text-anchor="middle" font-size="13" fill="var(--mute)">$${v}</text>`:'');
+  [[mk,'var(--acc)','Market'],[pp,'var(--ink)','PPP']].forEach(([v,c,n])=>{h+=`<line x1="${X(v)}" y1="${top-4}" x2="${X(v)}" y2="${yb}" stroke="${c}" stroke-width="3"/><text x="${Math.min(X(v)+5,Rr-50)}" y="${yb+38}" font-size="13" font-weight="600" fill="${c}">${n} $${f2(v)}</text>`});s.innerHTML=h}
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset.rate){S.rates[el.dataset.rate]=+el.value||0;render();return}
+  if(el.dataset.ph!=null){const p=S.phases[+el.dataset.ph];p[el.dataset.f]=['o','m','p'].includes(el.dataset.f)?(el.value===''?'':+el.value):el.value;render();return}
+  if(el.dataset.hi!=null){const r=S.hist[+el.dataset.hi];r[el.dataset.f]=el.dataset.f==='name'?el.value:(el.value===''?'':+el.value);render();return}
+  if(el.id&&el.id in S&&!['loc','tpl','useReg','useStat','isco','edu'].includes(el.id)){S[el.id]=el.type==='number'||el.type==='range'?(el.value===''?'':+el.value):el.value;render()}});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset.ph!=null&&el.dataset.f==='isco'){S.phases[+el.dataset.ph].isco=el.value;render()}});
+$('isco').addEventListener('change',e=>{S.isco=e.target.value;bind();render()});$('edu').addEventListener('change',e=>{S.edu=+e.target.value;render()});
+$('loc').addEventListener('change',e=>{S.loc=e.target.value;if(e.target.value!=='custom')S.locf=+e.target.value;bind();render()});
+$('cur').addEventListener('change',()=>{bind();render()});
+$('tpl').addEventListener('change',e=>{S.tpl=e.target.value;S.phases=tplPh(S.tpl);S.stdRef=TPL[S.tpl].std;bind();render()});
+$('useReg').addEventListener('change',e=>{S.useReg=e.target.checked;render()});$('useStat').addEventListener('change',e=>{S.useStat=e.target.checked;render()});
+$('addPh').addEventListener('click',()=>{S.phases.push({name:'New phase',isco:'3',o:1,m:2,p:4});bind();render()});
+$('addHi').addEventListener('click',()=>{S.hist.push({name:'Past job',est:10,act:12,ev:0});bind();render()});
+$('wbs').addEventListener('click',e=>{const b=e.target.closest('[data-delph]');if(b&&S.phases.length>1){S.phases.splice(+b.dataset.delph,1);bind();render()}});
+$('hist').addEventListener('click',e=>{const b=e.target.closest('[data-delhi]');if(b){S.hist.splice(+b.dataset.delhi,1);bind();render()}});
+document.querySelector('[aria-label="Work type"]').addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(b){S.wt=b.dataset.wt;bind();render()}});
+document.querySelector('[aria-label="Estimate hours from"]').addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(b){S.md=b.dataset.md;bind();render()}});
+// On phones the result sits below all six input cards: the bar at the bottom shows the price live and jumps to the result.
+$('pbar').addEventListener('click',()=>document.querySelector('.res').scrollIntoView({behavior:'smooth',block:'start'}));
+document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{if(e.target.closest('button')){const b=$('pbar');b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash')}}));
+$('reset').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(DEF));bind();render();$('msg').textContent='Reset to the sample inputs.'});
+$('copy').addEventListener('click',async()=>{const R=compute(),C=n=>fmt(n,S.cur),L=[`${S.name} (${S.wt==='ops'?'operations, per year':S.wt})`];
+  if(R.mode==='wbs'){L.push(`Template: ${TPL[S.tpl].name}${S.stdRef?' · '+S.stdRef:''}`);R.rows.forEach(r=>L.push(`- ${r.name}: E ${f2(r.E)} h (σ ${f2(r.sd)}), skill ${r.sl}, ${C(r.V)}`));L.push(`Calibration ${R.k.toFixed(2)}×, rework λ ${f2(R.mu)} events (+${f2(R.Hr)} h), AACE Class ${R.cls[0]}`)}
+  else L.push(`Occupation: ${R.g[1]} · skill level ${R.sl} · needs ISCED ${R.req}+`,`Learning rate ${S.lr}%, b = ${R.b.toFixed(3)}`);
+  L.push(`Hours: ${f2(R.H)} · Principal ${C(R.P)} = ${f2(R.wvu)} WVU`,`Cost ${C(R.cost)} · Budget ${C(R.budget)} · Price ${C(R.price)}`,`USD ${f2(R.price/R.usd)} at market · Int$ ${f2(R.price/R.ppp)} at PPP · PLI ${R.pli?R.pli.toFixed(3):'—'}`);
+  try{await navigator.clipboard.writeText(L.join('\n'));$('msg').textContent='Summary copied.'}catch(e){$('msg').textContent='Copy was blocked here. Select the figures and copy them instead.'}});
+const ro=new ResizeObserver(()=>render());ro.observe($('build'));ro.observe($('bench'));
+bind();render();
+}
+</script>
+</body>
+</html>
