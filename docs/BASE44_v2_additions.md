@@ -509,3 +509,13 @@ The Switchboard's performance rank (from the work) is shown beside it.
   - read-outs: the block window, tip hash, verification, Σcsch ξ · Σsech η, live WVU and number of holders;
   - the selected task's last 8 chain entries with their block numbers.
 - **When it updates:** buildChain() runs on every Sphere render, and the canvas redraws when it finishes.
+
+## v19 — Mint certificates to the blockchain registry
+- **Work value › WVU blockchain registry › "Mint a certificate to the chain":** a table of every task with readiness: step 105, nothing missing, verified non-asset evidence that hasn't backed a certificate, and no live certificate yet.
+  - "Mint to the chain" runs the same mint as the form (mintCalc gates: holder, rate, quantity, reserve ratio ≥ 1, editor). The new certificate becomes a MINT transaction in today's block.
+  - "Prepare" fills the mint form for tasks that aren't ready, and shows the first failing gate.
+- **"Certificates on the chain":** one row per MINT transaction.
+  - Columns: certificate, holder, registry address, WVU and UGX, block and position, transaction hash, and whether the Merkle proof checks out.
+  - The Receipt button opens an on-chain receipt with the block hash, transaction hash, Merkle root, Merkle proof (sibling hashes with L/R sides), proof check, certificate hash, previous certificate and void status. It can be copied as text.
+- **Merkle proof:** at each level, the sibling is the neighbour hash, or the hash itself when it is the odd last one. Hashing along the path, L: sibling+current or R: current+sibling, must reproduce the block root.
+- **Tested end to end:** evidence submitted, verified, minted to the chain, receipt proof valid, holder registered, then voided. After the void, chain WVU and live certificates were both 0 and all checks passed.

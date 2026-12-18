@@ -457,6 +457,13 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
     <h3 style="margin:16px 0 6px;font-size:16px">Blocks, newest first <span class="note">· tap a block to see its transactions</span></h3>
     <div class="scroll"><table class="vt" id="chBlk"></table></div>
     <div class="tools" style="margin-top:8px"><button id="chMore">Show more blocks</button><button id="chCopy">Copy the registry as JSON</button></div>
+    <h3 style="margin:16px 0 6px;font-size:16px">Mint a certificate to the chain</h3>
+    <p class="note">Minting follows the same rules as the mint form above: the task is at step 105, nothing is missing, its work output or production evidence is verified, the reserve ratio stays at 1.00 or more, and you are an editor. The certificate goes into today's block as a MINT transaction, and its holder gets a registry address. "Prepare" fills the mint form for a task that is not ready yet.</p>
+    <div class="scroll"><table class="vt" id="chMint"></table></div>
+    <h3 style="margin:16px 0 6px;font-size:16px">Certificates on the chain</h3>
+    <p class="note">Each certificate's receipt names its block and carries a Merkle proof: the sibling hashes from its transaction up to the block's Merkle root. Hashing along the proof must give the root, so anyone can check the certificate is in that block without the other transactions.</p>
+    <div class="scroll"><table class="vt" id="chCert"></table></div>
+    <div id="chRc" class="card" hidden style="margin-top:10px;background:var(--bg)"><h3 style="margin:0 0 6px;font-size:16px">On-chain certificate receipt</h3><pre class="mono" id="chRcT" style="white-space:pre-wrap;word-break:break-all;font-size:13px;margin:0"></pre><div class="tools" style="margin-top:8px"><button id="chRcCopy">Copy receipt</button><button id="chRcX">Close</button></div></div>
     <h3 style="margin:16px 0 6px;font-size:16px">Holder registry</h3>
     <p class="note">Each holder gets a registry address derived from the organization and their name. Balances count live certificates only and cannot be sent to anyone.</p>
     <div class="scroll"><table class="vt" id="chReg"></table></div>
@@ -1526,6 +1533,10 @@ $('rgSave').addEventListener('click',()=>{const t=sel();if(!t)return;const v=$('
 $('rgSample').addEventListener('click',()=>{const t=sel();if(!t)return;t.obs=sampleSeries(t);t.obsSample=true;$('rgObs').value='';render();toast('Sample series loaded. It is simulated, not real data: replace it with your counts.')});
 $('rgClear').addEventListener('click',()=>{const t=sel();if(!t)return;delete t.obs;delete t.obsSample;$('rgObs').value='';render()});
 $('chBlk').addEventListener('click',e=>{const r=e.target.closest('[data-blk]');if(r){const i=+r.dataset.blk;CHOPEN=CHOPEN===i?null:i;renderChain()}});
+$('chMint').addEventListener('click',e=>{const b=e.target.closest('[data-chm]');if(b)mintToChain(+b.dataset.chm)});
+$('chCert').addEventListener('click',e=>{const b=e.target.closest('[data-chr]');if(b){CHRC=CHRC===b.dataset.chr?null:b.dataset.chr;renderChain()}});
+$('chRcX').addEventListener('click',()=>{CHRC=null;renderChain()});
+$('chRcCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('chRcT').textContent);toast('Receipt copied.')}catch(e){toast('Copy was blocked here. Open the page on its own to copy.')}});
 $('chMore').addEventListener('click',()=>{CHSHOW+=12;renderChain()});
 $('chCopy').addEventListener('click',async()=>{const C=await buildChain();if(!C)return;try{await navigator.clipboard.writeText(JSON.stringify({blocks:C.blocks,holders:C.H},null,1));toast('Registry copied as JSON.')}catch(e){toast('Copy was blocked here. Open the page on its own to copy.')}});
 $('vRgSc').addEventListener('click',e=>{const b=e.target.closest('[data-vrg]');if(b){VRG=b.dataset.vrg;renderValue()}});
@@ -1634,6 +1645,28 @@ async function buildChain(){const o=st.org||{},T=chainTx(),key=J([o.name,o.isic,
     const H={};(st.wvu||[]).forEach(c=>{const k=String(c.holder).trim().toLowerCase();(H[k]=H[k]||{n:c.holder,w:0,u:0,c:0});if(!c.void){H[k].w+=+c.wvu||0;H[k].u+=+c.ugx||0;H[k].c++}});
     for(const k in H)H[k].addr='wvu1'+(await sha('holder:'+(o.name||'')+':'+k)).slice(0,20);
     CHAIN={blocks,T,linkOK,telOK,taskOK,wvuOK,live,S,per,H,steps:steps.length};CHKEY=key}finally{CHBUSY=false}return CHAIN}
+
+// ---------- Mint certificates to the chain, and on-chain certificate receipts ----------
+// A mint writes the certificate (same rules as the mint form: step 105, nothing missing, verified evidence, reserve ratio ≥ 1, editor),
+// and the registry rebuilds: the certificate becomes a MINT transaction in today's block. Each receipt carries a Merkle proof:
+// the sibling hashes from the transaction up to the block's Merkle root, so anyone can check the certificate is in that block.
+let CHRC=null;
+async function merkleProof(hs,idx){const path=[];let L=hs.slice(),i=idx;while(L.length>1){const sib=i%2?L[i-1]:(L[i+1]||L[i]);path.push([sib,i%2?'L':'R']);const N=[];for(let k=0;k<L.length;k+=2)N.push(await sha(L[k]+(L[k+1]||L[k])));L=N;i=Math.floor(i/2)}return path}
+async function proofOK(h,path,root){let c=h;for(const[s,side]of path)c=await sha(side==='L'?s+c:c+s);return c===root}
+async function chainCerts(C){const out=[];for(const b of C.blocks){const hs=b.tx.map(x=>x.h);for(let i=0;i<b.tx.length;i++){const x=b.tx[i];if(x.type!=='MINT')continue;const path=await merkleProof(hs,i),c=(st.wvu||[]).find(q=>'c'+q.serial===x.ref)||{};
+  out.push({x,b,i,path,ok:await proofOK(x.h,path,b.root),c,addr:(C.H[String(x.who).trim().toLowerCase()]||{}).addr||''})}}return out}
+function mintReady(t){const sp=stepOf(t),bs=(st.backing||[]).filter(b=>b.taskId===t.id&&b.cls!=='asset'),ver=bs.filter(b=>bState(b)==='verified'&&!st.wvu.some(c=>live(c)&&c.backingId===b.id)),done=st.wvu.some(c=>live(c)&&c.taskId===t.id);
+  const G=[[sp===105,`step 105 (now ${sp})`],[!(t.missing||[]).length,'nothing missing'],[ver.length>0,bs.length?'verified evidence':'evidence'],[!done,'not minted yet']];return{G,ok:G.every(g=>g[0]),done,miss:G.filter(g=>!g[0]).map(g=>g[1])}}
+async function mintToChain(id){const t=st.tasks.find(x=>x.id===id);if(!t)return;$('mTask').value=String(id);mDefaults();const M=mintCalc();
+  if(!M.ok){const f=M.G.find(g=>!g[0]);toast(`Not ready to mint: ${f?f[1]:'check the mint form'}.`);$('mf').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const n0=st.wvu.length;$('mGo').disabled=false;$('mGo').click();for(let k=0;k<40&&st.wvu.length===n0;k++)await new Promise(r=>setTimeout(r,100));
+  const c=st.wvu.filter(q=>q.taskId===id&&live(q)).sort((a,b)=>b.serial-a.serial)[0];if(c){CHRC='c'+c.serial;CHKEY='';await renderChain();const el=$('chRc');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});toast(`Certificate ${c.serial} minted to the chain.`)}}
+function receiptText(r){return`WVU certificate on the chain (non-transferable)${r.c.void?'\nSTATUS: VOID (a later VOID transaction removed its WVU)':''}\nCertificate: ${r.x.ref} · ${nf(r.x.wvu)} WVU · ${ugx(r.x.ugx)}\nHolder: ${r.x.who} · registry address ${r.addr}\nTask: ${r.x.task}\nBlock: #${r.b.i} · ${r.b.d} · block hash ${r.b.hash}\nTransaction hash: ${r.x.h} (position ${r.i+1} of ${r.b.tx.length})\nMerkle root: ${r.b.root}\nMerkle proof: ${r.path.length?r.path.map(([s,side])=>side+':'+s).join(' → '):'single transaction: its hash is the root'}\nProof check: ${r.ok?'valid':'FAILED'}\nCertificate hash: ${r.x.cert}\nPrevious certificate: ${r.c.prev||''}`}
+async function renderChainMint(C){if(!$('chMint'))return;const rows=st.tasks.map(t=>({t,...mintReady(t)})).sort((a,b)=>(b.ok-a.ok)||(a.done-b.done));const can=canMint();
+  $('chMint').innerHTML='<thead><tr><th>Task</th><th>Ready to mint?</th><th></th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${esc(r.t.name)}<br><span class="note">step ${stepOf(r.t)} · ${esc(r.t.owner||'no owner')}</span></td><td>${r.done?'<span class="y">✓ minted</span>':r.ok?'<span class="y">✓ ready</span>':`<span class="note">needs ${esc(r.miss.join(', '))}</span>`}</td><td>${r.done?'':`<button ${r.ok&&can?'class="pri" ':''}data-chm="${r.t.id}"${can?'':' disabled'}>${r.ok?'Mint to the chain':'Prepare'}</button>`}</td></tr>`).join('')+'</tbody>';
+  const L=await chainCerts(C);$('chCert').innerHTML='<thead><tr><th>Certificate</th><th>Holder · address</th><th>WVU · UGX</th><th>Block · position</th><th>Transaction hash</th><th>Merkle proof</th><th></th></tr></thead><tbody>'+(L.length?L.map(r=>`<tr${CHRC===r.x.ref?' class="sel"':''}${r.c.void?' style="opacity:.55"':''}><td class="mono">${esc(r.x.ref)}${r.c.void?'<br><span class="x">void</span>':''}</td><td>${esc(r.x.who)}<br><span class="note mono">${esc(r.addr)}</span></td><td class="r">${nf(r.x.wvu)}<br><span class="note">${ugx(r.x.ugx)}</span></td><td class="r">#${r.b.i} · ${r.i+1} of ${r.b.tx.length}</td><td class="mono">${esc(r.x.h.slice(0,12))}</td><td>${r.ok?'<span class="y">✓ in block</span>':'<span class="x">✗ failed</span>'}<br><span class="note">${r.path.length} ${r.path.length===1?'hash':'hashes'}</span></td><td><button data-chr="${esc(r.x.ref)}">Receipt</button></td></tr>`).join(''):'<tr><td colspan="7" class="note">No certificates on the chain yet. Mint one above when a task is ready.</td></tr>')+'</tbody>';
+  const r=L.find(q=>q.x.ref===CHRC);$('chRc').hidden=!r;if(r){$('chRcT').textContent=receiptText(r)}}
+
 const TXL={REG:'Registration',STEP:'csch/sech ledger',EVID:'Evidence',VERIFY:'Verification',MINT:'WVU mint',VOID:'Void'};
 function txLine(x){if(x.type==='REG')return`${esc(x.org)} registered · ISIC ${esc(x.isic)} · ${esc(x.district)} · ${x.teams.length} teams · ledger z₀ ${x.ledger.z0}, step ${x.ledger.b}, N ${x.ledger.N}`;
   if(x.type==='STEP')return`${esc(x.who)} · steps ${x.s0}→${x.s1} · Σcsch ξ ${x.xi.toFixed(6)} vs coth closed form ${x.cp.toFixed(6)} ${Math.abs(x.xi-x.cp)<1e-9?'✓':'✗'} · Σsech η ${x.eta.toFixed(6)} vs tanh closed form ${x.co.toFixed(6)} ${Math.abs(x.eta-x.co)<1e-9?'✓':'✗'}`;
@@ -1647,7 +1680,7 @@ async function renderChain(){if(!$('chRo'))return;const C=await buildChain();if(
     return`<tr data-blk="${b.i}" style="cursor:pointer"${CHOPEN===b.i?' class="sel"':''}><td class="r">#${b.i}</td><td>${b.d==='genesis'||b.d==='undated'?b.d:fd(b.d)}</td><td>${Object.entries(ty).map(([k,v])=>`${v} ${TXL[k]}`).join(', ')}</td><td class="r mono">${b.state.xi.toFixed(4)} · ${b.state.eta.toFixed(4)} · ${nf(b.state.wvu,2)}</td><td class="mono">${b.root.slice(0,10)}</td><td class="mono">${b.hash.slice(0,10)}<br><span class="note">${b.prev.slice(0,10)}</span></td></tr>`+(CHOPEN===b.i?`<tr><td colspan="6"><ul class="chk">${b.tx.map(x=>`<li><b class="mono">${x.type}</b> ${txLine(x)} <span class="note mono">${String(x.h).slice(0,10)}</span></li>`).join('')}</ul></td></tr>`:'')}).join('')+'</tbody>';
   $('chMore').hidden=B.length<=CHSHOW;
   const hs=Object.values(C.H).sort((a,b)=>b.w-a.w);$('chReg').innerHTML='<thead><tr><th>Registry address</th><th>Holder</th><th>Certificates</th><th>WVU</th><th>UGX at mint</th></tr></thead><tbody>'+(hs.length?hs.map(h=>`<tr><td class="mono">${h.addr}</td><td>${esc(h.n)}</td><td class="r">${h.c}</td><td class="r">${nf(h.w)}</td><td class="r">${ugx(h.u)}</td></tr>`).join(''):'<tr><td colspan="5" class="note">No holders yet: an address is registered with a holder\'s first WVU certificate.</td></tr>')+'</tbody>';
-  if($('obChain'))renderStartLedger(C)}
+  renderChainMint(C);if($('obChain'))renderStartLedger(C)}
 function renderStartLedger(C){const g=C.blocks[0],P=mobP();
   $('obChain').innerHTML=`<div class="ro">${[[g.hash.slice(0,16)+'…','Genesis block hash'],[g.d==='genesis'?'—':fd(g.d),'Registered'],[`z₀ ${P.z0} · step ${P.b} · N ${P.N}`,'Ledger opened with'],[C.blocks.length-1,'Blocks since registration']].map(([b,s])=>`<div><b>${esc(String(b))}</b><span>${esc(s)}</span></div>`).join('')}</div>`;
   const teams=[...new Set(st.tasks.map(t=>obTeamOf(t)||'No team'))];
