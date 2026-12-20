@@ -6,6 +6,10 @@ A team and organization work surface from the Rapid Engineering Institute (REI),
 
 The additive [v2 enterprise application](v2/README.md) includes the Octohead workspace, persistent organization-scoped SQLite records, role-based access, process analytics and a controlled read-only assistant. Run the Node 24 server with `node v2/server/start.cjs` after configuring the initial setup token as documented. GitHub Pages continues to serve the existing v25 application; it does not host the v2 backend.
 
+## Independent REI research laboratory
+
+The [research laboratory](lab/README.md) adds a dependency-free Python reference, separate JavaScript adapter, versioned claim registry, numerical stress tests, and identical-prompt ChatGPT/Claude evaluation. Run `python lab/run.py validate --out lab/runs/local-001` (Python 3.12 + Node 24). The [initial baseline](lab/baseline/REPORT.md) preserves acknowledged precision failures, not certified passes. No actual provider trials are claimed.
+
 ## What it does
 - **Start:** organization setup. It matches the sector (ISIC Rev.4), size and location to:
   - teams and departments, with core finance, HR and management modules;

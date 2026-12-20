@@ -1,0 +1,78 @@
+{
+  "protocol": "REI-LAB-1.0",
+  "policy": "Known failures are visible. Gate accepts only enumerated exact symptoms or narrow observed numeric intervals. XPASS requires review and removal; new failure fails gate.",
+  "failures": [
+    {
+      "case": "ledger-cancel-20",
+      "field": "process_closed",
+      "observed": 0,
+      "reason": "coth endpoint subtraction rounds to zero"
+    },
+    {
+      "case": "ledger-cancel-20",
+      "field": "outcome_closed",
+      "observed": 0,
+      "reason": "tanh endpoint subtraction rounds to zero"
+    },
+    {
+      "case": "ledger-cancel-20",
+      "field": "conversion",
+      "observed": null,
+      "reason": "zero computed process endpoint erases a defined ratio"
+    },
+    {
+      "case": "ledger-cancel-90",
+      "field": "process_closed",
+      "observed": 0,
+      "reason": "coth endpoint subtraction rounds to zero"
+    },
+    {
+      "case": "ledger-cancel-90",
+      "field": "outcome_closed",
+      "observed": 0,
+      "reason": "tanh endpoint subtraction rounds to zero"
+    },
+    {
+      "case": "ledger-cancel-90",
+      "field": "conversion",
+      "observed": null,
+      "reason": "zero computed process endpoint erases a defined ratio"
+    },
+    {
+      "case": "ladder-zero-sigma",
+      "field": "lap105",
+      "observed": 0,
+      "reason": "adjacent binary64 coordinates coincide although the mathematical increment is positive"
+    },
+    {
+      "case": "ladder-default",
+      "field": "lap105",
+      "observed": 0,
+      "reason": "adjacent binary64 coordinates coincide although the mathematical increment is positive"
+    },
+    {
+      "case": "ladder-variant",
+      "field": "lap105",
+      "observed": 0,
+      "reason": "adjacent binary64 coordinates coincide although the mathematical increment is positive"
+    },
+    {
+      "case": "ladder-default",
+      "field": "row 55:inc",
+      "observed_interval": [
+        "5.28570e-16",
+        "5.28575e-16"
+      ],
+      "reason": "cos(pi/2) roundoff contaminates the small zeta increment"
+    },
+    {
+      "case": "ladder-variant",
+      "field": "row 55:inc",
+      "observed_interval": [
+        "3.37443e-16",
+        "3.37447e-16"
+      ],
+      "reason": "cos(pi/2) roundoff contaminates the small zeta increment"
+    }
+  ]
+}

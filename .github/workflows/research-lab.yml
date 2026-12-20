@@ -1,0 +1,35 @@
+name: REI independent research laboratory
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  independent-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Laboratory self-tests (no provider requests)
+        run: python -m unittest discover -s lab/tests -v
+      - name: Independent reference vs platform
+        run: python lab/run.py validate --out lab/runs/ci --revision "$GITHUB_SHA"
+      - name: Publish research findings (known failures remain visible)
+        if: always()
+        run: |
+          if [ -f lab/runs/ci/REPORT.md ]; then
+            cat lab/runs/ci/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rei-lab-reproducible-evidence
+          path: lab/runs/ci/
+          if-no-files-found: warn
