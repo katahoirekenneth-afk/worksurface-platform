@@ -2328,14 +2328,23 @@ $('dyForm').addEventListener('submit',async e=>{
   }catch(err){$('dyStatus').textContent='Not saved: '+err.message}
   finally{dyBusy=false;dyAnalyze()}
 });
-$('dyExport').addEventListener('click',()=>{
+// Inside the Claude artifact viewer a plain download link does nothing: files go through the viewer's downloads capability,
+// which asks the viewer to confirm. Outside it (GitHub Pages, a local server) the ordinary browser download is used.
+let DYDL;if(window.claude?.use)window.claude.use('downloads').then(d=>{DYDL=d}).catch(()=>{DYDL=null});
+async function dySave(name,text){
+  if(!window.claude?.use){const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return 'Export started: '+name+'.'}
+  if(DYDL===undefined){try{DYDL=await window.claude.use('downloads')}catch(e){DYDL=null}}
+  if(!DYDL){try{await navigator.clipboard.writeText(text);return 'Saving files is not available in this view, so the JSON was copied to the clipboard instead.'}catch(e){return 'Saving files is not available in this view. Open the page in claude.ai, or use the GitHub Pages site.'}}
+  try{await DYDL.save({filename:name,data:text});return 'Saved '+name+'. Local draft, not certified.'}
+  catch(e){const c=e&&e.code;return c==='declined'?'Export cancelled.':c==='rate_limited'?'A save prompt is already open, or too many saves in a row. Try again in a moment.':c==='host_unavailable'?'This app cannot save files. Open the artifact in a browser or on a computer to export.':'Export unavailable here'+(c?' ('+c+')':'')+'.'}}
+$('dyExport').addEventListener('click',async()=>{
   try{
     const t=dyTask(), log=dyRead(),filter=dyFilter($('dyScope').value==='task'),events=DY.scope(log,filter),pl=procLevel(prof(t)),K=$('dyK').value===''?null:Number($('dyK').value),ledger=mobP();
     const gaugeFilter=dyFilter(true), gaugeEvents=DY.scope(log,gaugeFilter);
     const payload={version:DY.VERSION,classification:'LOCAL DRAFT — NOT CERTIFIED',exportedAt:new Date().toISOString(),filter,events,network:DY.network(events),
       gaugeFilter,gaugeEventIds:gaugeEvents.map(e=>e.id),gaugeParameters:{K,ledger,zLimit:pl.zLim,dLimit:pl.dLim,equalExposure:$('dyEqual').checked},
       gauges:DY.gauges(gaugeEvents,{K,ledger,zLimit:pl.zLim,dLimit:pl.dLim,equalExposure:$('dyEqual').checked})};
-    const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='worksurface-dynamics-'+dyDay()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    $('dyStatus').textContent=await dySave('worksurface-dynamics-'+dyDay()+'.json',JSON.stringify(payload,null,2));
   }catch(err){$('dyStatus').textContent='Export unavailable: '+err.message}
 });
 window.addEventListener('storage',e=>{if(e.key===DYKEY&&st.tab==='dynamics')dyAnalyze()});

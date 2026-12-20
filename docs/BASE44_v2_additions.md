@@ -562,3 +562,7 @@ On phones and short windows the tab content starts below the header and the next
 ## v24–v25 deployed (20/12/2026)
 
 The artifact now matches `main` at d33b768: integrity repair v24 (pull request #1) and process dynamics v25 (pull request #2). The artifact serves four files: `index.html`, `ladder-core.js`, `integrity-core.js`, `dynamics-core.js`. Checked in the artifact viewer: all tabs load, Dynamics renders, no page errors. Known gap: the Dynamics "Export scoped JSON" button uses a plain download, which the artifact viewer blocks; it works on GitHub Pages.
+
+## v25.1 — Dynamics export works in the artifact (20/12/2026)
+
+The artifact declares the `downloads` capability. "Export scoped JSON & tensors" saves through the viewer, which asks the viewer to confirm the file. If saving isn't available in that view, the JSON is copied to the clipboard instead. Outside the viewer (GitHub Pages, a local server) the ordinary browser download is used, as before. Tested: unit tests 27/27, browser smoke at 1280 and 400 px, and a real download of the JSON file.
