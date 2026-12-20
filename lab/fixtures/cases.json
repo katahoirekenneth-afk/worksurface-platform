@@ -1,0 +1,782 @@
+{
+  "protocol": "REI-LAB-1.0",
+  "description": "Synthetic benchmark only; no real organization or model outputs.",
+  "numeric_tolerance": {
+    "relative": "1e-8",
+    "zero_absolute": "1e-10"
+  },
+  "cases": [
+    {
+      "id": "ledger-default",
+      "engine": "ledger",
+      "claim": "MOB-01",
+      "input": {
+        "z0": ".5",
+        "beta": ".05",
+        "N": 105
+      },
+      "fields": [
+        "available",
+        "process_sum",
+        "outcome_sum",
+        "process_closed",
+        "outcome_closed",
+        "conversion",
+        "contraction"
+      ]
+    },
+    {
+      "id": "ledger-near-pole",
+      "engine": "ledger",
+      "claim": "MOB-01",
+      "input": {
+        "z0": ".000001",
+        "beta": ".000001",
+        "N": 105
+      },
+      "fields": [
+        "available",
+        "process_sum",
+        "outcome_sum",
+        "process_closed",
+        "outcome_closed",
+        "conversion",
+        "contraction"
+      ]
+    },
+    {
+      "id": "ledger-short",
+      "engine": "ledger",
+      "claim": "MOB-01",
+      "input": {
+        "z0": ".5",
+        "beta": ".000001",
+        "N": 1
+      },
+      "fields": [
+        "available",
+        "process_sum",
+        "outcome_sum",
+        "process_closed",
+        "outcome_closed",
+        "conversion",
+        "contraction"
+      ]
+    },
+    {
+      "id": "ledger-cancel-20",
+      "engine": "ledger",
+      "claim": "MOB-01",
+      "input": {
+        "z0": "20",
+        "beta": ".05",
+        "N": 105
+      },
+      "fields": [
+        "available",
+        "process_sum",
+        "outcome_sum",
+        "process_closed",
+        "outcome_closed",
+        "conversion",
+        "contraction"
+      ]
+    },
+    {
+      "id": "ledger-cancel-90",
+      "engine": "ledger",
+      "claim": "MOB-01",
+      "input": {
+        "z0": "90",
+        "beta": ".01",
+        "N": 100
+      },
+      "fields": [
+        "available",
+        "process_sum",
+        "outcome_sum",
+        "process_closed",
+        "outcome_closed",
+        "conversion",
+        "contraction"
+      ]
+    },
+    {
+      "id": "ledger-zero-steps",
+      "engine": "ledger",
+      "claim": "MOB-01",
+      "input": {
+        "z0": ".5",
+        "beta": ".05",
+        "N": 0
+      },
+      "fields": [
+        "available",
+        "process_sum",
+        "outcome_sum",
+        "process_closed",
+        "outcome_closed",
+        "conversion",
+        "contraction"
+      ]
+    },
+    {
+      "id": "ledger-large-N",
+      "engine": "ledger",
+      "claim": "MOB-01",
+      "input": {
+        "z0": ".1",
+        "beta": ".001",
+        "N": 2000
+      },
+      "fields": [
+        "available",
+        "process_sum",
+        "outcome_sum",
+        "process_closed",
+        "outcome_closed",
+        "conversion",
+        "contraction"
+      ]
+    },
+    {
+      "id": "ledger-pole",
+      "engine": "ledger",
+      "claim": "MOB-02",
+      "input": {
+        "z0": "0",
+        "beta": ".05",
+        "N": 105
+      },
+      "fields": [
+        "available"
+      ]
+    },
+    {
+      "id": "ledger-negative-beta",
+      "engine": "ledger",
+      "claim": "MOB-02",
+      "input": {
+        "z0": ".5",
+        "beta": "-.05",
+        "N": 105
+      },
+      "fields": [
+        "available"
+      ]
+    },
+    {
+      "id": "ledger-fractional-N",
+      "engine": "ledger",
+      "claim": "MOB-02",
+      "input": {
+        "z0": ".5",
+        "beta": ".05",
+        "N": 2.5
+      },
+      "fields": [
+        "available"
+      ]
+    },
+    {
+      "id": "ledger-outside-domain",
+      "engine": "ledger",
+      "claim": "MOB-02",
+      "input": {
+        "z0": "99",
+        "beta": "1",
+        "N": 2
+      },
+      "fields": [
+        "available"
+      ]
+    },
+    {
+      "id": "constants-kkt",
+      "engine": "constants",
+      "claim": "CONST-01",
+      "input": {},
+      "fields": [
+        "zeta2",
+        "zeta3",
+        "zeta8",
+        "xi_kkt",
+        "xi_reciprocal",
+        "lambda",
+        "sech_lambda",
+        "gamma_1_minus_lambda",
+        "polygamma5_lambda",
+        "co_psi",
+        "E0"
+      ]
+    },
+    {
+      "id": "phase-orthocenter",
+      "engine": "phase",
+      "claim": "LOG-01",
+      "input": {
+        "theta_over_pi": ".25"
+      },
+      "fields": [
+        "available",
+        "sec",
+        "J",
+        "J_total",
+        "ln_tan",
+        "phase_real",
+        "phase_imag"
+      ]
+    },
+    {
+      "id": "phase-off-center",
+      "engine": "phase",
+      "claim": "LOG-01",
+      "input": {
+        "theta_over_pi": ".125"
+      },
+      "fields": [
+        "available",
+        "sec",
+        "J",
+        "J_total",
+        "ln_tan",
+        "phase_real",
+        "phase_imag"
+      ]
+    },
+    {
+      "id": "phase-boundary",
+      "engine": "phase",
+      "claim": "LOG-01",
+      "input": {
+        "theta_over_pi": ".5"
+      },
+      "fields": [
+        "available"
+      ]
+    },
+    {
+      "id": "rotation-half-twist",
+      "engine": "rotation",
+      "claim": "CYCLE-01",
+      "input": {
+        "N": 105
+      },
+      "fields": [
+        "theta",
+        "after_N_real",
+        "after_N_imag",
+        "after_2N_real",
+        "after_2N_imag",
+        "same_as_real_beta"
+      ]
+    },
+    {
+      "id": "ladder-default",
+      "engine": "ladder",
+      "claim": "LAD-01",
+      "input": {
+        "sigma2": ".0025",
+        "target": ".5279"
+      },
+      "fields": [
+        "available",
+        "row_count",
+        "first_step",
+        "last_step",
+        "xi105",
+        "csch105",
+        "k",
+        "pole_count",
+        "lap105"
+      ]
+    },
+    {
+      "id": "ladder-zero-sigma",
+      "engine": "ladder",
+      "claim": "LAD-01",
+      "input": {
+        "sigma2": "0",
+        "target": ".8"
+      },
+      "fields": [
+        "available",
+        "row_count",
+        "first_step",
+        "last_step",
+        "xi105",
+        "csch105",
+        "k",
+        "pole_count",
+        "lap105"
+      ]
+    },
+    {
+      "id": "ladder-variant",
+      "engine": "ladder",
+      "claim": "LAD-01",
+      "input": {
+        "sigma2": ".005",
+        "target": ".9"
+      },
+      "fields": [
+        "available",
+        "row_count",
+        "first_step",
+        "last_step",
+        "xi105",
+        "csch105",
+        "k",
+        "pole_count",
+        "lap105"
+      ]
+    },
+    {
+      "id": "ladder-reject-target",
+      "engine": "ladder",
+      "claim": "LAD-02",
+      "input": {
+        "sigma2": ".0025",
+        "target": "0"
+      },
+      "fields": [
+        "available"
+      ]
+    },
+    {
+      "id": "ladder-reject-sigma",
+      "engine": "ladder",
+      "claim": "LAD-02",
+      "input": {
+        "sigma2": "-.01",
+        "target": ".5279"
+      },
+      "fields": [
+        "available"
+      ]
+    },
+    {
+      "id": "dispersion-basic",
+      "engine": "dispersion",
+      "claim": "GAUGE-01",
+      "input": {
+        "counts": [
+          2,
+          4,
+          6
+        ],
+        "equal_exposure": true
+      },
+      "fields": [
+        "available",
+        "mean",
+        "chi2",
+        "df",
+        "dispersion"
+      ]
+    },
+    {
+      "id": "dispersion-over",
+      "engine": "dispersion",
+      "claim": "GAUGE-01",
+      "input": {
+        "counts": [
+          0,
+          0,
+          12
+        ],
+        "equal_exposure": true
+      },
+      "fields": [
+        "available",
+        "mean",
+        "chi2",
+        "df",
+        "dispersion"
+      ]
+    },
+    {
+      "id": "dispersion-zero",
+      "engine": "dispersion",
+      "claim": "GAUGE-01",
+      "input": {
+        "counts": [
+          0,
+          0,
+          0
+        ],
+        "equal_exposure": true
+      },
+      "fields": [
+        "available"
+      ]
+    },
+    {
+      "id": "dispersion-unmatched",
+      "engine": "dispersion",
+      "claim": "GAUGE-01",
+      "input": {
+        "counts": [
+          2,
+          4,
+          6
+        ],
+        "equal_exposure": false
+      },
+      "fields": [
+        "available"
+      ]
+    },
+    {
+      "id": "dispersion-small",
+      "engine": "dispersion",
+      "claim": "GAUGE-01",
+      "input": {
+        "counts": [
+          2,
+          4
+        ],
+        "equal_exposure": true
+      },
+      "fields": [
+        "available"
+      ]
+    },
+    {
+      "id": "gauge-covered",
+      "engine": "gauges",
+      "claim": "GAUGE-02",
+      "input": {
+        "ledger": {
+          "z0": ".5",
+          "beta": ".05",
+          "N": 105
+        },
+        "K": "10",
+        "equal_exposure": true,
+        "days": [
+          {
+            "P": 2,
+            "O": 0,
+            "covered": true
+          },
+          {
+            "P": 1,
+            "O": 1,
+            "covered": true
+          },
+          {
+            "P": 3,
+            "O": 2,
+            "covered": true
+          },
+          {
+            "P": 8,
+            "O": 10,
+            "covered": false
+          }
+        ]
+      },
+      "fields": [
+        "days",
+        "incomplete",
+        "P",
+        "O",
+        "EP",
+        "EO",
+        "zP",
+        "zO",
+        "conversion",
+        "expected",
+        "DP",
+        "DO"
+      ]
+    },
+    {
+      "id": "gauge-zero",
+      "engine": "gauges",
+      "claim": "GAUGE-02",
+      "input": {
+        "ledger": {
+          "z0": ".5",
+          "beta": ".05",
+          "N": 105
+        },
+        "K": "10",
+        "equal_exposure": true,
+        "days": [
+          {
+            "P": 0,
+            "O": 0,
+            "covered": true
+          }
+        ]
+      },
+      "fields": [
+        "days",
+        "incomplete",
+        "P",
+        "O",
+        "EP",
+        "EO",
+        "zP",
+        "zO",
+        "conversion",
+        "expected",
+        "DP",
+        "DO"
+      ]
+    },
+    {
+      "id": "gauge-incomplete",
+      "engine": "gauges",
+      "claim": "GAUGE-02",
+      "input": {
+        "ledger": {
+          "z0": ".5",
+          "beta": ".05",
+          "N": 105
+        },
+        "K": "10",
+        "equal_exposure": true,
+        "days": [
+          {
+            "P": 2,
+            "O": 3,
+            "covered": false
+          }
+        ]
+      },
+      "fields": [
+        "days",
+        "incomplete",
+        "P",
+        "O",
+        "EP",
+        "EO",
+        "zP",
+        "zO",
+        "conversion",
+        "expected",
+        "DP",
+        "DO"
+      ]
+    },
+    {
+      "id": "gauge-no-plan",
+      "engine": "gauges",
+      "claim": "GAUGE-02",
+      "input": {
+        "ledger": {
+          "z0": ".5",
+          "beta": ".05",
+          "N": 105
+        },
+        "K": null,
+        "equal_exposure": false,
+        "days": [
+          {
+            "P": 1,
+            "O": 1,
+            "covered": true
+          }
+        ]
+      },
+      "fields": [
+        "days",
+        "incomplete",
+        "P",
+        "O",
+        "EP",
+        "EO",
+        "zP",
+        "zO",
+        "conversion",
+        "expected",
+        "DP",
+        "DO"
+      ]
+    },
+    {
+      "id": "network-flow",
+      "engine": "network",
+      "claim": "NET-01",
+      "input": {
+        "events": [
+          {
+            "kind": "handoff",
+            "from": 0,
+            "to": 1,
+            "minutes": 30
+          },
+          {
+            "kind": "handoff",
+            "from": 0,
+            "to": 1,
+            "minutes": null
+          },
+          {
+            "kind": "handoff",
+            "from": 1,
+            "to": 0,
+            "minutes": 15
+          },
+          {
+            "kind": "handoff",
+            "from": 0,
+            "to": 2,
+            "minutes": 0
+          },
+          {
+            "kind": "delay",
+            "from": 1,
+            "to": 1,
+            "minutes": 10
+          },
+          {
+            "kind": "rework",
+            "from": 1,
+            "to": 1,
+            "minutes": 20
+          },
+          {
+            "kind": "output",
+            "from": 1,
+            "to": 1,
+            "minutes": null
+          },
+          {
+            "kind": "coverage",
+            "from": 1,
+            "to": 1,
+            "minutes": null
+          }
+        ]
+      },
+      "fields": [
+        "transfers",
+        "backward",
+        "rho_back",
+        "total",
+        "timed",
+        "F01",
+        "L01_handoff",
+        "G01_handoff",
+        "B11_delay",
+        "B11_rework"
+      ]
+    },
+    {
+      "id": "network-empty",
+      "engine": "network",
+      "claim": "NET-01",
+      "input": {
+        "events": []
+      },
+      "fields": [
+        "transfers",
+        "backward",
+        "rho_back",
+        "total",
+        "timed",
+        "F01",
+        "L01_handoff",
+        "G01_handoff",
+        "B11_delay",
+        "B11_rework"
+      ]
+    },
+    {
+      "id": "closure-complete",
+      "engine": "closure",
+      "claim": "CLOSURE-01",
+      "input": {
+        "task": {
+          "status": "Done",
+          "stage": 6,
+          "done": 10,
+          "target": 10,
+          "missing": []
+        }
+      },
+      "fields": [
+        "step",
+        "closure_ready"
+      ]
+    },
+    {
+      "id": "closure-missing",
+      "engine": "closure",
+      "claim": "CLOSURE-01",
+      "input": {
+        "task": {
+          "status": "Done",
+          "stage": 6,
+          "done": 10,
+          "target": 10,
+          "missing": [
+            "review"
+          ]
+        }
+      },
+      "fields": [
+        "step",
+        "closure_ready"
+      ]
+    },
+    {
+      "id": "closure-active",
+      "engine": "closure",
+      "claim": "CLOSURE-01",
+      "input": {
+        "task": {
+          "status": "In progress",
+          "stage": 6,
+          "done": 10,
+          "target": 10,
+          "missing": []
+        }
+      },
+      "fields": [
+        "step",
+        "closure_ready"
+      ]
+    },
+    {
+      "id": "closure-early-stage",
+      "engine": "closure",
+      "claim": "CLOSURE-01",
+      "input": {
+        "task": {
+          "status": "Done",
+          "stage": 3,
+          "done": 10,
+          "target": 10,
+          "missing": []
+        }
+      },
+      "fields": [
+        "step",
+        "closure_ready"
+      ]
+    },
+    {
+      "id": "closure-zero-target",
+      "engine": "closure",
+      "claim": "CLOSURE-01",
+      "input": {
+        "task": {
+          "status": "Done",
+          "stage": 6,
+          "done": 0,
+          "target": 0,
+          "missing": []
+        }
+      },
+      "fields": [
+        "step",
+        "closure_ready"
+      ]
+    }
+  ]
+}

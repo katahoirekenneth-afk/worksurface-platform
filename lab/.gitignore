@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+runs/
+trial_records/
+.env
+.env.*
+*.key
