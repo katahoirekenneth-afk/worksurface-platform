@@ -6,12 +6,12 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const files = new Map([['/','index.html'],['/ladder-core.js','ladder-core.js'],['/integrity-core.js','integrity-core.js'],['/dynamics-core.js','dynamics-core.js']]);
+const files = new Map([['/','index.html'],['/ladder-core.js','ladder-core.js'],['/integrity-core.js','integrity-core.js'],['/dynamics-core.js','dynamics-core.js'],['/v2/web/workfield.js','v2/web/workfield.js'],['/v2/web/theme.js','v2/web/theme.js'],['/v2/web/gux.css','v2/web/gux.css'],['/gux-legacy.js','gux-legacy.js'],['/gux-legacy.css','gux-legacy.css']]);
 (async () => {
   const server = http.createServer((req,res) => {
     const f = files.get(new URL(req.url,'http://localhost').pathname);
     if (!f) {res.writeHead(404);res.end();return}
-    res.setHeader('Content-Type',f.endsWith('.html')?'text/html; charset=utf-8':'application/javascript; charset=utf-8');res.end(fs.readFileSync(path.join(root,f)));
+    res.setHeader('Content-Type',f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.css')?'text/css; charset=utf-8':'application/javascript; charset=utf-8');res.end(fs.readFileSync(path.join(root,f)));
   });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   let browser;
@@ -23,7 +23,19 @@ const files = new Map([['/','index.html'],['/ladder-core.js','ladder-core.js'],[
       page.on('pageerror',e=>errors.push(e.message));
       await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
       const tabs=await page.locator('[data-tab]').evaluateAll(els=>els.map(el=>el.dataset.tab));
-      assert.equal(tabs.length,15);
+      assert.equal(tabs.length,16);
+      await page.locator('[data-gux-theme]').selectOption('light');
+      assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+      await page.locator('#guxHub .gux-petal[data-gux-group=measure]').click();
+      await page.locator('[data-tab=field]').click();
+      await page.locator('#legacyWorkField .wf-chart').waitFor({state:'visible'});
+      assert.match(await page.locator('#legacyWorkField').textContent(),/Illustrative sample records/);
+      assert.match(await page.locator('#legacyWorkField').textContent(),/Unavailable/);
+      await page.locator('#legacyWorkField [data-wf=scope]').selectOption('org');
+      assert.match(await page.locator('#legacyWorkField .wf-chip').textContent(),/6 tasks/);
+      await page.locator('[data-gux-theme]').selectOption('dark');
+      assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+      await page.locator('#guxAll').click();
       for(const tab of tabs) {
         await page.locator('[data-tab="'+tab+'"]').click();
         await page.locator('[data-pane="'+tab+'"]').first().waitFor({state:'visible'});
@@ -59,6 +71,8 @@ const files = new Map([['/','index.html'],['/ladder-core.js','ladder-core.js'],[
       await page.locator('#dySource').selectOption('simulation');
       assert.match(await page.locator('#dyNetwork').textContent(),/1 hand-off/);
       await page.reload({waitUntil:'domcontentloaded'});
+      assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+      await page.locator('#guxAll').click();
       await page.locator('[data-tab="dynamics"]').click();
       await page.locator('#dySource').selectOption('simulation');
       assert.match(await page.locator('#dyNetwork').textContent(),/1 hand-off/);

@@ -2,6 +2,10 @@
 
 A team and organization work surface from the Rapid Engineering Institute (REI), Kampala. It is one page plus the step-ladder, integrity and dynamics cores. Money is in UGX and dates are DD/MM/YYYY.
 
+## Worksurface v2.1 GUX and work field
+
+The public site now groups legacy work views into eight functional modules, with Enterprise Light and Deep Twilight themes and an 11-dimensional task/project/team/department/organization/objective radar in Measure. The enterprise pilot retains the eight operational phases, adds GUX navigation, explicit department-to-team mapping and audited per-task measurement comparisons. See [GUX and work-field specification](docs/GUX_WORKFIELD_V21.md). Unsupported dimensions stay unavailable. The static site does not host the enterprise database.
+
 ## Worksurface v2 enterprise pilot
 
 The additive [v2 enterprise application](v2/README.md) includes the Octohead workspace, persistent organization-scoped SQLite records, role-based access, process analytics and a controlled read-only assistant. Run the Node 24 server with `node v2/server/start.cjs` after configuring the initial setup token as documented. GitHub Pages continues to serve the existing v25 application; it does not host the v2 backend.

@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Worksurface v2 · REI</title><link rel="stylesheet" href="styles.css"><script defer src="app.js"></script>
+<title>Worksurface v2.1 · REI</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="gux.css"><script defer src="theme.js"></script><script defer src="workfield.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><div class="brand-mark" aria-hidden="true">✳</div><div><strong>Worksurface</strong><span>Rapid Engineering Institute · v2 pilot</span></div></div>
-  <div id="account" class="account" hidden><span id="identity"></span><button id="refresh" class="quiet">Refresh</button><button id="logout" class="quiet">Sign out</button></div>
+  <div class="brand"><div class="brand-mark" aria-hidden="true">✳</div><div><strong>Worksurface</strong><span>Rapid Engineering Institute · v2.1 GUX</span></div></div>
+  <div class="header-tools"><label class="theme-label">Theme<select class="gux-theme" data-gux-theme aria-label="Theme"><option value="system">System</option><option value="light">Enterprise Light</option><option value="dark">Deep Twilight</option></select></label><div id="account" class="account" hidden><span id="identity"></span><button id="refresh" class="quiet">Refresh</button><button id="logout" class="quiet">Sign out</button></div></div>
 </header>
 <main>
   <section id="auth" class="auth">
@@ -47,9 +47,14 @@
         <div id="checkpoint" class="checkpoint"></div>
         <div id="basis" class="basis"></div>
       </section>
-      <section class="card detail-panel" id="detailPanel" aria-label="Active sector"><div id="detail"></div></section>
+      <section class="card detail-panel" id="detailPanel" aria-label="Active sector">
+        <div class="module-head"><div><strong id="moduleTitle">Setup</strong><small id="moduleContext"></small></div><button id="hubReturn" class="quiet" type="button">Hub</button></div>
+        <div class="mode-rail" aria-label="Functional views">
+          <button data-sector="0">Setup</button><button data-sector="2">Tasks</button><button data-sector="1">Process</button><button data-sector="3">Scope</button><button data-sector="4">Measure</button><button data-sector="5">Network</button><button data-sector="6">Assistant</button><button data-sector="7">Review</button>
+        </div>
+        <div id="detail"></div><div id="enterpriseWorkField" class="wf-panel" hidden></div></section>
     </div>
-    <div class="decision-bar"><div><span class="eyebrow">NEXT VIEW</span><strong id="nextView"></strong></div><button id="previous" class="quiet">Previous</button><button id="next" class="primary">Next sector</button></div>
+    <div class="decision-bar"><div><span class="eyebrow">NEXT OPERATIONAL PHASE</span><strong id="nextView"></strong></div><button id="previous" class="quiet">Previous</button><button id="next" class="primary">Next sector</button></div>
     <p id="message" class="notice floating" role="status" aria-live="polite"></p>
   </section>
 </main>

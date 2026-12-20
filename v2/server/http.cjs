@@ -3,7 +3,7 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {createStore}=require('./store.cjs'),{createAssistant}=require('./assistant.cjs');
 const {fail,safeEqual}=require('./security.cjs');
 const root=path.resolve(__dirname,'../web');
-const assets=new Map([['/v2/','index.html'],['/v2/index.html','index.html'],['/v2/styles.css','styles.css'],['/v2/app.js','app.js']]);
+const assets=new Map([['/v2/','index.html'],['/v2/index.html','index.html'],['/v2/styles.css','styles.css'],['/v2/app.js','app.js'],['/v2/workfield.js','workfield.js'],['/v2/theme.js','theme.js'],['/v2/gux.css','gux.css']]);
 const cookieKey='ws_v2_session';
 function readCookie(req){
   const all=(req.headers.cookie||'').split(';').map(x=>x.trim()).filter(x=>x.startsWith(cookieKey+'='));
@@ -53,7 +53,7 @@ function createApp({dbFile=':memory:',setupToken='',publicOrigin=null,apiKey='',
         if(!allowed.includes(req.headers.origin))throw fail(403,'Same-origin request required');
       }
       const ip=req.socket.remoteAddress||'unknown';
-      if(method==='GET'&&route==='/health')return send(res,200,{ok:true,version:'2.0-pilot',externalAssistant:assistant.enabled});
+      if(method==='GET'&&route==='/health')return send(res,200,{ok:true,version:'2.1-gux-pilot',externalAssistant:assistant.enabled});
       if(method==='POST'&&['/setup','/login','/accept'].includes(route)){
         rate('auth:'+ip,20,60000);rate('auth:global',120,60000);const data=await body(req);
         if(route==='/setup'){
@@ -72,6 +72,8 @@ function createApp({dbFile=':memory:',setupToken='',publicOrigin=null,apiKey='',
       if(method==='POST'&&route==='/invite')return send(res,201,store.invite(user,await body(req)));
       const memberMatch=/^\/members\/([a-f0-9-]{36})\/status$/.exec(route);
       if(method==='POST'&&memberMatch)return send(res,200,store.memberStatus(user,memberMatch[1],await body(req)));
+      if(method==='POST'&&route==='/departments')return send(res,201,store.addDepartment(user,await body(req)));
+      if(method==='POST'&&route==='/department-teams')return send(res,201,store.assignDepartment(user,await body(req)));
       if(method==='POST'&&route==='/teams')return send(res,201,store.addTeam(user,await body(req)));
       if(method==='POST'&&route==='/projects')return send(res,201,store.addProject(user,await body(req)));
       if(method==='POST'&&route==='/tasks')return send(res,201,store.addTask(user,await body(req)));
@@ -79,11 +81,12 @@ function createApp({dbFile=':memory:',setupToken='',publicOrigin=null,apiKey='',
         rate('ai:'+user.id,12,60000);if(inflight.has(user.id))throw fail(429,'Assistant request already running');
         inflight.add(user.id);try{return send(res,200,await assistant.ask(user,await body(req)))}finally{inflight.delete(user.id)}
       }
-      const match=/^\/tasks\/([a-f0-9-]{36})(?:\/(events|evidence|analytics|decisions))?$/.exec(route);
+      const match=/^\/tasks\/([a-f0-9-]{36})(?:\/(events|evidence|analytics|decisions|field))?$/.exec(route);
       if(match){
         const [,tid,action]=match;
         if(method==='GET'&&!action)return send(res,200,store.details(user,tid));
         if(method==='PATCH'&&!action)return send(res,200,store.patchTask(user,tid,await body(req)));
+        if(method==='POST'&&action==='field')return send(res,201,store.recordField(user,tid,await body(req)));
         if(method==='POST'&&action==='events')return send(res,201,store.record(user,tid,await body(req)));
         if(method==='POST'&&action==='evidence')return send(res,201,store.addEvidence(user,tid,await body(req)));
         if(method==='POST'&&action==='decisions')return send(res,201,store.decide(user,tid,await body(req)));

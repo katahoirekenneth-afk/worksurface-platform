@@ -168,17 +168,20 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
 .dy-table th{font-weight:500}
 @media(max-width:700px){.dy-layout{grid-template-columns:minmax(0,1fr)}.dy-fields{grid-template-columns:minmax(0,1fr)}}
 </style>
+<link rel="stylesheet" href="v2/web/gux.css">
+<link rel="stylesheet" href="gux-legacy.css">
+<script defer src="v2/web/theme.js"></script>
 </head>
 <body>
 
 <header class="band" style="padding-bottom:0">
   <div class="top">
     <div><h1>Worksurface platform</h1><p class="note" style="margin-top:6px">One set of tasks, seen as a grid, a board, a β process orbit and a stage ladder. The next step for each task is always suggested, in plain words.</p><p style="margin:8px 0 0"><span class="dbs" id="dbS">Saved in this browser only</span> <span class="dbs" id="orgTag" hidden></span> <button class="dbs" id="tmChip" hidden style="cursor:pointer;min-height:0"></button></p></div>
-    <div style="display:flex;gap:8px"><button class="bell" id="bellBtn" aria-label="Notifications" aria-expanded="false">Notifications <b id="badge" hidden>0</b></button><button id="setBtn" aria-expanded="false">Norms</button></div>
+    <div style="display:flex;gap:8px"><button class="bell" id="bellBtn" aria-label="Notifications" aria-expanded="false">Notifications <b id="badge" hidden>0</b></button><button id="setBtn" aria-expanded="false">Norms</button><label class="gux-theme-label">Theme<select class="gux-theme" data-gux-theme aria-label="Theme"><option value="system">System</option><option value="light">Enterprise Light</option><option value="dark">Deep Twilight</option></select></label></div>
   </div>
   <div class="card next" id="nextBar"></div>
   <nav class="tabs" role="tablist" aria-label="Sections">
-    <button role="tab" data-tab="start">Start</button><button role="tab" data-tab="tasks">Tasks</button><button role="tab" data-tab="editor">Editor &amp; keyboard</button><button role="tab" data-tab="board">Board</button><button role="tab" data-tab="orbit">β Orbit</button><button role="tab" data-tab="ladder">Ladder</button><button role="tab" data-tab="switch">Switchboard</button><button role="tab" data-tab="measure">Measure</button><button role="tab" data-tab="value">Work value</button><button role="tab" data-tab="plan">Planner</button><button role="tab" data-tab="std">Standards</button><button role="tab" data-tab="dynamics">Dynamics</button><button role="tab" data-tab="library">Library</button><button role="tab" data-tab="sphere">Sphere</button><button role="tab" data-tab="guide">Guide</button>
+    <button role="tab" data-tab="start">Start</button><button role="tab" data-tab="tasks">Tasks</button><button role="tab" data-tab="editor">Editor &amp; keyboard</button><button role="tab" data-tab="board">Board</button><button role="tab" data-tab="orbit">β Orbit</button><button role="tab" data-tab="ladder">Ladder</button><button role="tab" data-tab="switch">Switchboard</button><button role="tab" data-tab="measure">Measure</button><button role="tab" data-tab="field">11 dimensions</button><button role="tab" data-tab="value">Work value</button><button role="tab" data-tab="plan">Planner</button><button role="tab" data-tab="std">Standards</button><button role="tab" data-tab="dynamics">Dynamics</button><button role="tab" data-tab="library">Library</button><button role="tab" data-tab="sphere">Sphere</button><button role="tab" data-tab="guide">Guide</button>
   </nav>
 </header>
 <div class="card drawer" id="drawer" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Notifications</h2><button id="readAll">Mark all read</button></div><div id="ntList"></div></div>
@@ -197,6 +200,7 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
 </section>
 
 <main>
+<section class="band" data-pane="field" hidden><div id="legacyWorkField" class="wf-panel"></div></section>
 <section class="band" data-pane="tasks">
   <div class="tools"><input id="q" placeholder="Filter tasks" aria-label="Filter tasks" style="flex:1 1 200px"><button id="addRow">Add task</button><button id="delRow">Delete selected</button><button id="undoDel" hidden>Undo delete</button><button id="copyCsv">Copy as CSV</button></div>
   <div class="card dbimp" id="dbImp" hidden><span>The team database has no tasks yet. This browser holds <b id="dbImpN">0</b>.</span><button class="pri">Copy them to the team database</button></div>
@@ -754,6 +758,8 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
 <script src="ladder-core.js"></script>
 <script src="integrity-core.js"></script>
 <script src="dynamics-core.js"></script>
+<script src="v2/web/workfield.js"></script>
+<script src="gux-legacy.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -972,7 +978,7 @@ function render(){if(st.tab==='keys')st.tab='editor';trackHist();{const o=st.org
   scan();renderNext();if(st.tab==='tasks'&&!$('grid').contains(document.activeElement))renderGrid();if(st.tab==='editor'){renderEditor();renderKb()}if(st.tab==='sphere')renderSphere();
   if(st.tab==='board')renderBoard();if(st.tab==='orbit')renderOrbit();if(st.tab==='ladder')drawLadder();if(st.tab==='library')renderLib();if(st.tab==='measure')renderMeasure();if(st.tab==='value')renderValue();if(st.tab==='plan')renderPlan();if(st.tab==='std')renderStd();if(st.tab==='dynamics')renderDynamics();if(st.tab==='switch')renderSB();if(st.tab==='start')renderStart();
   $('gloss').innerHTML='<thead><tr><th>Maths term</th><th>Say instead</th><th>What it tells you</th></tr></thead><tbody>'+GLOSS.map(g=>`<tr><td class="mono">${esc(g[0])}</td><td><b>${esc(g[1])}</b></td><td>${esc(g[2])}</td></tr>`).join('')+'</tbody>';
-  renderNotes();save()}
+  renderNotes();window.WorksurfaceGux?.update();save()}
 // ---------- Sphere tab ----------
 const dayN=s=>{const d=parse(s);return d?Math.round(d/864e5):null},fromN=n=>iso(new Date(n*864e5+12*36e5));
 function ensureLog(t){const td=iso(TODAY),v=+t.done||0;if(!Array.isArray(t.log))t.log=[];
@@ -2351,6 +2357,15 @@ window.addEventListener('storage',e=>{if(e.key===DYKEY&&st.tab==='dynamics')dyAn
 
 if(!st.doc){const t=sel();if(t)st.doc=tplText(st.tpl,t)}
 if(!st.org||!st.org.at)st.tab='start';
+window.WorksurfaceGux?.setup({
+ context:()=>{const t=sel();return {tab:st.tab,task:t,step:t?stepOf(t):null,next:t?nextStep(t).text:''}},
+ navigate:tab=>{st.tab=tab;render()},
+ fields:()=>st.tasks.map(t=>{
+   const team=obTeamOf(t)||'',project=t.project||(t.sample?PROJ0[t.name]:'')||'';
+   return {...t,id:String(t.id),unit:unitOfT(t),projectId:project,projectName:project,teamId:team,teamName:team,departmentId:team,departmentName:team,
+     objectiveId:t.goal||'',objectiveName:t.goal||'',evidenceCount:st.backing.filter(b=>b.taskId===t.id).length};
+ })
+});
 renderGrid();render();
 }
 </script>

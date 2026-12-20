@@ -1,6 +1,6 @@
-# Worksurface v2 — enterprise Desk Surface pilot
+# Worksurface v2.1 — enterprise GUX Desk Surface pilot
 
-This is an additive, runnable Node 24 + SQLite application. The repository's root v25 platform remains unchanged. The enterprise UI serves from the v2 server at `/v2/`; the existing GitHub Pages site is not a Node server and cannot run this backend. No cloud service has been provisioned and no data is migrated automatically.
+This is an additive, runnable Node 24 + SQLite application. The root platform retains its original engines and data model with an additive GUX shell and work-field radar. The enterprise UI serves from the v2 server at `/v2/`; the existing GitHub Pages site is not a Node server and cannot run this backend. No cloud service has been provisioned and no data is migrated automatically.
 
 ## Run locally
 
@@ -25,6 +25,10 @@ To provision a second organization from the trusted server operator terminal, us
 node v2/server/provision.cjs
 ```
 It uses the configured WS_DB, or the same default file. Do not put passwords or API keys in source, command history, screenshots or public issues.
+
+## GUX and 11-dimensional radar
+
+Choose System, Enterprise Light or Deep Twilight in the header. Canonical operational phase sectors remain on the Octohead; the functional view rail opens the same modules, never changes task state. In Frame, create departments and assign teams to departments; old teams remain unassigned until explicitly mapped. In Measure, the 11-dimensional work field compares task, project, team, department, whole organization or exact shared objective. Reported comparisons may be appended by an editor with explicit metric, unit, plan, actual, direction, Kampala day, reference and current task revision; missing dimensions remain unavailable. A task revision change supersedes earlier comparisons for the live diagnostic without deleting the audit history. No automatic execution or WVU certification is authorized. See [GUX specification](../docs/GUX_WORKFIELD_V21.md).
 
 ## Architecture
 
