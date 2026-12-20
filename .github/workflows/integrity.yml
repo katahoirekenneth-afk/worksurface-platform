@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/integrity.test.cjs
+      - run: node --test tests/*.test.cjs
   browser:
     runs-on: ubuntu-latest
     steps:

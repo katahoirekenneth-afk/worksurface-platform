@@ -153,6 +153,20 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
 .mx td,.mx th{padding:6px;text-align:center;font:500 13px ui-monospace,monospace;border:1px solid var(--line);white-space:nowrap}.mx th.rl{text-align:left;font-family:inherit}.mx td.hit{outline:2px solid var(--acc);outline-offset:-2px;font-weight:700}
 .pips{display:inline-flex;gap:3px;vertical-align:middle}.pips i{width:9px;height:14px;border-radius:2px;background:var(--line)}.pips i.on{background:var(--acc)}
 .vt tr.l0 td{font-weight:700}.vt tr.l1 td{font-weight:600}.vt tr.l2 td:first-child{padding-left:20px}.vt tr.l3 td{color:var(--mute);font-size:13px}.vt tr.l3 td:first-child{padding-left:38px}
+/* Dynamics: contained data tables and one-hand-friendly controls. */
+.dy-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.dy-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.dy-fields label{display:grid;gap:4px;font-size:14px;min-width:0}
+.dy-fields label[hidden]{display:none}
+.dy-fields input:not([type=checkbox]),.dy-fields select,.dy-fields textarea{width:100%;min-width:0}
+.dy-fields input[type=checkbox]{min-height:0;width:18px;height:18px;vertical-align:middle}
+.dy-fields .dy-full{grid-column:1/-1}
+.dy-scroll{overflow:auto;max-width:100%;margin:12px 0}
+.dy-table{width:100%;border-collapse:collapse;font-size:13px;min-width:550px}
+.dy-table th,.dy-table td{text-align:left;padding:8px;border:1px solid var(--line);overflow-wrap:anywhere}
+.dy-table td.dy-cell{text-align:center;background:color-mix(in srgb,var(--acc) var(--dy-strength),var(--panel))}
+.dy-table th{font-weight:500}
+@media(max-width:700px){.dy-layout{grid-template-columns:minmax(0,1fr)}.dy-fields{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -164,7 +178,7 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
   </div>
   <div class="card next" id="nextBar"></div>
   <nav class="tabs" role="tablist" aria-label="Sections">
-    <button role="tab" data-tab="start">Start</button><button role="tab" data-tab="tasks">Tasks</button><button role="tab" data-tab="editor">Editor &amp; keyboard</button><button role="tab" data-tab="board">Board</button><button role="tab" data-tab="orbit">β Orbit</button><button role="tab" data-tab="ladder">Ladder</button><button role="tab" data-tab="switch">Switchboard</button><button role="tab" data-tab="measure">Measure</button><button role="tab" data-tab="value">Work value</button><button role="tab" data-tab="plan">Planner</button><button role="tab" data-tab="std">Standards</button><button role="tab" data-tab="library">Library</button><button role="tab" data-tab="sphere">Sphere</button><button role="tab" data-tab="guide">Guide</button>
+    <button role="tab" data-tab="start">Start</button><button role="tab" data-tab="tasks">Tasks</button><button role="tab" data-tab="editor">Editor &amp; keyboard</button><button role="tab" data-tab="board">Board</button><button role="tab" data-tab="orbit">β Orbit</button><button role="tab" data-tab="ladder">Ladder</button><button role="tab" data-tab="switch">Switchboard</button><button role="tab" data-tab="measure">Measure</button><button role="tab" data-tab="value">Work value</button><button role="tab" data-tab="plan">Planner</button><button role="tab" data-tab="std">Standards</button><button role="tab" data-tab="dynamics">Dynamics</button><button role="tab" data-tab="library">Library</button><button role="tab" data-tab="sphere">Sphere</button><button role="tab" data-tab="guide">Guide</button>
   </nav>
 </header>
 <div class="card drawer" id="drawer" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Notifications</h2><button id="readAll">Mark all read</button></div><div id="ntList"></div></div>
@@ -646,6 +660,70 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
     <ul class="chk" id="lgChk"></ul>
   </div>
 </section>
+<section class="band" data-pane="dynamics" hidden>
+  <div class="card" style="margin-bottom:12px">
+    <h2>Process dynamics</h2>
+    <p id="dyContext" class="note"></p>
+    <p class="note">Browser-local observation register · not shared, verified or certified. Reported records and simulations never mix. This engine cannot change task progress, WVU or the registry.</p>
+    <div class="dy-fields" style="margin-top:12px">
+      <label>Focus task<select id="dyTask"></select></label>
+      <label>Source for entry and analysis<select id="dySource"><option value="reported">Reported (unverified)</option><option value="simulation">Simulation / hypothesis</option></select></label>
+      <label>Analysis from (optional)<input type="date" id="dyFrom"></label>
+      <label>Analysis through (optional)<input type="date" id="dyTo"></label>
+    </div>
+  </div>
+  <div class="dy-layout">
+    <div class="card">
+      <h2>Record process event</h2>
+      <p class="note">Capture actual work, rework, delays and hand-offs; enter outcome quantities separately. One event is one recorded occurrence. Existing task counts are not imported or overwritten.</p>
+      <form id="dyForm" class="dy-fields" style="margin-top:12px">
+        <label>Date (Kampala)<input type="date" id="dyDay" required></label>
+        <label>Event<select id="dyKind"><option value="work">Work occurrence</option><option value="rework">Rework</option><option value="handoff">Hand-off</option><option value="delay">Delay</option><option value="output">Outcome count</option><option value="coverage">Close observed day</option></select></label>
+        <label>From stage<select id="dyStage"></select></label>
+        <label id="dyDestLabel" hidden>To stage<select id="dyDest"></select></label>
+        <label id="dyMinutesLabel">Duration (minutes, optional)<input id="dyMinutes" type="number" min="0" max="1440" step="any" placeholder="Unknown if blank"></label>
+        <label id="dyQtyLabel" hidden>Outcome quantity<input id="dyQty" type="number" min="0" max="1000000" step="1"></label>
+        <label class="dy-full">Source reference (required for reported)<input id="dyRef" maxlength="500" placeholder="Work order, log or evidence ID"></label>
+        <label class="dy-full">Note (optional)<textarea id="dyNote" maxlength="1000" rows="2"></textarea></label>
+        <label id="dyConfirmLabel" class="dy-full" hidden><input type="checkbox" id="dyConfirm"> I accounted for all process events and output in this task/unit/day/source. Missing events count as zero once closed; no later additions are allowed for this day.</label>
+        <div class="dy-full"><button class="pri" id="dyAdd" type="submit">Append event</button></div>
+      </form>
+      <p id="dyStatus" role="status" aria-live="polite" class="note"></p>
+    </div>
+    <div class="card">
+      <h2>Process and outcome gauges</h2>
+      <p id="dyBasis" class="note"></p>
+      <div class="dy-fields" style="margin-top:10px">
+        <label>Planned scale K for covered days<input id="dyK" type="number" min="0.000001" max="1000000000" step="any" placeholder="Enter independent plan K"></label>
+        <label><span>Dispersion assumption</span><span><input type="checkbox" id="dyEqual"> Comparable daily exposure</span></label>
+      </div>
+      <div id="dyGauges" class="ro" aria-live="polite"></div>
+      <p id="dyQueries" class="note" style="margin-top:8px"></p>
+      <p id="dyAction" style="margin:8px 0 0"></p>
+      <p class="note">Poisson reference z scores and descriptive Pearson χ²; no significance or certification claim. Only explicitly closed days feed these gauges.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h2>Stage network and flow heatmap</h2>
+    <div class="dy-fields"><label>Network scope<select id="dyScope"><option value="task">Focus task</option><option value="org">All tasks in this register</option></select></label></div>
+    <p id="dyNetwork" class="note"></p>
+    <div class="dy-scroll" tabindex="0" aria-label="Stage flow heatmap"><table id="dyHeat" class="dy-table"></table></div>
+    <p class="note">Rows are origins, columns destinations. F counts recorded hand-offs; row shares are empirical routing proportions, not predicted flows. ρ-back is the proposed backward-transfer fraction, not the guide’s unconfirmed ρ formula.</p>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h2>Tensor integration · L, G, B</h2>
+    <p class="note">Provisional definitions, pending REI guide confirmation: L = occurrence count; G = recorded duration (hours); B = recorded delay/rework hours. Dimensions: origin stage × destination stage × event kind. Unknown durations are not zero observations.</p>
+    <div class="dy-fields"><label>Event-kind slice<select id="dySlice"></select></label><label>Tensor<select id="dyTensor"><option value="L">L · occurrences</option><option value="G">G · duration (h)</option><option value="B">B · delay/rework (h)</option></select></label></div>
+    <div class="dy-scroll" tabindex="0" aria-label="Tensor heatmap"><table id="dyTensorTable" class="dy-table"></table></div>
+    <p id="dyTensorInfo" class="note"></p>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h2>Observation register</h2>
+    <div class="tools"><button id="dyExport">Export scoped JSON &amp; tensors</button></div>
+    <p id="dyRegisterInfo" class="note"></p>
+    <div class="dy-scroll" tabindex="0" aria-label="Observation records"><table class="dy-table" id="dyRegister"></table></div>
+  </div>
+</section>
 <section class="band" data-pane="guide" hidden>
   <div class="ed">
     <div class="card"><h2>Plain-language glossary</h2><p class="note" style="margin-bottom:8px">The maths, said for everyone. The writing assistant uses this list to suggest replacements.</p><table class="gl" id="gloss"></table></div>
@@ -654,6 +732,7 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
       <li><b>Timer and network dial.</b> In Sphere and Switchboard, time the selected task and tap +1 for each unit. The tesseract becomes a live infographic: a clock ring for the session, a network dial of every task (size = planned WVU, fill = progress, lines = shared people, team or project), live rate, performance against standard time, work value this session and today's count against the regression target. Counts go straight into the task's progress, so they feed the regression too. A chip in the header shows a running timer on every tab.</li>
       <li><b>WVU blockchain registry.</b> Registering the organization in Start creates block 0. Each day's csch/sech ledger entries, evidence, verifications, mints and voids form the next block, hash-linked with a Merkle root and running totals. Work value shows the chain, its checks and the holder registry; Start shows the genesis block and each department's csch and sech ledgers.</li>
       <li><b>Regression everywhere.</b> Every task carries a next-period target with a 95% range: fitted from its logged counts once 8 periods exist, planned from what is left ÷ days to due until then. The target and a suggested action follow the selected task in the bar above every tab, on Board cards, in Switchboard, Planner and Editor reports. Teams, departments and projects add up their tasks' targets in Start, Measure (with a combined fit when their counts allow) and Work value, which values next period's expected WVU.</li>
+      <li><b>Dynamics.</b> Record local reported or simulated process events, close complete observation days, and examine plan-based gauges, stage transfers and candidate L/G/B tensors. No effect on official work value or task progress.</li>
       <li><b>One task record.</b> The grid, board, orbit, ladder, library, editor, keyboards and sphere all read and change the same tasks.</li>
       <li><b>Two suggestions.</b> The next step comes from the task's status and dates. The procedure hint comes from its step on the ladder.</li>
       <li><b>Stage and step.</b> Each task belongs to one of seven stages (B-I triangle levels, from Mission to Outcome). Its progress sets its step inside that stage's 15 steps.</li>
@@ -674,6 +753,7 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
 
 <script src="ladder-core.js"></script>
 <script src="integrity-core.js"></script>
+<script src="dynamics-core.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -890,7 +970,7 @@ const human=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toF
 function render(){if(st.tab==='keys')st.tab='editor';trackHist();{const o=st.org,el=$('orgTag');el.hidden=!(o&&o.name);if(o&&o.name)el.textContent=o.name+(o.isic?' · ISIC '+o.isic:'')+(o.district?' · '+o.district:'')}document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==st.tab);document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab===st.tab);b.setAttribute('aria-selected',b.dataset.tab===st.tab)});
   $('nRegion').value=N().region;$('nTone').value=N().tone;$('nMax').value=N().max;$('nOwner').checked=!!N().owner;
   scan();renderNext();if(st.tab==='tasks'&&!$('grid').contains(document.activeElement))renderGrid();if(st.tab==='editor'){renderEditor();renderKb()}if(st.tab==='sphere')renderSphere();
-  if(st.tab==='board')renderBoard();if(st.tab==='orbit')renderOrbit();if(st.tab==='ladder')drawLadder();if(st.tab==='library')renderLib();if(st.tab==='measure')renderMeasure();if(st.tab==='value')renderValue();if(st.tab==='plan')renderPlan();if(st.tab==='std')renderStd();if(st.tab==='switch')renderSB();if(st.tab==='start')renderStart();
+  if(st.tab==='board')renderBoard();if(st.tab==='orbit')renderOrbit();if(st.tab==='ladder')drawLadder();if(st.tab==='library')renderLib();if(st.tab==='measure')renderMeasure();if(st.tab==='value')renderValue();if(st.tab==='plan')renderPlan();if(st.tab==='std')renderStd();if(st.tab==='dynamics')renderDynamics();if(st.tab==='switch')renderSB();if(st.tab==='start')renderStart();
   $('gloss').innerHTML='<thead><tr><th>Maths term</th><th>Say instead</th><th>What it tells you</th></tr></thead><tbody>'+GLOSS.map(g=>`<tr><td class="mono">${esc(g[0])}</td><td><b>${esc(g[1])}</b></td><td>${esc(g[2])}</td></tr>`).join('')+'</tbody>';
   renderNotes();save()}
 // ---------- Sphere tab ----------
@@ -2146,6 +2226,119 @@ function drawPn(s0){const sv=$('pnChart'),W=sv.clientWidth,H=sv.clientHeight;if(
   sv.innerHTML=h}
 $('pnTask').addEventListener('change',()=>{st.sel=+$('pnTask').value;render()});$('pnLam').addEventListener('input',renderPlan);$('pnTrain').addEventListener('click',()=>{PL.net=null;train();renderPlan()});
 new ResizeObserver(()=>{if(st.tab==='plan')drawPn()}).observe($('pnChart'));
+
+// ---------- Process dynamics: local reported/simulation evidence, never certificate authorization ----------
+const DY=window.WorksurfaceDynamics, DYKEY='ws-dynamics-v1';
+let dyFocus='',dyBusy=false;
+const dyOrg=()=>String(st.org?.at||'unregistered-local');
+const dyDay=()=>DY.kampalaDay();
+const dyTask=()=>st.tasks.find(t=>String(t.id)===$('dyTask').value);
+const dyNum=v=>v===null||!Number.isFinite(v)?'Unavailable':v.toLocaleString('en-UG',{maximumFractionDigits:3});
+function dyRead(){const raw=localStorage.getItem(DYKEY);return DY.validateLog(raw===null?[]:JSON.parse(raw))}
+function dyFilter(taskOnly=true){const t=dyTask();return {orgId:dyOrg(),taskId:taskOnly&&t?String(t.id):null,
+  unit:taskOnly&&t?unitOfT(t):null,source:$('dySource').value,from:$('dyFrom').value,to:$('dyTo').value}}
+function dyKind(){
+  const k=$('dyKind').value,output=k==='output',coverage=k==='coverage';
+  $('dyDestLabel').hidden=k!=='handoff';$('dyMinutesLabel').hidden=coverage;$('dyQtyLabel').hidden=!output;
+  $('dyQty').required=output;$('dyConfirmLabel').hidden=!coverage;$('dyConfirm').required=coverage;
+}
+function dyMatrix(el,values,{flow=null,observed=null,counts=null,integer=false}={}){
+  const max=Math.max(1,...values.flat());
+  el.innerHTML='<thead><tr><th scope="col">From / to</th>'+STG.map((s,i)=>'<th scope="col" title="'+esc(s[0])+'">'+(i+1)+'</th>').join('')+'</tr></thead><tbody>'+
+    values.map((row,i)=>'<tr><th scope="row">'+(i+1)+' '+esc(STG[i][1])+'</th>'+row.map((v,j)=>{
+      const unknown=observed&&observed[i][j]===0, val=unknown?'—':integer?String(v):dyNum(v);
+      const title=flow?(' · row share '+(flow[i][j]===null?'undefined':(100*flow[i][j]).toFixed(1)+'%')):'';
+      return '<td class="dy-cell" style="--dy-strength:'+(unknown?0:Math.min(65,Math.round(65*v/max)))+'%" title="'+esc(STG[i][1]+' → '+STG[j][1]+title)+(unknown?' · no duration observations':'')+'">'+esc(val)+(flow&&flow[i][j]!==null&&v>0?'<br><span class="note">'+(100*flow[i][j]).toFixed(1)+'%</span>':'')+(observed&&counts&&counts[i][j]>0?'<br><span class="note">'+observed[i][j]+'/'+counts[i][j]+' timed</span>':'')+'</td>';
+    }).join('')+'</tr>').join('')+'</tbody>';
+}
+function dyDisp(d){return d.available?dyNum(d.dispersion)+' · χ² '+dyNum(d.chi2)+' / '+d.df+' df'+(d.smallExpected?' (small mean)':''):d.reason}
+function dyAnalyze(){
+  const t=dyTask(); if(!t){$('dyGauges').textContent='Select or create a task first.';$('dyAdd').disabled=true;$('dyExport').disabled=true;for(const id of ['dyBasis','dyQueries','dyAction','dyNetwork','dyHeat','dyTensorTable','dyTensorInfo','dyRegister','dyRegisterInfo'])$(id).textContent='';return}
+  try{
+    const logs=dyRead(), taskEvents=DY.scope(logs,dyFilter(true)), netEvents=DY.scope(logs,dyFilter($('dyScope').value==='task'));
+    const sampleBlocked=t.sample&&$('dySource').value==='reported';$('dyAdd').disabled=dyBusy||sampleBlocked;
+    const pl=procLevel(prof(t)),raw=$('dyK').value,K=raw.trim()===''?null:Number(raw),ledger=mobP();
+    const gauge=DY.gauges(taskEvents,{ledger,K,zLimit:pl.zLim,dLimit:pl.dLim,equalExposure:$('dyEqual').checked});
+    $('dyBasis').textContent=pl.label+' · |z| ≤ '+pl.zLim+' · dispersion limit '+pl.dLim+' · '+gauge.days+' covered day(s), '+gauge.incomplete+' incomplete day(s) excluded. Unit: '+unitOfT(t)+'. Existing task progress: '+dyNum(Number(t.done))+' / '+dyNum(Number(t.target))+' (separate; not counted in these gauges).';
+    $('dyGauges').innerHTML=[
+      ['Process count P / E(P)',dyNum(gauge.P)+' / '+dyNum(gauge.EP)],['Output O / E(O)',dyNum(gauge.O)+' / '+dyNum(gauge.EO)],
+      ['zP',dyNum(gauge.zP)],['zO',dyNum(gauge.zO)],['Process dispersion',dyDisp(gauge.DP)],['Outcome dispersion',dyDisp(gauge.DO)],
+      ['Observed O/P',dyNum(gauge.conversion)],['Expected O/P',dyNum(gauge.expected)]
+    ].map(([k,v])=>'<div><span>'+esc(k)+'</span><b style="font-size:16px;overflow-wrap:anywhere">'+esc(v)+'</b></div>').join('');
+    const q=gauge.queries,yn=x=>x===null?'Unavailable':x?'Yes':'No';
+    $('dyQueries').textContent='Within zP limit? '+yn(q.processWithinLimit)+' · Within zO limit? '+yn(q.outcomeWithinLimit)+' · Conversion below expected? '+yn(q.conversionBelowExpected)+' · Process over-dispersed? '+yn(q.processOverdispersed)+' · Outcome over-dispersed? '+yn(q.outcomeOverdispersed);
+    const concern=q.processWithinLimit===false||q.outcomeWithinLimit===false||q.conversionBelowExpected===true||q.processOverdispersed===true||q.outcomeOverdispersed===true;
+    $('dyAction').textContent=concern?'Step 12 — Hold / restructure: inspect event quality, exposure and plan before transition.':!gauge.days||gauge.zP===null||gauge.zO===null?'Step 4 — Observe: record and close a day and enter an independently planned K.':'Step 36 — Review observed versus planned counts; confirm assumptions before any operational decision.';
+    const net=DY.network(netEvents);
+    $('dyNetwork').textContent=net.transfers+' hand-off(s) · '+net.backward+' backward · ρ-back '+dyNum(net.rhoBack)+' · recorded stage balance (in − out): '+net.balance.map((x,i)=>(i+1)+': '+x).join(' | ');
+    dyMatrix($('dyHeat'),net.F,{flow:net.flow,integer:true});
+    const k=net.channels.indexOf($('dySlice').value),key=$('dyTensor').value,values=net[key].map(row=>row.map(cell=>cell[k]));
+    const obs=key==='L'?null:net.measured.map(row=>row.map(cell=>cell[k]));
+    dyMatrix($('dyTensorTable'),values,{observed:obs,counts:net.L.map(row=>row.map(cell=>cell[k])),integer:key==='L'});
+    $('dyTensorInfo').textContent=net.total+' recorded event(s) in network scope; '+net.timed+' have duration observations. “—” means no duration observation in that cell. B includes only delay/rework time; other observed kinds contribute zero.';
+    $('dyRegisterInfo').textContent=netEvents.length+' record(s) in scope; newest recorded entries first (up to 100 shown). JSON includes the full selected scope. Records are local drafts, not independently verified.';
+    $('dyRegister').innerHTML='<thead><tr><th>Date</th><th>Task / kind</th><th>Stage</th><th>Minutes</th><th>Output</th><th>Source reference / note</th></tr></thead><tbody>'+
+      netEvents.slice(-100).reverse().map(e=>'<tr><td>'+esc(e.day.split('-').reverse().join('/'))+'</td><td>'+esc(e.taskName+' · '+e.kind)+'</td><td>'+esc((e.from+1)+(e.from!==e.to?' → '+(e.to+1):''))+'</td><td>'+esc(e.minutes===null?'—':e.minutes)+'</td><td>'+esc(e.quantity===null?'—':e.quantity+' '+e.unit)+'</td><td>'+esc(e.reference)+(e.note?' · '+esc(e.note):'')+'</td></tr>').join('')+'</tbody>';
+    $('dyExport').disabled=false;
+  }catch(e){
+    $('dyStatus').textContent='Register/analysis unavailable: '+e.message;
+    $('dyAdd').disabled=true;$('dyExport').disabled=true;
+    for(const id of ['dyGauges','dyQueries','dyAction','dyNetwork','dyHeat','dyTensorTable','dyTensorInfo','dyRegister','dyRegisterInfo','dyBasis'])$(id).textContent='';
+  }
+}
+function renderDynamics(){
+  const selected=sel();
+  fillSel($('dyTask'),st.tasks.map(x=>[x.id,x.name]),selected?.id);
+  const t=dyTask(),focus=JSON.stringify([dyOrg(),t?.id, t&&unitOfT(t)]);
+  if(focus!==dyFocus){
+    dyFocus=focus;$('dyK').value='';$('dyEqual').checked=false;$('dyRef').value='';$('dyNote').value='';$('dyMinutes').value='';$('dyQty').value='';$('dyConfirm').checked=false;$('dyStatus').textContent='';
+    $('dyStage').value=String(t?.stage??0);$('dyDest').value=String(Math.min(6,(t?.stage??0)+1));
+  }
+  $('dyContext').textContent='H: '+(t?t.name:'No task')+' · '+(st.org?.name||'Unregistered local workspace')+' · v1 · '+(t?'ladder step '+stepOf(t):'Alpha: select task')+' · unsealed draft evidence'+(t?.sample?' · sample task: simulation only':'');
+  dyKind();dyAnalyze();
+}
+fillSel($('dyStage'),STG.map((s,i)=>[i,(i+1)+' '+s[0]]),0);
+fillSel($('dyDest'),STG.map((s,i)=>[i,(i+1)+' '+s[0]]),1);
+fillSel($('dySlice'),DY.KINDS.filter(k=>k!=='coverage').map(k=>[k,k]),'handoff');
+$('dyDay').value=dyDay();$('dyDay').max=dyDay();
+$('dyTask').addEventListener('change',()=>{st.sel=Number($('dyTask').value);render()});
+$('dyKind').addEventListener('change',dyKind);
+for(const id of ['dySource','dyFrom','dyTo','dyScope','dySlice','dyTensor','dyEqual'])$(id).addEventListener('change',()=>{
+  if(['dySource','dyFrom','dyTo'].includes(id)){$('dyK').value='';$('dyEqual').checked=false;}
+  if(id==='dySource'){$('dyConfirm').checked=false;$('dyRef').value='';$('dyNote').value='';$('dyMinutes').value='';$('dyQty').value='';$('dyStatus').textContent='';}
+  dyAnalyze();
+});
+$('dyK').addEventListener('input',dyAnalyze);
+$('dyForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(dyBusy)return;const t=dyTask();if(!t)return;
+  try{
+    const kind=$('dyKind').value,day=$('dyDay').value,from=Number($('dyStage').value);
+    if(t.sample&&$('dySource').value==='reported')throw new Error('Sample tasks accept simulation records only.');
+    if(day>dyDay())throw new Error('Future days cannot be recorded as observations.');
+    if(kind==='coverage'&&!$('dyConfirm').checked)throw new Error('Confirm daily coverage first.');
+    const event={version:DY.VERSION,id:crypto.randomUUID(),orgId:dyOrg(),taskId:String(t.id),taskName:t.name,unit:unitOfT(t),day,recordedAt:new Date().toISOString(),
+      kind,source:$('dySource').value,from,to:kind==='handoff'?Number($('dyDest').value):from,
+      minutes:kind==='coverage'||$('dyMinutes').value===''?null:Number($('dyMinutes').value),
+      quantity:kind==='output'?Number($('dyQty').value):null,reference:$('dyRef').value.trim(),note:$('dyNote').value};
+    if(!navigator.locks)throw new Error('This browser cannot safely coordinate local writes. Open a supported browser over HTTPS.');
+    dyBusy=true;$('dyAdd').disabled=true;
+    await navigator.locks.request(DYKEY,()=>{const next=DY.append(dyRead(),event);localStorage.setItem(DYKEY,JSON.stringify(next));});
+    $('dyStatus').textContent='Appended locally. '+(kind==='coverage'?'Day closed for analysis; not sealed or certified.':'Not yet a covered day unless a coverage marker is appended.');
+    $('dyMinutes').value='';$('dyQty').value='';$('dyNote').value='';$('dyConfirm').checked=false;
+  }catch(err){$('dyStatus').textContent='Not saved: '+err.message}
+  finally{dyBusy=false;dyAnalyze()}
+});
+$('dyExport').addEventListener('click',()=>{
+  try{
+    const t=dyTask(), log=dyRead(),filter=dyFilter($('dyScope').value==='task'),events=DY.scope(log,filter),pl=procLevel(prof(t)),K=$('dyK').value===''?null:Number($('dyK').value),ledger=mobP();
+    const gaugeFilter=dyFilter(true), gaugeEvents=DY.scope(log,gaugeFilter);
+    const payload={version:DY.VERSION,classification:'LOCAL DRAFT — NOT CERTIFIED',exportedAt:new Date().toISOString(),filter,events,network:DY.network(events),
+      gaugeFilter,gaugeEventIds:gaugeEvents.map(e=>e.id),gaugeParameters:{K,ledger,zLimit:pl.zLim,dLimit:pl.dLim,equalExposure:$('dyEqual').checked},
+      gauges:DY.gauges(gaugeEvents,{K,ledger,zLimit:pl.zLim,dLimit:pl.dLim,equalExposure:$('dyEqual').checked})};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='worksurface-dynamics-'+dyDay()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(err){$('dyStatus').textContent='Export unavailable: '+err.message}
+});
+window.addEventListener('storage',e=>{if(e.key===DYKEY&&st.tab==='dynamics')dyAnalyze()});
 
 if(!st.doc){const t=sel();if(t)st.doc=tplText(st.tpl,t)}
 if(!st.org||!st.org.at)st.tab='start';
