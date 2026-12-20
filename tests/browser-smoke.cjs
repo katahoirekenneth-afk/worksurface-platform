@@ -6,7 +6,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const files = new Map([['/','index.html'],['/ladder-core.js','ladder-core.js'],['/integrity-core.js','integrity-core.js']]);
+const files = new Map([['/','index.html'],['/ladder-core.js','ladder-core.js'],['/integrity-core.js','integrity-core.js'],['/dynamics-core.js','dynamics-core.js']]);
 (async () => {
   const server = http.createServer((req,res) => {
     const f = files.get(new URL(req.url,'http://localhost').pathname);
@@ -16,19 +16,57 @@ const files = new Map([['/','index.html'],['/ladder-core.js','ladder-core.js'],[
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   let browser;
   try {
-    browser=await chromium.launch({headless:true});
+    browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
     for(const width of [1280,400]) {
       const context=await browser.newContext({viewport:{width,height:900}, reducedMotion:'reduce'});
       const page=await context.newPage(), errors=[];
       page.on('pageerror',e=>errors.push(e.message));
       await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
       const tabs=await page.locator('[data-tab]').evaluateAll(els=>els.map(el=>el.dataset.tab));
-      assert.equal(tabs.length,14);
+      assert.equal(tabs.length,15);
       for(const tab of tabs) {
         await page.locator('[data-tab="'+tab+'"]').click();
         await page.locator('[data-pane="'+tab+'"]').first().waitFor({state:'visible'});
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+'px '+tab+' horizontal overflow');
       }
+      await page.locator('[data-tab="dynamics"]').click();
+      assert.equal(await page.locator('#dyAdd').isDisabled(),true,'sample task cannot be recorded as reported');
+      await page.locator('#dySource').selectOption('simulation');
+      await page.locator('#dyKind').selectOption('handoff');
+      await page.locator('#dyStage').selectOption('0');
+      await page.locator('#dyDest').selectOption('1');
+      await page.locator('#dyMinutes').fill('30');
+      await page.locator('#dyAdd').click();
+      await page.waitForFunction(()=>document.querySelector('#dyStatus').textContent.includes('Appended locally'));
+      assert.match(await page.locator('#dyNetwork').textContent(),/1 hand-off/);
+      await page.locator('#dyKind').selectOption('output');
+      await page.locator('#dyQty').fill('3');
+      await page.locator('#dyAdd').click();
+      await page.waitForFunction(()=>JSON.parse(localStorage.getItem('ws-dynamics-v1')).length===2);
+      await page.locator('#dyKind').selectOption('coverage');
+      await page.locator('#dyConfirm').check();
+      await page.locator('#dyAdd').click();
+      await page.waitForFunction(()=>JSON.parse(localStorage.getItem('ws-dynamics-v1')).length===3);
+      await page.locator('#dyK').fill('10');
+      assert.match(await page.locator('#dyBasis').textContent(),/1 covered day/);
+      assert.match(await page.locator('#dyGauges').textContent(),/Process count P \/ E\(P\)1 \/ 11\.639/);
+      assert.match(await page.locator('#dyGauges').textContent(),/Output O \/ E\(O\)3 \/ 5\.379/);
+      await page.locator('#dySlice').selectOption('handoff');
+      await page.locator('#dyTensor').selectOption('G');
+      assert.match(await page.locator('#dyTensorTable').textContent(),/0\.5/);
+      await page.locator('#dySource').selectOption('reported');
+      assert.match(await page.locator('#dyNetwork').textContent(),/0 hand-off/);
+      await page.locator('#dySource').selectOption('simulation');
+      assert.match(await page.locator('#dyNetwork').textContent(),/1 hand-off/);
+      await page.reload({waitUntil:'domcontentloaded'});
+      await page.locator('[data-tab="dynamics"]').click();
+      await page.locator('#dySource').selectOption('simulation');
+      assert.match(await page.locator('#dyNetwork').textContent(),/1 hand-off/);
+      await page.locator('#dyKind').selectOption('work');
+      await page.locator('#dyAdd').click();
+      await page.waitForFunction(()=>document.querySelector('#dyStatus').textContent.includes('Not saved'));
+      assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('ws-dynamics-v1')).length),3);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+'px dynamics populated overflow');
       await page.locator('[data-tab="value"]').click();
       await page.locator('#mHolder').fill('Draft tester');
       await page.locator('#mRoutine').selectOption('r1');
@@ -45,7 +83,7 @@ const files = new Map([['/','index.html'],['/ladder-core.js','ladder-core.js'],[
       await page.waitForTimeout(100);
       assert.deepEqual(errors,[],width+'px page errors');
       await context.close();
-      console.log('PASS '+width+'px: all tabs, local draft, seal lock and singularity guard');
+      console.log('PASS '+width+'px: all tabs, process capture, gauges, tensors, reload, source isolation, draft and seal locks');
     }
   } finally {
     if(browser) await browser.close();

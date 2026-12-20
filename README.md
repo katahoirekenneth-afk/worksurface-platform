@@ -1,6 +1,6 @@
 # Worksurface platform
 
-A team and organization work surface from the Rapid Engineering Institute (REI), Kampala. It is one page plus the step-ladder and integrity cores. Money is in UGX and dates are DD/MM/YYYY.
+A team and organization work surface from the Rapid Engineering Institute (REI), Kampala. It is one page plus the step-ladder, integrity and dynamics cores. Money is in UGX and dates are DD/MM/YYYY.
 
 ## What it does
 - **Start:** organization setup. It matches the sector (ISIC Rev.4), size and location to:
@@ -14,6 +14,7 @@ A team and organization work surface from the Rapid Engineering Institute (REI),
 - **Work value:** the WVU estimate and certificate draft form, recorded certificates, and a tamper-evident registry preview. Official issuance, voiding and sealing are disabled until a trusted transactional backend is connected.
 - **Planner:** a DeepCubeA-style network with A* search to estimate the route to closure.
 - **Standards:** ILOSTAT Uganda benchmarks, ISCO-08 templates, the Poisson regression (flat vs sech) and the Möbius csch/sech ledger closures.
+- **Dynamics:** local process-event recording, coverage-aware process/outcome gauges, stage-flow heatmap and provisional L/G/B tensors; reported and simulated data are separated.
 - **Sphere:** a tesseract infographic combining the work sphere, the timer, the network dial, the Möbius ledger band and the blockchain registry on its vertices.
 
 ## Run it
@@ -26,6 +27,7 @@ Without the shared database, data stays in the browser (localStorage). As a Clau
 ## Files
 - `index.html`: the whole application. It is the source of truth.
 - `ladder-core.js`: the 105-step stage ladder model.
+- `dynamics-core.js`: pure event/gauge/network/tensor engine; see [Dynamics engine](docs/DYNAMICS_ENGINE.md).
 - `parts/`: earlier source blocks that were spliced into `index.html`. They are kept for reference and may be older than `index.html`.
 - `docs/BASE44_v2_additions.md`: the change log and specification (v2 to v18) for porting to Base44.
 - `docs/screenshots/`: reference screenshots.
@@ -44,4 +46,4 @@ The earlier pages are at `related/worksurface-desk/` and `related/work-value-cal
 
 ## Integrity regression
 
-Run node --test tests/integrity.test.cjs with Node 24. Optional browser smoke: install Playwright 1.62.1 and Chromium, then run node tests/browser-smoke.cjs. The application now requires integrity-core.js as well as index.html and ladder-core.js. Legacy verifications require re-verification; existing certificates and sealed blocks are preserved. Do not treat a passing local hash check as authorization or legal proof. See [repair notes](docs/INTEGRITY_REPAIR.md).
+Run node --test tests/*.test.cjs with Node 24. Optional browser smoke: install Playwright 1.62.1 and Chromium, then run node tests/browser-smoke.cjs. The application now requires integrity-core.js and dynamics-core.js as well as index.html and ladder-core.js. Legacy verifications require re-verification; existing certificates and sealed blocks are preserved. Do not treat a passing local hash check as authorization or legal proof. See [repair notes](docs/INTEGRITY_REPAIR.md).
