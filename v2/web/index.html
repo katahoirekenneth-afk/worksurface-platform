@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Worksurface v2 · REI</title><link rel="stylesheet" href="styles.css"><script defer src="app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark" aria-hidden="true">✳</div><div><strong>Worksurface</strong><span>Rapid Engineering Institute · v2 pilot</span></div></div>
+  <div id="account" class="account" hidden><span id="identity"></span><button id="refresh" class="quiet">Refresh</button><button id="logout" class="quiet">Sign out</button></div>
+</header>
+<main>
+  <section id="auth" class="auth">
+    <div class="auth-intro"><p class="eyebrow">ENTERPRISE DESK SURFACE</p><h1>From work intent<br>to accountable action.</h1><p>Organize your projects, record evidence and review progress through the eight-sector Octohead.</p><p class="muted" id="connection" role="status">Checking the workspace service…</p><a class="legacy" href="https://katahoirekenneth-afk.github.io/worksurface-platform/">Open the existing Worksurface platform ↗</a></div>
+    <div class="card auth-card">
+      <div class="auth-tabs" aria-label="Account access"><button data-auth="login" class="active">Sign in</button><button data-auth="setup">Initial setup</button><button data-auth="accept">Accept invite</button></div>
+      <form id="authForm">
+        <h2 id="authTitle">Sign in to your workspace</h2><div id="authFields"></div>
+        <button class="primary full" id="authSubmit" type="submit">Sign in</button>
+      </form>
+      <p id="authMessage" role="status" class="notice"></p>
+    </div>
+  </section>
+  <section id="workspace" hidden>
+    <div class="workspace-heading"><div><p class="eyebrow">ORGANIZATION / DESK SURFACE</p><h1 id="orgName"></h1><p id="orgMeta" class="muted"></p></div><div id="summary" class="summary"></div></div>
+    <div class="layout">
+      <aside class="card rail">
+        <div class="section-head"><h2>Work queue</h2><button data-sector="2" class="quiet">New task</button></div>
+        <label>Filter project<select id="projectFilter"></select></label>
+        <div id="queue" class="queue" aria-label="Tasks"></div>
+        <a class="legacy" href="https://katahoirekenneth-afk.github.io/worksurface-platform/">Legacy WVU &amp; registry tools ↗</a>
+      </aside>
+      <section class="card hub-panel" aria-label="Octohead navigation">
+        <div class="section-head"><div><p class="eyebrow">OCTOHEAD · 8 × 45°</p><h2>Orthocenter H</h2></div><span id="hubStatus" class="pill"></span></div>
+        <div id="octohead" class="octohead">
+          <div class="orbit orbit-outer"></div><div class="orbit orbit-inner"></div><div class="axis axis-v"></div><div class="axis axis-h"></div>
+          <button class="sector s0" data-sector="0"><small>0° · Alpha</small>Frame</button>
+          <button class="sector s1" data-sector="1"><small>45°</small>Observe</button>
+          <button class="sector s2" data-sector="2"><small>90°</small>Locate</button>
+          <button class="sector s3" data-sector="3"><small>135°</small>Discover</button>
+          <button class="sector s4" data-sector="4"><small>180°</small>Measure</button>
+          <button class="sector s5" data-sector="5"><small>225°</small>Analyze</button>
+          <button class="sector s6" data-sector="6"><small>270°</small>Solve</button>
+          <button class="sector s7" data-sector="7"><small>315° · Ω</small>Prepare</button>
+          <div class="hub-core"><span>H</span><strong id="focusTitle">Workspace</strong><small id="focusBasis">Select a task</small><div class="progress"><span id="progressText"></span></div></div>
+        </div>
+        <div id="checkpoint" class="checkpoint"></div>
+        <div id="basis" class="basis"></div>
+      </section>
+      <section class="card detail-panel" id="detailPanel" aria-label="Active sector"><div id="detail"></div></section>
+    </div>
+    <div class="decision-bar"><div><span class="eyebrow">NEXT VIEW</span><strong id="nextView"></strong></div><button id="previous" class="quiet">Previous</button><button id="next" class="primary">Next sector</button></div>
+    <p id="message" class="notice floating" role="status" aria-live="polite"></p>
+  </section>
+</main>
+</body>
+</html>

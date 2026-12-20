@@ -1,0 +1,33 @@
+name: Worksurface enterprise v2
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  enterprise-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test v2/tests/*.test.cjs
+  enterprise-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: node v2/tests/browser.cjs
+        env:
+          WS_SCREENSHOTS: v2-test-screenshots
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: octohead-browser-previews
+          path: v2-test-screenshots/

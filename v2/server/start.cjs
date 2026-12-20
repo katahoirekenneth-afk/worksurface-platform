@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const {createApp}=require('./http.cjs');
+const host=process.env.WS_HOST||'127.0.0.1',port=Number(process.env.WS_PORT||8787),origin=process.env.WS_PUBLIC_ORIGIN||null;
+if(!['127.0.0.1','localhost','::1'].includes(host)&&!origin?.startsWith('https://'))throw new Error('Non-loopback binding requires WS_PUBLIC_ORIGIN=https://… behind a trusted TLS reverse proxy');
+if(!Number.isInteger(port)||port<1||port>65535)throw new Error('Invalid WS_PORT');
+const dbFile=path.resolve(process.env.WS_DB||path.join(__dirname,'../data/worksurface.sqlite'));
+fs.mkdirSync(path.dirname(dbFile),{recursive:true,mode:0o700});process.umask(0o077);
+const app=createApp({dbFile,publicOrigin:origin,setupToken:process.env.WS_SETUP_TOKEN||'',apiKey:process.env.OPENAI_API_KEY,model:process.env.WS_OPENAI_MODEL});
+app.server.listen(port,host,()=>console.log('Worksurface v2 listening at '+(origin||'http://'+host+':'+port)+'/v2/'));
+for(const sig of ['SIGINT','SIGTERM'])process.on(sig,()=>app.server.close(()=>{app.store.close();process.exit(0)}));
