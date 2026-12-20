@@ -558,3 +558,7 @@ On phones and short windows the tab content starts below the header and the next
 - Worksurface Desk (artifact 1797631736-6ffb): a tab tap scrolls the tab bar to the top when the content would be off-screen. Copy in `related/worksurface-desk/`.
 - Work Value Calculator (artifact 1797631737-c8c7): on screens up to 900px a bar fixed at the bottom shows the live price, pulses when Work type or the estimate method changes, and jumps to the result. Copy in `related/work-value-calculator/`.
 - Project summary and alignment review written as a doc: https://claude.ai/artifact/DUa1grE2ajfcuVLQprwaoy
+
+## v24–v25 deployed (20/12/2026)
+
+The artifact now matches `main` at d33b768: integrity repair v24 (pull request #1) and process dynamics v25 (pull request #2). The artifact serves four files: `index.html`, `ladder-core.js`, `integrity-core.js`, `dynamics-core.js`. Checked in the artifact viewer: all tabs load, Dynamics renders, no page errors. Known gap: the Dynamics "Export scoped JSON" button uses a plain download, which the artifact viewer blocks; it works on GitHub Pages.
