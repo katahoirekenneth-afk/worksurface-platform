@@ -36,6 +36,7 @@
   function build(opt) {
     const sigma2 = opt && opt.sigma2 != null ? opt.sigma2 : 0.0025;
     const target = opt && opt.target != null ? opt.target : 0.5279;
+    if (!Number.isFinite(sigma2) || sigma2 < 0 || !Number.isFinite(target) || target <= 0) throw new RangeError('Ladder requires finite sigma² >= 0 and a positive finite target');
     const sigma = Math.sqrt(sigma2);
     const zm1 = {}, dev = {};
     let sz = 0, sd = 0;
@@ -47,6 +48,7 @@
     const xi = {}, inc = {};
     let x = 0;
     for (let n = FIRST; n <= LAST; n++) { inc[n] = k * zm1[n] + dev[n]; x += inc[n]; xi[n] = x; }
+    if (!Number.isFinite(k) || Object.values(xi).some(v => !Number.isFinite(v) || v <= 1e-12 || v > 300)) throw new RangeError('Ladder crosses a hyperbolic pole or exceeds the supported positive real domain');
     const beta = {};
     let b = 0;
     for (let n = FIRST; n <= LAST; n++) { b += Math.abs(inc[n]); beta[n] = b; }
