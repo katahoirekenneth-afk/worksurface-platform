@@ -412,12 +412,12 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
 <section class="band" data-pane="value" id="pane-value" hidden>
   <div class="card">
     <h2>Work Value Ledger</h2>
-    <p class="note">A Work Value Unit (WVU) is minted only when a task reaches step 105 closure and its evidence is verified. Value in UGX = quantity × the routine's standard rate × quality factor. Experience raises the rate in fixed, capped bands: it never multiplies freely. Each certificate records its UGX reference value at mint, so it converts to other currencies at a published rate. Certificates are non-transferable: an audited record of one person's work value.</p>
+    <p class="note">WVU estimates remain available. Official minting is disabled until a trusted transactional certification service is connected. Value in UGX = quantity × the routine's standard rate × quality factor. Experience raises the rate in fixed, capped bands: it never multiplies freely. Each certificate records its UGX reference value at mint, so it converts to other currencies at a published rate. Certificates are non-transferable: an audited record of one person's work value.</p>
     <div class="kp" id="vKpi"></div>
     <div class="rr" id="vRR" aria-hidden="true"><i></i><b></b></div><p class="note" id="vRRt"></p>
   </div>
   <div class="ed" style="margin-top:16px">
-    <div class="card"><h2>Mint a work certificate</h2>
+    <div class="card"><h2>Prepare a work certificate</h2><p class="note" role="status">Draft only: official minting, voiding and sealing require a trusted atomic service. Drafts do not change the WVU registry.</p>
       <form class="rf" id="mf" onsubmit="return false">
         <label class="full">Task<select id="mTask"></select></label>
         <label>Holder: who did the work<input id="mHolder" autocomplete="off"></label>
@@ -428,7 +428,8 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
       </form>
       <div class="ro" id="mCalc"></div>
       <ul class="chk" id="mGates" style="margin-top:12px"></ul>
-      <button class="pri" id="mGo" style="margin-top:12px;width:100%">Mint certificate</button>
+      <button class="pri" id="mGo" style="margin-top:12px;width:100%">Prepare draft estimate</button>
+      <div id="mDraftPanel" hidden><label class="full">Uncertified draft<textarea id="mDraft" rows="7" readonly></textarea></label><button id="mDraftCopy" type="button">Copy draft</button></div>
     </div>
     <div class="card"><h2>Backing evidence</h2>
       <p class="note">Each class needs its own evidence before an editor can verify it. Physical assets: inspected, photographed and titled. Work output: delivered, and signed by the counterparty. Production quantities: counted or sensor-logged, with the task's vacuum checklist cleared.</p>
@@ -451,16 +452,16 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
     <div class="scroll"><table class="vt" id="vRg"></table></div></div>
   <div class="card scroll" style="margin-top:16px"><h2>Certificates</h2><p class="note" id="cAudit" style="margin-bottom:8px"></p><table class="vt" id="cTab"></table></div>
   <div class="card" style="margin-top:16px"><h2>WVU blockchain registry</h2>
-    <p class="note">A hash-linked, append-only registry of the work value ledger. Every member rebuilds it from the shared records, so everyone gets the same chain and can check it. Block 0 is the organization's registration from Start. Each later block holds one day's transactions: csch/sech ledger entries as tasks climb the 105 steps, evidence, verifications, WVU mints and voids. Each block carries the SHA-256 hash of the one before, a Merkle root of its transactions and the running totals. It is a verifiable registry inside this platform, not a public cryptocurrency: WVU stay non-transferable.</p>
+    <p class="note">A hash-linked, tamper-evident registry preview of the work value ledger. Every member rebuilds it from the shared records, so everyone gets the same chain and can check it. Block 0 is the organization's registration from Start. Each later block holds one day's transactions: csch/sech ledger entries as tasks climb the 105 steps, evidence, verifications, WVU mints and voids. Each block carries the SHA-256 hash of the one before, a Merkle root of its transactions and the running totals. It is a verifiable registry inside this platform, not a public cryptocurrency: WVU stay non-transferable.</p>
     <div class="ro" id="chRo" style="margin-top:10px"></div>
     <ul class="chk" id="chChk" style="margin-top:10px"></ul>
-    <div class="tools" style="margin-top:8px"><button id="chSeal">Seal closed days</button></div>
+    <div class="tools" style="margin-top:8px"><button id="chSeal">Seal closed days (service required)</button></div>
     <p class="note" id="chSealN"></p>
     <h3 style="margin:16px 0 6px;font-size:16px">Blocks, newest first <span class="note">· tap a block to see its transactions</span></h3>
     <div class="scroll"><table class="vt" id="chBlk"></table></div>
     <div class="tools" style="margin-top:8px"><button id="chMore">Show more blocks</button><button id="chCopy">Copy the registry as JSON</button></div>
-    <h3 style="margin:16px 0 6px;font-size:16px">Mint a certificate to the chain</h3>
-    <p class="note">Minting follows the same rules as the mint form above: the task is at step 105, nothing is missing, its work output or production evidence is verified, the reserve ratio stays at 1.00 or more, and you are an editor. The certificate goes into today's block as a MINT transaction, and its holder gets a registry address. "Prepare" fills the mint form for a task that is not ready yet.</p>
+    <h3 style="margin:16px 0 6px;font-size:16px">Prepare a certificate draft</h3>
+    <p class="note">Draft preparation displays the existing readiness rules: the task is at step 105, nothing is missing, its work output or production evidence is verified, the reserve ratio stays at 1.00 or more, and you are an editor. Official minting is currently blocked until atomic backend integration. "Prepare" fills the mint form for a task that is not ready yet.</p>
     <div class="scroll"><table class="vt" id="chMint"></table></div>
     <h3 style="margin:16px 0 6px;font-size:16px">Certificates on the chain</h3>
     <p class="note">Each certificate's receipt names its block and carries a Merkle proof: the sibling hashes from its transaction up to the block's Merkle root. Hashing along the proof must give the root, so anyone can check the certificate is in that block without the other transactions.</p>
@@ -672,6 +673,7 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
 </main>
 
 <script src="ladder-core.js"></script>
+<script src="integrity-core.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -680,7 +682,7 @@ const TODAY=new Date();TODAY.setHours(0,0,0,0);const off=n=>{const d=new Date(TO
 const STATUSES=['Not started','In progress','Blocked','Done'];
 const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 // ---------- Ladder (shared with the β surface and the step-ladder generator) ----------
-const SL=window.StepLadder,LAD=SL.build(),ROWS={};
+const SI=window.WorksurfaceIntegrity,SL=window.StepLadder,LAD=SL.build(),ROWS={};
 for(const r of LAD.rows){r.log_coth=-Math.log(Math.tanh(r.xi));r.zs=r.log_coth/0.05;ROWS[r.step]=r}
 const STG=[['Mission/Conception','Mission','mission statement'],['Cash flow','Cash flow','cash plan and margins'],['Communication','Comms','message map'],['Systems','Systems','process system'],['Legal','Legal','contracts and compliance'],['Product','Product','product'],['Outcome/Perception','Outcome','outcome review']];
 const SUG={Subject:['Name who acts and why for the','Set the owner and intent of the','Agree the success measure for the','Confirm the team and leadership behind the'],
@@ -696,9 +698,9 @@ const SAMPLE=[
  {name:'Market price survey',owner:'Field team',status:'In progress',stage:5,start:off(-3),due:off(4),done:240,target:300,cost:40000,value:90000,missing:[]},
  {name:'Warehouse layout redesign',owner:'Facilities',status:'Blocked',stage:3,start:off(-12),due:off(10),done:0.6,target:1,cost:150000,value:120000,missing:['Racking supplier quotes']}];
 const KEY='wsplat-v1';
-let st={reviews:null,tasks:SAMPLE.map((t,i)=>({...t,id:i+1})),next:7,sel:1,tab:'tasks',norms:{region:'UG',tone:'plain',max:20,owner:true},notes:[],seen:{},doc:'',tpl:'status',kb:'desk',kstat:{},sort:null,ledger:[],cat:[],catN:1,lmetric:'xi',libF:'all'};
+let st={reviews:null,tasks:SAMPLE.map((t,i)=>({...t,id:i+1,sample:true})),next:7,sel:1,tab:'tasks',norms:{region:'UG',tone:'plain',max:20,owner:true},notes:[],seen:{},doc:'',tpl:'status',kb:'desk',kstat:{},sort:null,ledger:[],cat:[],catN:1,lmetric:'xi',libF:'all'};
 try{let s=JSON.parse(localStorage.getItem(KEY));if(!s){const d=JSON.parse(localStorage.getItem('wsdesk-v1'));if(d&&Array.isArray(d.tasks))s=d}if(s&&Array.isArray(s.tasks))st={...st,...s}}catch(e){}
-st.tasks.forEach(t=>{if(!(t.stage>=0&&t.stage<=6))t.stage=0});if(!Array.isArray(st.ledger))st.ledger=[];if(!Array.isArray(st.cat))st.cat=[];
+st.tasks.forEach(t=>{if(!Number.isInteger(t.stage)||t.stage<0||t.stage>6)t.stage=0;if(!Array.isArray(t.missing))t.missing=[];if(t.sample===undefined&&Number.isInteger(t.id)&&t.id>=1&&t.id<=SAMPLE.length&&t.name===SAMPLE[t.id-1].name&&!t.ops)t.sample=true});if(!Array.isArray(st.ledger))st.ledger=[];if(!Array.isArray(st.cat))st.cat=[];
 if(!Array.isArray(st.reviews)){const tt=st.tasks;st.reviews=[{task:(tt[2]||{}).name||'',taskId:(tt[2]||{}).id,date:off(-7),rating:4,by:'Accounts',good:'Invoices arrived on time.',change:'Batch smaller suppliers together.',err:-1},{task:(tt[1]||{}).name||'',taskId:(tt[1]||{}).id,date:off(-4),rating:2,by:'Dispatch',good:'Riders logged trips daily.',change:'Allow time for missing statements.',err:4},{task:(tt[0]||{}).name||'',taskId:(tt[0]||{}).id,date:off(-2),rating:3,by:'Stores lead',good:'Count sheets were ready.',change:'Start the cold room earlier in the day.',err:1}]}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}push()};
 const N=()=>st.norms,fd=s=>{const d=parse(s);if(!d)return'';return N().region==='UG'?`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`:iso(d)};
@@ -706,15 +708,16 @@ const ugx=n=>'UGX '+Math.round(+n||0).toLocaleString('en-GB'),pct=x=>Math.round(
 const sel=()=>st.tasks.find(t=>t.id===st.sel)||st.tasks[0];
 function calc(t){const prog=(+t.target)>0?Math.min(1.5,(+t.done||0)/(+t.target)):0,s=parse(t.start),d=parse(t.due);
   let el=null;if(s&&d&&d>s)el=Math.max(0,Math.min(1,(TODAY-s)/(d-s)));
-  let pace='No dates';if(t.status==='Done')pace='Finished';else if(s&&TODAY<s)pace='Not due to start';else if(el!==null){const g=prog-el;pace=g>0.1?'Ahead':g<-0.1?'Behind':'On track'}
+  let pace='No dates';if(t.status==='Done'&&SI.countsComplete(t)&&Array.isArray(t.missing)&&!t.missing.length)pace='Finished';else if(t.status==='Done')pace='Review completion';else if(s&&TODAY<s)pace='Not due to start';else if(el!==null){const g=prog-el;pace=g>0.1?'Ahead':g<-0.1?'Behind':'On track'}
   const overdue=d&&d<TODAY&&t.status!=='Done',net=(+t.value||0)-(+t.cost||0),sofar=(+t.value||0)*Math.min(1,prog)-(+t.cost||0);
   return{prog,pace,overdue,net,sofar}}
 // Ladder step of a task: its stage picks the 15-step band, its progress the step inside it.
-function stepOf(t){const[a,b]=stRange(t.stage||0);if(t.status==='Done')return b;return a+Math.round(Math.min(1,calc(t).prog)*(b-a))}
+function stepOf(t){return SI.stepOf(t)}
 function nextStep(t){const c=calc(t),m=t.missing||[];
-  if(t.status==='Done'&&stepOf(t)===105&&!(st.wvu||[]).some(c=>!c.void&&c.taskId===t.id))return{text:'Step 105 closure. Submit backing evidence so an editor can verify it and mint the work certificate.',act:'value',btn:'Open work value'};
+  if(SI.closureReady(t)&&stepOf(t)===105&&!(st.wvu||[]).some(c=>!c.void&&c.taskId===t.id))return{text:'Step 105 closure. Submit backing evidence for review and prepare an uncertified draft.',act:'value',btn:'Open work value'};
+  if(t.status==='Done'&&(!SI.countsComplete(t)||!Array.isArray(t.missing)||m.length))return{text:'Completion is invalid. Reopen the task and record outstanding work or missing evidence.',act:'progress',btn:'Reopen task'};
   if(t.status==='Done')return{text:'Write the handoff note for this task.',act:'handoff',btn:'Open handoff note'};
-  if(c.prog>=1)return{text:'All the work is in. Check it and mark the task done.',act:'done',btn:'Mark done'};
+  if(c.prog>=1&&!m.length)return{text:'All the work is in. Check it and mark the task done.',act:'done',btn:'Mark done'};
   if(m.length&&t.status!=='Blocked'&&t.status!=='Not started')return{text:`Work can't go on without "${m[0]}". Mark it blocked and chase it.`,act:'block',btn:'Mark blocked'};
   if(m.length&&t.status==='Blocked')return{text:`Chase "${m[0]}"${m.length>1?` and ${m.length-1} more`:''}. Resume when it arrives.`,act:'missing',btn:'Show missing items'};
   if(m.length)return{text:`Get "${m[0]}" first${m.length>1?` (and ${m.length-1} more item${m.length>2?'s':''})`:''}. Then the task can start.`,act:'missing',btn:'Show missing items'};
@@ -726,7 +729,7 @@ function nextStep(t){const c=calc(t),m=t.missing||[];
   return{text:'On course. Log progress as the work gets done.',act:'log',btn:'Log progress'}}
 function stamp(){const d=new Date();return`${fd(iso(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}`}
 function logL(t,text){const n=stepOf(t),r=ROWS[n];st.ledger.push({id:nid('e'),ts:Date.now(),at:stamp(),taskId:t.id,task:t.name,text,step:n,stage:r.stage,corner:r.corner});if(st.ledger.length>400)st.ledger=st.ledger.slice(-400)}
-function setStatus(t,s){if(t.status===s)return;const old=t.status;t.status=s;logL(t,`Status ${old} → ${s}`);notify(`${t.name}: ${old} → ${s}`,'status')}
+function setStatus(t,s){if(t.status===s)return;if(s==='Done'&&(!SI.countsComplete(t)||!Array.isArray(t.missing)||t.missing.length)){toast('Cannot mark Done: record the full target and clear missing items first.');return;}const old=t.status;t.status=s;logL(t,`Status ${old} → ${s}`);notify(`${t.name}: ${old} → ${s}`,'status')}
 function doAct(t,a){const col=k=>{st.tab='tasks';render();const el=document.querySelector(`#grid tr[data-id="${t.id}"] [data-k="${k}"]`);if(el){el.focus();el.select?.()}};
   if(a==='done')setStatus(t,'Done');else if(a==='block')setStatus(t,'Blocked');else if(a==='progress')setStatus(t,'In progress');
   else if(a==='value'){st.tab='value'}else if(a==='handoff'){st.tpl='handoff';st.doc=tplText('handoff',t);st.tab='editor'}else if(a==='missing')return col('missing');else if(a==='due')return col('due');else if(a==='log')return col('done');else if(a==='cost')return col('cost');
@@ -892,11 +895,12 @@ function render(){if(st.tab==='keys')st.tab='editor';trackHist();{const o=st.org
   renderNotes();save()}
 // ---------- Sphere tab ----------
 const dayN=s=>{const d=parse(s);return d?Math.round(d/864e5):null},fromN=n=>iso(new Date(n*864e5+12*36e5));
-function ensureLog(t){const td=iso(TODAY);if(!Array.isArray(t.log)){t.log=[];const s=parse(t.start);if(s&&s<=TODAY){const n0=dayN(t.start),n1=dayN(td),span=Math.max(1,n1-n0);let sd=t.id*7919%233280;const r=()=>(sd=(sd*9301+49297)%233280)/233280;
-    for(let n=n0;n<n1;n+=2){const f=(n-n0)/span;t.log.push({d:fromN(n),v:+((+t.done||0)*Math.pow(f,1.1)*(0.9+0.2*r())).toFixed(2)})}}}
-  const L=t.log,v=+t.done||0;if(L.length&&L[L.length-1].d===td)L[L.length-1].v=v;else if(!L.length||L[L.length-1].v!==v||parse(t.start)<=TODAY)L.push({d:td,v})}
-function estimate(t){ensureLog(t);const L=t.log.filter(p=>p.d<=iso(TODAY));const tg=+t.target||0,v=+t.done||0;
-  if(t.status==='Done'||v>=tg)return{done:true,L};if(L.length<2)return{L,rate:null};const a=L[0],b=L[L.length-1],days=dayN(b.d)-dayN(a.d),rate=days>0?(b.v-a.v)/days:0;
+function ensureLog(t){const td=iso(TODAY),v=+t.done||0;if(!Array.isArray(t.log))t.log=[];
+  if(t.sample||t.obsSample)return;const L=t.log,last=L[L.length-1];
+  if(last&&last.source==='reported'&&last.d===td)last.v=v;
+  else L.push({d:td,v,source:'reported'})}
+function estimate(t){ensureLog(t);const L=t.log.filter(p=>p.source==='reported'&&p.d<=iso(TODAY));const tg=+t.target||0,v=+t.done||0;
+  if(SI.countsComplete(t)&&t.status==='Done'&&Array.isArray(t.missing)&&!t.missing.length)return{done:true,L};if(L.length<2)return{L,rate:null};const a=L[0],b=L[L.length-1],days=dayN(b.d)-dayN(a.d),rate=days>0?(b.v-a.v)/days:0;
   if(rate<=0)return{L,rate:0};const need=Math.ceil((tg-v)/rate),proj=fromN(dayN(iso(TODAY))+need);return{L,rate,proj,late:dayN(proj)-dayN(t.due)}}
 let R4=[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]],spinOn=!matchMedia('(prefers-reduced-motion:reduce)').matches,turn=null,raf=0;
 const V4=[];for(let i=0;i<16;i++)V4.push([i&1?1:-1,i&2?1:-1,i&4?1:-1,i&8?1:-1]);
@@ -995,15 +999,15 @@ function drawSbDial(){const c=$('sbDial'),W=c.clientWidth,H=c.clientHeight,d=dev
 // the halves swap. That picture is the rotation case β = iθ (θ = π/105: sign −1 at 105, +1 at 210); a real-β ledger does not change sign.
 let MOBON=true;
 // Ledger settings are shared: config/ledger (editors publish from Standards), so every member hashes the same registry.
-const mobP=()=>{const c=st.lcfg||{};return{z0:+c.z0||0.5,b:+c.b||0.05,N:Math.max(1,Math.round(+c.N||105))}};
+const mobP=()=>{const c=st.lcfg||{};return{z0:Number(c.z0??0.5),b:Number(c.b??0.05),N:Number(c.N??105)}};
 // Expected output by now follows the task's process level (review fix 1). The real-β outcome share is front-loaded
 // (about a third by step 5), so it is kept as a readout only. Routine work expects an even share n/N; new work expects
 // a centred sech bell: cumulative (tanh zₙ − tanh z₀) ÷ (tanh z_N − tanh z₀) with z₀ = −3 and step 6/N.
 const ebell=(n,N)=>{const za=-3,bs=6/N;return(Math.tanh(za+n*bs)-Math.tanh(za))/(Math.tanh(za+N*bs)-Math.tanh(za))};
-function mobTask(t){const{z0,b,N}=mobP(),n=Math.max(0,Math.min(N,Math.round(stepOf(t)*N/105))),P=mobLedger(z0,b,n),F=mobLedger(z0,b,N),tg=+t.target||0,Kt=F.co>0?tg/F.co:0,dn=+t.done||0;
+function mobTask(t){const{z0,b,N}=mobP();if(!SI.ledgerDomain(z0,b,N))return null;const n=Math.max(0,Math.min(N,Math.round(stepOf(t)*N/105))),P=mobLedger(z0,b,n),F=mobLedger(z0,b,N),tg=+t.target||0,Kt=F.co>0?tg/F.co:0,dn=+t.done||0;
   const pl=procLevel(prof(t)),shape=pl.model==='sech'?'sech':'flat',eshare=shape==='flat'?n/N:ebell(n,N),exp=tg*eshare;
   const res=Math.max(Math.abs(P.sx-P.cp),Math.abs(P.se-P.co));return{n,N,z0,b,P,F,Kt,exp,dn,res,closes:res<1e-9,full:n>=N,share:F.co>0?P.co/F.co:0,eshare,shape,pl,ahead:dn>=exp}}
-function drawMobius(g,W,H,cx,cy,Rm,M){const t=sel();if(!t||!MOBON)return null;const L=mobTask(t),{z0,b,N}=L,w=Rm*.24,tilt=1.05,spin=Math.atan2(M[1][0],M[0][0]),ct=Math.cos(tilt),stl=Math.sin(tilt);
+function drawMobius(g,W,H,cx,cy,Rm,M){const t=sel();if(!t||!MOBON)return null;const L=mobTask(t);if(!L)return null;const{z0,b,N}=L,w=Rm*.24,tilt=1.05,spin=Math.atan2(M[1][0],M[0][0]),ct=Math.cos(tilt),stl=Math.sin(tilt);
   const pt=(u,v)=>{const r=Rm+v*Math.cos(u/2),x=r*Math.cos(u+spin),y=r*Math.sin(u+spin),z=v*Math.sin(u/2);return[cx+x,cy+y*ct-z*stl,y*stl+z*ct]};
   const tx=Array.from({length:N},(_,k)=>{const a=z0+k*b,c=a+b;return[Math.sinh(b)/(Math.sinh(a)*Math.sinh(c)),Math.sinh(b)/(Math.cosh(a)*Math.cosh(c))]}),mx=Math.max(...tx.map(x=>x[0])),me=Math.max(...tx.map(x=>x[1]));
   const Q=[],acc=css('--acc'),ok=css('--ok'),line=css('--line');
@@ -1013,11 +1017,11 @@ function drawMobius(g,W,H,cx,cy,Rm,M){const t=sel();if(!t||!MOBON)return null;co
   g.beginPath();for(let i=0;i<=240;i++){const q=pt(i/240*4*Math.PI,w);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.strokeStyle=css('--mute');g.globalAlpha=.55;g.lineWidth=1;g.stroke();g.globalAlpha=1;
   const m=pt(Math.max(0,L.n-.5)/N*2*Math.PI,0);g.beginPath();g.arc(m[0],m[1],5,0,7);g.fillStyle=css('--ink');g.fill();g.font='12px Geist,sans-serif';g.textAlign='left';g.lineJoin='round';g.strokeStyle=css('--panel');g.lineWidth=4;
   const lab=`step ${L.n}/${N}`;g.strokeText(lab,m[0]+8,m[1]-6);g.fillStyle=css('--ink');g.fillText(lab,m[0]+8,m[1]-6);g.textAlign='center';return L}
-function renderMob(){const t=sel(),el=$('mobRo');if(!el)return;$('mobOn').textContent=MOBON?'Hide Möbius band':'Show Möbius band';if(!t){el.innerHTML='';return}const L=mobTask(t),u=unitOfT(t);
+function renderMob(){const t=sel(),el=$('mobRo');if(!el)return;$('mobOn').textContent=MOBON?'Hide Möbius band':'Show Möbius band';if(!t){el.innerHTML='';return}const L=mobTask(t),u=unitOfT(t);if(!L){el.textContent='Ledger unavailable: invalid shared parameters. Restructure in Standards.';$('mobOrg').textContent='';return}
   el.innerHTML=[[`${L.n} of ${L.N}`,'Ledger step (from the ladder)'],[L.P.sx.toFixed(6),`Σ csch, process ξ to step ${L.n}`],[L.P.cp.toFixed(6),'coth z₀ − coth zₙ (closed form)'],[L.P.se.toFixed(6),`Σ sech, outcome η to step ${L.n}`],[L.P.co.toFixed(6),'tanh zₙ − tanh z₀ (closed form)'],
     [L.res<1e-12?'< 1e-12':L.res.toExponential(1),L.closes?'Telescoping residual ✓ ledger closes':'Telescoping residual ✗'],[pct(L.share),'Share of the guide\'s outcome ledger Ση reached (real β, front-loaded)'],[`${nf(L.exp,1)} ${u}`,`Expected output by now: ${pct(L.eshare)} of target, ${L.shape==='flat'?'routine work, even share per step':'new work, centred sech bell'} (${L.pl.label})`],[`${nf(L.dn,0)} ${u}`,L.ahead?'Counted: at or ahead of the ledger ✓':'Counted: behind the ledger'],[L.P.R?L.P.R.toFixed(4):'—','Conversion R = Ση ÷ Σξ']]
     .map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
-  const all=st.tasks.map(mobTask);$('mobOrg').textContent=`Across all ${all.length} tasks: ${all.filter(x=>x.closes).length} ledgers close by telescoping, ${all.filter(x=>x.full).length} have reached step ${mobP().N}, and ${all.filter(x=>x.ahead).length} have counted at or above their ledger-expected output. Expected output follows each task's process level (${all.filter(x=>x.shape==='flat').length} routine, ${all.filter(x=>x.shape==='sech').length} new). The band's half-twist is the rotation case β = iθ, θ = π/105: sign −1 at 105, +1 at 210; the real-β ledgers here telescope without a sign change.`}
+  const all=st.tasks.map(mobTask).filter(Boolean);$('mobOrg').textContent=`Across all ${all.length} tasks: ${all.filter(x=>x.closes).length} ledgers close by telescoping, ${all.filter(x=>x.full).length} have reached step ${mobP().N}, and ${all.filter(x=>x.ahead).length} have counted at or above their ledger-expected output. Expected output follows each task's process level (${all.filter(x=>x.shape==='flat').length} routine, ${all.filter(x=>x.shape==='sech').length} new). The band's half-twist is the rotation case β = iθ, θ = π/105: sign −1 at 105, +1 at 210; the real-β ledgers here telescope without a sign change.`}
 
 // ---------- Blockchain registry inside the tesseract ----------
 // The tesseract's 16 vertices hold the latest 16 blocks in Gray-code order (i XOR i>>1): consecutive codes differ in one bit,
@@ -1032,7 +1036,7 @@ function drawChainTes(g,P){if(!CHON||!CHAIN)return;const B=CHAIN.blocks,k0=Math.
     if(tip){g.beginPath();g.arc(p[0],p[1],r+4+3*pulse,0,7);g.strokeStyle=css('--warn');g.globalAlpha=.5;g.lineWidth=2;g.stroke();g.globalAlpha=1}
     g.beginPath();g.arc(p[0],p[1],r,0,7);g.fillStyle=css(BCOL[blkType(b)]);g.fill();if(mine){g.strokeStyle=css('--ink');g.lineWidth=2;g.stroke()}
     g.font='600 11px "Geist Mono",monospace';g.textAlign='left';g.lineJoin='round';g.strokeStyle=css('--panel');g.lineWidth=3;g.strokeText('#'+b.i,p[0]+r+2,p[1]-r);g.fillStyle=css('--ink');g.fillText('#'+b.i,p[0]+r+2,p[1]-r)});g.textAlign='center';g.lineCap='butt'}
-function renderChainTes(){const el=$('tcRo');if(!el)return;$('tcOn').textContent=CHON?'Hide chain':'Show chain';const C=CHAIN;if(!C){el.innerHTML='<div><b>…</b><span>Building the registry</span></div>';return}
+function renderChainTes(){const el=$('tcRo');if(!el)return;$('tcOn').textContent=CHON?'Hide chain':'Show chain';const C=CHAIN;if(!C){el.textContent=CHERROR?'Registry unavailable: '+CHERROR:'Building the registry…';return}
   const B=C.blocks,tip=B[B.length-1],ok=C.ok,t=sel(),k0=Math.max(0,B.length-16);
   el.innerHTML=[[`#${B[k0].i}–#${tip.i}`,`Blocks on the tesseract (${B.length} in all)`],[tip.hash.slice(0,12)+'…','Tip hash'],[ok?'✓ valid':'✗ check Work value',`Chain verification`],[tip.state.xi.toFixed(4)+' · '+tip.state.eta.toFixed(4),'Σ csch ξ · Σ sech η on the chain'],[nf(tip.state.wvu,2),'WVU live on the chain'],[Object.keys(C.H).length,'Registered holders']]
     .map(([b,s])=>`<div><b>${esc(String(b))}</b><span>${esc(s)}</span></div>`).join('');
@@ -1044,12 +1048,12 @@ function renderChainTes(){const el=$('tcRo');if(!el)return;$('tcOn').textContent
 // against what the Switchboard measures now. Modules (Lmn) and departments roll up the same totals.
 function sbChainRows(){const C=CHAIN;if(!C)return null;const rec={};C.blocks.forEach(b=>b.tx.forEach(x=>{const id=x.type==='STEP'?+String(x.ref).slice(1):x.type==='MINT'||x.type==='VOID'?((st.wvu||[]).find(c=>'c'+c.serial===x.ref)||{}).taskId:x.type==='EVID'?((st.backing||[]).find(q=>q.id===x.ref)||{}).taskId:null;if(id==null)return;
     const r=rec[id]=rec[id]||{blocks:new Set(),xi:0,eta:0,s1:0,n:0,wvu:0,certs:0};r.blocks.add(b.i);r.n++;if(x.type==='STEP'){r.xi+=x.xi;r.eta+=x.eta;r.s1=Math.max(r.s1,x.s1)}if(x.type==='MINT'){r.wvu+=x.wvu;r.certs++}if(x.type==='VOID'){r.wvu-=x.wvu;r.certs--}}));return rec}
-function renderSbChain(){if(!$('sbChRo'))return;const C=CHAIN;if(!C){$('sbChRo').innerHTML='<div><b>…</b><span>Building the registry</span></div>';return}
+function renderSbChain(){if(!$('sbChRo'))return;const C=CHAIN;if(!C){$('sbChRo').textContent=CHERROR?'Registry unavailable: '+CHERROR:'Building the registry…';$('sbChT').innerHTML='';$('sbChM').innerHTML='';return}
   const B=C.blocks,tip=B[B.length-1],ok=C.ok,rec=sbChainRows(),ev=sbEval(),K=sbLinks(ev),rk=ev.map((e,x)=>({...e,x})).sort((a,b)=>b.score-a.score),SY=SBS;
   const lag=rk.filter(q=>stepOf(q.t)>((rec[q.t.id]||{}).s1||0)).length;
   $('sbChRo').innerHTML=[[B.length,'Blocks, genesis included'],[tip.hash.slice(0,12)+'…','Tip hash'],[ok?'✓ valid':'✗ see Work value','Chain verification'],[nf(tip.state.wvu,2),'WVU live on the chain'],[`${rk.length-lag} of ${rk.length}`,'Tasks whose progress is fully on the chain'],[K.count,'Lmn modules']].map(([b,s])=>`<div><b>${esc(String(b))}</b><span>${esc(s)}</span></div>`).join('');
   $('sbChT').innerHTML='<thead><tr><th>Rank · task</th><th>Chain held</th><th>Blocks</th><th>Step now · on chain</th><th>Σ csch ξ · Σ sech η</th><th>Certificates · WVU</th><th>Next on the chain</th></tr></thead><tbody>'+rk.map((q,i)=>{const r=rec[q.t.id]||{blocks:new Set(),xi:0,eta:0,s1:0,n:0,wvu:0,certs:0},sp=stepOf(q.t),M=mintReady(q.t);
-    const nx=M.ok?`<button class="pri" data-sbmint="${q.t.id}"${canMint()?'':' disabled'}>Mint to the chain</button>`:sp>r.s1?`Log progress: steps ${r.s1}→${sp} are not recorded yet`:r.certs>0?'Certified ✓':sp===105?`Needs ${M.miss.join(', ')}`:`Climb to step 105 (${105-sp} to go)`;
+    const nx=M.ok?`<button class="pri" data-sbmint="${q.t.id}" >Prepare draft</button>`:sp>r.s1?`Log progress: steps ${r.s1}→${sp} are not recorded yet`:r.certs>0?'Certified ✓':sp===105?`Needs ${M.miss.join(', ')}`:`Climb to step 105 (${105-sp} to go)`;
     return`<tr data-sel="${q.t.id}" style="cursor:pointer"${q.t.id===st.sel?' class="sel"':''}><td>${i+1} · ${esc(q.t.name)}<br><span class="note">module ${K.mod[q.x]+1}</span></td><td>${q.links.map((h,x)=>`<span class="${h?'y':'x'}">${SY[sbOrd()[x]]}&gt;${SY[sbOrd()[x+1]]}</span>`).join(' ')} <span class="note">${q.held}/3</span></td><td>${r.blocks.size?[...r.blocks].slice(-4).map(b=>'#'+b).join(' '):'—'}</td><td class="r">${sp} · ${r.s1}${sp>r.s1?' <span class="x">●</span>':' <span class="y">✓</span>'}</td><td class="r mono">${r.xi.toFixed(4)} · ${r.eta.toFixed(4)}</td><td class="r">${r.certs} · ${nf(r.wvu,2)}</td><td class="note">${nx}</td></tr>`}).join('')+'</tbody>';
   const mods={};rk.forEach(q=>{const m=K.mod[q.x],r=rec[q.t.id]||{xi:0,eta:0,wvu:0,n:0};(mods[m]=mods[m]||{n:0,xi:0,eta:0,wvu:0,tx:0,held:0,names:[]});const o=mods[m];o.n++;o.xi+=r.xi;o.eta+=r.eta;o.wvu+=r.wvu;o.tx+=r.n;o.held+=q.held;o.names.push(q.t.name)});
   $('sbChM').innerHTML='<thead><tr><th>Lmn module</th><th>Tasks</th><th>Links held</th><th>Chain entries</th><th>Σ csch ξ</th><th>Σ sech η</th><th>WVU live</th></tr></thead><tbody>'+Object.entries(mods).map(([m,o])=>`<tr><td>Module ${+m+1}<br><span class="note">${esc(o.names.slice(0,3).join(', '))}${o.names.length>3?' …':''}</span></td><td class="r">${o.n}</td><td class="r">${o.held} of ${o.n*3}</td><td class="r">${o.tx}</td><td class="r mono">${o.xi.toFixed(4)}</td><td class="r mono">${o.eta.toFixed(4)}</td><td class="r">${nf(o.wvu,2)}</td></tr>`).join('')+'</tbody>'}
@@ -1209,14 +1213,14 @@ $('rvf').addEventListener('submit',e=>{e.preventDefault();const t=st.tasks.find(
 const roS=new ResizeObserver(()=>{if(st.tab==='sphere'){drawGauge();drawEst();renderReviews();drawTes();const S=tmStats();if(S)drawFeed(S)}if(st.tab==='ladder')drawLadder();if(st.tab==='switch')drawSbDial();if(st.tab==='measure')drawMsDial()});['msDial','sbDial','tes','gauge','est','rvChart','lad','tmFeed'].forEach(id=>roS.observe($(id)));
 // ================= Shared team database =================
 st.wvu=Array.isArray(st.wvu)?st.wvu:[];st.backing=Array.isArray(st.backing)?st.backing:[];if(!st.verify||typeof st.verify!=='object')st.verify={};
-let DB=null,USR=null,ME=null,ADM=true,CANW=true,dbState='local',pushT=null,pushing=false,BACKUP=null,rT=null;
+let DB=null,USR=null,ME=null,ADM=false,CANW=false,dbState='local',pushT=null,pushing=false,BACKUP=null,rT=null;
 const SY={tasks:new Map(),cat:new Map(),led:new Set(),got:{},empty:false},J=o=>JSON.stringify(o);
 function setDb(s){dbState=s;const e=$('dbS');const m={local:['Saved in this browser only',''],loading:['Connecting to the team database…',''],slow:["Team database not reachable yet. Showing this browser's copy.",'warn'],
   live:[CANW?'Team database · live for everyone on this page':'Team database · read-only for you',CANW?'live':'warn'],off:['Team database lost. Changes stay in this browser.','warn']}[s];
   e.textContent=m[0];e.className='dbs '+m[1];$('dbImp').hidden=!(s==='live'&&SY.empty&&CANW&&BACKUP&&BACKUP.length);if(BACKUP)$('dbImpN').textContent=BACKUP.length}
 function dbErr(e){const c=e&&e.code;if(c==='invalid_argument')toast('The team database refused that change. Your sharing level may not allow it.');else if(c==='quota_exceeded')toast('The team database is full. Delete old items before adding more.');
   else if(c==='revoked'||c==='not_granted'||c==='capability_disabled'||c==='capability_removed')setDb('off');else toast('Could not reach the team database. Try again shortly.')}
-const liveSet=(path,data)=>DB.doc(path).set(JSON.parse(J(data))).catch(dbErr);
+const liveSet=async(path,data)=>{try{await DB.doc(path).set(JSON.parse(J(data)));return true}catch(e){dbErr(e);return false}};
 function remote(){clearTimeout(rT);rT=setTimeout(render,40)}
 function push(){if(dbState!=='live'||!CANW)return;clearTimeout(pushT);pushT=setTimeout(flush,500)}
 async function flush(){if(pushing){push();return}pushing=true;
@@ -1230,9 +1234,9 @@ async function flush(){if(pushing){push();return}pushing=true;
   }catch(e){if(e&&e.code==='invalid_argument'){CANW=false;setDb('live');toast('You can read the team database but not change it. Ask the owner for Contributor access.')}else dbErr(e)}
   pushing=false}
 (async()=>{let db=null;try{db=await window.claude?.use?.('db')}catch(e){}
-  if(!db){setDb('local');return}
+  if(!db){setDb(window.claude?.use?'off':'local');return}
   DB=db;try{USR=await window.claude.use('user')}catch(e){USR=null}
-  if(USR){try{ME=await USR.id()}catch(e){}try{ADM=!!(await USR.canEdit())}catch(e){ADM=false}try{CANW=(await USR.can('data.write'))!==false}catch(e){}}else ADM=false;
+  if(USR){try{ME=await USR.id()}catch(e){}try{ADM=(await USR.canEdit())===true}catch(e){ADM=false}try{CANW=(await USR.can('data.write'))===true}catch(e){CANW=false}}else ADM=false;
   BACKUP=st.tasks.map(t=>({...t}));setDb('loading');
   const tm=setTimeout(()=>{if(dbState==='loading')setDb('slow')},10000);
   const sub=(ref,fn)=>ref.onSnapshot(s=>{try{fn(s)}catch(err){console.error(err)}},e=>{clearTimeout(tm);dbErr(e)});
@@ -1262,30 +1266,35 @@ const CLS={output:'Work output',production:'Production quantity',asset:'Physical
 const CFG0={peg:3000,rates:[['r1','Cold room stock count','item counted',1000],['r2','Rider dispatch reconciliation','trip reconciled',750],['r3','Supplier invoice batch','invoice processed',1200],['r4','New lender onboarding','lender onboarded',50000],['r5','Market price survey','price point',1500],['r6','Warehouse layout redesign','layout',400000]].map(([key,name,unit,rate])=>({key,name,unit,rate})),
   fx:[{code:'USD',per:0,date:''},{code:'KES',per:0,date:''},{code:'EUR',per:0,date:''}]};
 const cfg=()=>st.cfg&&Array.isArray(st.cfg.rates)?st.cfg:CFG0;
-const canMint=()=>dbState!=='live'||ADM,live=c=>!c.void,nf=(x,d=2)=>(+x||0).toLocaleString('en-GB',{maximumFractionDigits:d});
+// No trusted atomic certification endpoint exists in this static artifact.
+const canMint=()=>false;
+const canAdmin=()=>SI.editorAuthorized({state:dbState,hasDatabase:!!DB,hasUser:!!USR,userId:ME,editor:ADM,writable:CANW});
+const canConfigure=()=>(dbState==='local'&&!DB)||canAdmin();
+async function confirmAdmin(){if(!canAdmin())return false;try{return (await USR.canEdit())===true&&(await USR.can('data.write'))===true&&canAdmin()}catch(e){return false}}
+const live=c=>!c.void,nf=(x,d=2)=>(+x||0).toLocaleString('en-GB',{maximumFractionDigits:d});
 const outUGX=()=>st.wvu.filter(live).reduce((a,c)=>a+(+c.ugx||0),0),outWVU=()=>st.wvu.filter(live).reduce((a,c)=>a+(+c.wvu||0),0);
-const bSig=b=>J([b.cls,b.taskId,+b.value||0,+b.qty||0,b.f||{}]);
-function evid(b){const f=b.f||{},need=b.cls==='asset'?[['inspBy','inspector'],['inspD','inspection date'],['photo','photo'],['title','title or registration']]:b.cls==='output'?[['del','delivery date'],['cp','counterparty'],['sig','signature reference']]:[['meth','measurement method'],['log','count or sensor log']];
+const bSig=b=>SI.evidenceSignature(b);
+function evid(b){if(!Object.hasOwn(CLS,b.cls))return['valid evidence class'];const f=b.f||{},need=b.cls==='asset'?[['inspBy','inspector'],['inspD','inspection date'],['photo','photo'],['title','title or registration']]:b.cls==='output'?[['del','delivery date'],['cp','counterparty'],['sig','signature reference']]:[['meth','measurement method'],['log','count or sensor log']];
   const miss=need.filter(([k])=>!String(f[k]||'').trim()).map(x=>x[1]);
   if(b.cls==='output'&&!f.signed)miss.push('counterparty signature');
   if(b.cls==='production'){const t=st.tasks.find(x=>x.id===b.taskId);if(!t)miss.push('linked task');else if((t.missing||[]).length)miss.push('vacuum checklist cleared')}
-  if(!(+b.value>0))miss.push('value');return miss}
-const bState=b=>{const v=st.verify[b.id];if(v&&v.ok===false&&v.sig===bSig(b))return'rejected';if(evid(b).length)return'incomplete';return v&&v.ok&&v.sig===bSig(b)?'verified':'awaiting'};
+  if(!Number.isFinite(+b.value)||!(+b.value>0))miss.push('positive finite value');if(!String(b.what||'').trim())miss.push('description');if(b.cls!=='asset'&&(!Number.isFinite(+b.qty)||!(+b.qty>0)))miss.push('positive finite verified quantity');return miss}
+const bState=b=>{const v=st.verify[b.id],match=SI.verificationMatches(b,v);if(match&&v.ok===false)return'rejected';if(evid(b).length)return'incomplete';return match&&v.ok===true?'verified':'awaiting'};
 const BST={incomplete:['Evidence incomplete','var(--warn)'],awaiting:['Awaiting verification','var(--mute)'],verified:['Verified','var(--ok)'],rejected:['Rejected','var(--bad)']};
 const backUGX=()=>st.backing.filter(b=>bState(b)==='verified').reduce((a,b)=>a+(+b.value||0),0);
 const ratioOf=extra=>{const o=outUGX()+extra;return o>0?backUGX()/o:Infinity},rTxt=r=>isFinite(r)?r.toFixed(2):'no WVU outstanding';
 function bandFor(holder,routine){const h=String(holder).trim().toLowerCase(),n=st.wvu.filter(c=>live(c)&&String(c.holder).trim().toLowerCase()===h&&c.routine===routine).length;let b=BANDS[0];BANDS.forEach(x=>{if(n>=x[0])b=x});return{n,step:b[1],name:b[2]}}
-async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return'fnv-'+(h>>>0).toString(16)}}
+async function sha(s){return SI.sha256(s)}
 const certBody=c=>J([c.serial,c.holder,c.taskId,c.task,c.routine,c.unit,c.qty,c.base,c.band,c.rate,c.grade,c.q,c.ugx,c.peg,c.wvu,c.backingId,c.at,c.prev]);
 function fxList(u){const C=calcCfg(),def={USD:+C.usd,EUR:+C.eur};return(cfg().fx||[]).map(x=>({code:x.code,per:+x.per||def[x.code]||0})).filter(x=>x.per>0&&x.code).map(x=>`${esc(x.code)} ${nf(u/x.per)}`).join(' · ')}
 function mintCalc(){const t=st.tasks.find(x=>String(x.id)===$('mTask').value),R=cfg().rates.find(r=>r.key===$('mRoutine').value),b=st.backing.find(x=>x.id===$('mBack').value),g=GRADES.find(x=>x[0]===$('mGrade').value)||GRADES[0],
   holder=$('mHolder').value.trim(),qty=+$('mQty').value||0,peg=+cfg().peg||1000,base=R?+R.rate||0:0,bd=bandFor(holder,R?R.key:''),rate=Math.round(base*(1+bd.step)*100)/100,u=Math.round(qty*rate*g[1]),w=Math.round(u/peg*100)/100,ra=ratioOf(u),sp=t?stepOf(t):0;
-  const G=[[!!t&&sp===105,`Task reached step 105 closure: Done, in the Outcome stage${t?` (now step ${sp})`:''}`],[!!t&&!(t.missing||[]).length,'Vacuum checklist cleared: nothing missing'],
+  const G=[[SI.closureReady(t)&&sp===105,`Task reached step 105 closure: full target, Done, in the Outcome stage${t?` (now step ${sp})`:''}`],[!!t&&!(t.missing||[]).length,'Vacuum checklist cleared: nothing missing'],
     [!!b&&bState(b)==='verified'&&b.cls!=='asset','Verified backing evidence for this work (work output or production)'],[!!b&&!!t&&b.taskId===t.id,'The evidence belongs to this task'],
     [!!b&&!st.wvu.some(c=>live(c)&&c.backingId===b.id),'The evidence has not backed another certificate'],[!!t&&!st.wvu.some(c=>live(c)&&c.taskId===t.id),'No certificate minted for this task yet'],
-    [!!holder,'A named holder'],[base>0,'A published standard rate for the routine'],[qty>0&&!(b&&+b.qty>0&&qty>+b.qty),`Quantity above zero and within the verified quantity${b&&+b.qty>0?` (${nf(b.qty)})`:''}`],
-    [ra>=1,`Reserve ratio after mint stays at or above 1.00 (${rTxt(ra)})`],[canMint(),'You are an editor of this page: only editors mint']];
-  return{t,R,b,g,holder,qty,peg,base,bd,rate,u,w,ra,G,ok:G.every(x=>x[0])}}
+    [!!holder,'A named holder'],[Number.isFinite(base)&&base>0&&Number.isFinite(peg)&&peg>0&&Number.isFinite(u)&&Number.isFinite(w)&&u>0&&w>0,'Positive finite rate and estimated value'],[!!b&&Number.isFinite(qty)&&qty>0&&Number.isFinite(+b.qty)&&+b.qty>0&&qty<=+b.qty,`Quantity above zero and within the verified quantity${b&&+b.qty>0?` (${nf(b.qty)})`:''}`],
+    [Number.isFinite(ra)&&ra>=1,`Reserve ratio after mint stays at or above 1.00 (${rTxt(ra)})`],[!!t&&!t.obsSample&&!t.sample,'Not a sample or simulated task'],[canAdmin(),'Authenticated shared editor'],[canMint(),'Trusted atomic certification service (not connected; draft only)']];
+  return{t,R,b,g,holder,qty,peg,base,bd,rate,u,w,ra,G,ok:G.every(x=>x[0]),draftOk:!!t&&!!R&&!!holder&&[qty,peg,base,u,w].every(x=>Number.isFinite(x)&&x>0)}}
 function fillSel(el,opts,want){if(document.activeElement===el)return;const v=want??el.value;el.innerHTML=opts.map(([val,l])=>`<option value="${esc(val)}">${esc(l)}</option>`).join('');if(opts.some(o=>String(o[0])===String(v)))el.value=String(v)}
 function mDefaults(){const t=st.tasks.find(x=>String(x.id)===$('mTask').value);if(!t)return;$('mHolder').value=t.owner||'';const R=cfg().rates.find(r=>r.name.toLowerCase()===String(t.name).toLowerCase());
   renderMintSel(R?R.key:undefined);const b=st.backing.filter(x=>x.taskId===t.id&&x.cls!=='asset').sort((a,c)=>(bState(c)==='verified')-(bState(a)==='verified'))[0];
@@ -1306,28 +1315,28 @@ let VRG='team';function renderValue(){renderChain();document.querySelectorAll('[
   const M=mintCalc();
   $('mCalc').innerHTML=[[ugx(M.base),'Standard rate per '+esc(M.R?M.R.unit:'unit')],[`${esc(M.bd.name)} · +${Math.round(M.bd.step*100)}%`,`Experience band (${M.bd.n} earlier certificate${M.bd.n===1?'':'s'})`],[ugx(M.rate),'Rate used'],[M.g[1].toFixed(2),'Quality factor'],[ugx(M.u),'UGX value = qty × rate × quality'],[nf(M.w)+' WVU','At '+ugx(M.peg)+' per WVU']]
     .map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
-  $('mGates').innerHTML=M.G.map(([ok,l])=>`<li><span class="${ok?'y':'x'}">${ok?'✓':'✗'}</span> ${esc(l)}</li>`).join('');$('mGo').disabled=!M.ok;
+  $('mGates').innerHTML=M.G.map(([ok,l])=>`<li><span class="${ok?'y':'x'}">${ok?'✓':'✗'}</span> ${esc(l)}</li>`).join('');$('mGo').disabled=!M.draftOk;
   // backing form
   document.querySelectorAll('#bf [data-c]').forEach(d=>d.hidden=d.dataset.c!==$('bClass').value);
   fillSel($('bTask'),[['','No task (asset)']].concat(st.tasks.map(x=>[x.id,x.name])));
   const bt=st.tasks.find(x=>String(x.id)===$('bTask').value);$('bVac').textContent=!bt?'Link the task the quantity belongs to.':(bt.missing||[]).length?`Vacuum checklist not cleared: still missing ${(bt.missing||[]).join(', ')}.`:'Vacuum checklist cleared: nothing missing on this task.';
   $('bList').innerHTML=st.backing.length?[...st.backing].reverse().map(b=>{const s=bState(b),m=evid(b),t=st.tasks.find(x=>x.id===b.taskId),v=st.verify[b.id],used=st.wvu.some(c=>live(c)&&c.backingId===b.id);
     return`<div class="cert" style="border-left-color:${BST[s][1]}"><div class="ch"><b>${esc(CLS[b.cls]||b.cls)}</b><span class="pill" style="color:${BST[s][1]}">${BST[s][0]}</span>${used?'<span class="pill">Backs a certificate</span>':''}</div>
-      <div>${esc(b.what)}${t?` · <span class="note">${esc(t.name)}</span>`:''}</div><div class="note">${ugx(b.value)}${+b.qty>0?` · quantity ${nf(b.qty)}`:''}${m.length?` · missing: ${esc(m.join(', '))}`:''}${v&&v.at?` · ${v.ok?'verified':'rejected'} by <span data-uid="${esc(v.by||'')}">${dbState==='live'?'an editor':'you'}</span>`:''}</div>
-      <div class="tools" style="margin:6px 0 0">${s==='awaiting'&&canMint()?`<button data-bv="${esc(b.id)}">Verify</button><button data-br="${esc(b.id)}">Reject</button>`:''}${!used?`<button data-be="${esc(b.id)}">Edit</button>`:''}${!used&&s!=='verified'?`<button data-bx="${esc(b.id)}">Remove</button>`:''}</div></div>`}).join(''):'<p class="note">No evidence submitted yet.</p>';
+      <div>${esc(b.what)}${t?` · <span class="note">${esc(t.name)}</span>`:''}</div><div class="note">${ugx(b.value)}${+b.qty>0?` · quantity ${nf(b.qty)}`:''}${m.length?` · missing: ${esc(m.join(', '))}`:''}${v&&v.at?` · ${SI.verificationMatches(b,v)?(v.ok?'verified':'rejected'):'prior verification needs recheck'} by <span data-uid="${esc(v.by||'')}">${dbState==='live'?'an editor':'you'}</span>`:''}</div>
+      <div class="tools" style="margin:6px 0 0">${s==='awaiting'&&canAdmin()?`<button data-bv="${esc(b.id)}">Verify</button><button data-br="${esc(b.id)}">Reject</button>`:''}${!used?`<button data-be="${esc(b.id)}">Edit</button>`:''}${!used&&s!=='verified'?`<button data-bx="${esc(b.id)}">Remove</button>`:''}</div></div>`}).join(''):'<p class="note">No evidence submitted yet.</p>';
   // certificates
   $('cTab').innerHTML=`<thead><tr><th>#</th><th>Holder</th><th>Task · routine</th><th>Qty × rate × quality</th><th>WVU</th><th>UGX at mint</th><th>Minted</th><th>Record</th><th></th></tr></thead><tbody>`+(cs.length?cs.map(c=>`<tr${c.void?' style="opacity:.55"':''}><td class="r">${+c.serial}</td><td>${esc(c.holder)}</td><td>${esc(c.task)}<br><span class="note">${esc(c.routineName||c.routine)} · ${esc(c.band)}</span></td>
     <td class="r">${nf(c.qty)} × ${ugx(c.rate)} × ${(+c.q).toFixed(2)}</td><td class="r">${nf(c.wvu)}</td><td class="r">${ugx(c.ugx)}</td><td>${esc(fd(String(c.at).slice(0,10)))}<br><span class="note">by <span data-uid="${esc(c.mintedBy||'')}">${dbState==='live'?'an editor':'you'}</span></span></td>
-    <td><span class="pill" style="color:${c.void?'var(--bad)':'var(--ok)'}">${c.void?'Void':'Non-transferable'}</span><br><span class="note mono">${esc(String(c.hash||'').slice(0,12))}</span></td>
-    <td><button data-cc="${esc(c.id)}">Copy</button>${!c.void&&canMint()?` <button data-cv="${esc(c.id)}">${voidArm===c.id?'Tap again to void':'Void'}</button>`:''}</td></tr>`).join(''):'<tr><td colspan="9" class="note">No certificates yet. A task mints one at step 105 closure, once its evidence is verified.</td></tr>')+'</tbody>';
-  (async()=>{const all=[...cs].sort((a,b)=>a.serial-b.serial);let prev='genesis';const bad=[];for(const c of all){const h=await sha(certBody(c));if(h!==c.hash||c.prev!==prev)bad.push(c.serial);prev=c.hash}
-    $('cAudit').textContent=!all.length?'Audit: nothing to check yet.':bad.length?`Audit: certificate${bad.length>1?'s':''} ${bad.join(', ')} fail the hash chain check. Someone changed a record after mint, or two editors minted at once.`:`Audit: all ${all.length} certificate${all.length>1?'s':''} pass. Each record's hash matches its contents and links to the one before it.`})();
+    <td><span class="pill" style="color:${c.void?'var(--bad)':'var(--ok)'}">${c.void?'Void':'Recorded (legacy)'}</span><br><span class="note mono">${esc(String(c.hash||'').slice(0,12))}</span></td>
+    <td><button data-cc="${esc(c.id)}">Copy</button>${!c.void&&canMint()?` <button data-cv="${esc(c.id)}">${voidArm===c.id?'Tap again to void':'Void'}</button>`:''}</td></tr>`).join(''):'<tr><td colspan="9" class="note">No certificates yet. Prepare a draft above; official issuance is unavailable.</td></tr>')+'</tbody>';
+  $('cAudit').textContent='Checking certificate hashes…';(async()=>{const all=[...cs].sort((a,b)=>a.serial-b.serial);let prev='genesis';const bad=[];for(const c of all){const h=await sha(certBody(c));if(h!==c.hash||c.prev!==prev)bad.push(c.serial);prev=c.hash}
+    $('cAudit').textContent=!all.length?'Audit: nothing to check yet.':bad.length?`Audit: certificate${bad.length>1?'s':''} ${bad.join(', ')} fail the hash chain check. Someone changed a record after mint, or two editors minted at once.`:`Audit: all ${all.length} certificate${all.length>1?'s':''} pass. Each record's hash matches its contents and links to the one before it. Legacy hashes cover the original fields only; not proof of authorization.`})().catch(e=>{$('cAudit').textContent='Certificate audit unavailable: '+e.message});
   // per person
-  const P={};lv.forEach(c=>{const k=String(c.holder).trim().toLowerCase();(P[k]=P[k]||{n:c.holder,c:0,w:0,u:0,r:new Set()});P[k].c++;P[k].w+=+c.wvu||0;P[k].u+=+c.ugx||0;P[k].r.add(c.routineName||c.routine)});
+  const P=Object.create(null);lv.forEach(c=>{const k=String(c.holder).trim().toLowerCase();(P[k]=P[k]||{n:c.holder,c:0,w:0,u:0,r:new Set()});P[k].c++;P[k].w+=+c.wvu||0;P[k].u+=+c.ugx||0;P[k].r.add(c.routineName||c.routine)});
   $('pTab').innerHTML=`<thead><tr><th>Person</th><th>Certificates</th><th>WVU</th><th>UGX at mint</th><th>Other currencies</th></tr></thead><tbody>`+(Object.values(P).map(p=>`<tr><td>${esc(p.n)}<br><span class="note">${esc([...p.r].join(', '))}</span></td><td class="r">${p.c}</td><td class="r">${nf(p.w)}</td><td class="r">${ugx(p.u)}</td><td>${fxList(p.u)||'<span class="note">No rates published</span>'}</td></tr>`).join('')||'<tr><td colspan="5" class="note">No work value recorded yet.</td></tr>')+'</tbody>';
   // rates
-  if(!RD)RD=JSON.parse(J(cfg()));const ro=!canMint(),dis=ro?' disabled':'';
-  $('rNote').textContent=(ro?'Only editors publish rates. ':'Edit, then publish. ')+'Each certificate keeps the rate it was minted at, so later changes never alter earlier records. Keep UGX per WVU equal to the skill level 1 hourly rate in Measure, so certificates and measured work use the same unit.'+(st.cfg&&st.cfg.publishedAt?` Last published ${fd(String(st.cfg.publishedAt).slice(0,10))}.`:' These are sample rates: set your own.');
+  if(!RD)RD=JSON.parse(J(cfg()));const ro=!canConfigure(),dis=ro?' disabled':'';
+  $('rSave').textContent=dbState==='local'?'Save local estimate rates':'Publish rates';$('rNote').textContent=(ro?'Only authenticated editors publish rates. ':dbState==='local'?'Local estimate settings only; not published. ':'Edit, then publish. ')+'Each certificate keeps the rate it was minted at, so later changes never alter earlier records. Keep UGX per WVU equal to the skill level 1 hourly rate in Measure, so certificates and measured work use the same unit.'+(st.cfg&&st.cfg.publishedAt?` Last published ${fd(String(st.cfg.publishedAt).slice(0,10))}.`:' These are sample rates: set your own.');
   if(document.activeElement!==$('rPeg'))$('rPeg').value=RD.peg;$('rPeg').disabled=ro;
   if(!$('rTab').contains(document.activeElement))$('rTab').innerHTML='<thead><tr><th>Routine</th><th>Unit</th><th>UGX per unit</th></tr></thead><tbody>'+RD.rates.map((r,i)=>`<tr><td><input data-ri="${i}" data-rk="name" value="${esc(r.name)}"${dis} aria-label="Routine"></td><td><input data-ri="${i}" data-rk="unit" value="${esc(r.unit)}"${dis} aria-label="Unit"></td><td><input type="number" min="0" step="any" data-ri="${i}" data-rk="rate" value="${esc(r.rate)}"${dis} aria-label="Rate"></td></tr>`).join('')+'</tbody>';
   if(!$('fxTab').contains(document.activeElement))$('fxTab').innerHTML='<thead><tr><th>Currency</th><th>UGX per 1 unit</th><th>Published on</th></tr></thead><tbody>'+(RD.fx||[]).map((r,i)=>`<tr><td><input data-fi="${i}" data-fk="code" value="${esc(r.code)}" maxlength="3"${dis} aria-label="Currency code"></td><td><input type="number" min="0" step="any" data-fi="${i}" data-fk="per" value="${+r.per||''}" placeholder="not set"${dis} aria-label="UGX per unit"></td><td><input type="date" data-fi="${i}" data-fk="date" value="${esc(r.date)}"${dis} aria-label="Date"></td></tr>`).join('')+'</tbody>';
@@ -1339,34 +1348,30 @@ async function names(root){const els=[...root.querySelectorAll('[data-uid]')];if
 $('mTask').addEventListener('change',()=>{mDefaults();renderValue()});
 ['mRoutine','mBack','mGrade'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='mBack'){const b=st.backing.find(x=>x.id===$('mBack').value);if(b&&+b.qty>0)$('mQty').value=+b.qty}renderValue()}));
 ['mHolder','mQty'].forEach(id=>$(id).addEventListener('input',renderValue));
-$('mGo').addEventListener('click',async()=>{const M=mintCalc();if(!M.ok){toast('Not every condition is met yet. See the checklist.');return}
-  $('mGo').disabled=true;const all=[...st.wvu].sort((a,b)=>a.serial-b.serial),last=all[all.length-1];
-  const c={serial:(last?+last.serial:0)+1,holder:M.holder,taskId:M.t.id,task:M.t.name,routine:M.R.key,routineName:M.R.name,unit:M.R.unit,qty:M.qty,base:M.base,band:M.bd.name,step:M.bd.step,rate:M.rate,grade:M.g[0],q:M.g[1],ugx:M.u,peg:M.peg,wvu:M.w,backingId:M.b.id,
-    ratioAfter:+(isFinite(M.ra)?M.ra:0).toFixed(4),at:new Date().toISOString(),prev:last?last.hash:'genesis',mintedBy:ME||'',transferable:false};
-  c.hash=await sha(certBody(c));const id='c'+String(c.serial).padStart(6,'0');
-  if(dbState==='live'){const ref=DB.doc('wvu/'+id);let ex=null;try{ex=await ref.get()}catch(e){}if(ex&&ex.exists){toast(`Another editor just minted certificate ${c.serial}. Check the list, then try again.`);renderValue();return}
-    try{await ref.set(c)}catch(e){dbErr(e);renderValue();return}}else st.wvu.push({...c,id});
-  logL(M.t,`Work certificate ${c.serial} minted: ${nf(c.wvu)} WVU (${ugx(c.ugx)}) for ${c.holder}`);notify(`Certificate ${c.serial}: ${nf(c.wvu)} WVU for ${c.holder}, ${M.t.name}.`,'status');render()});
+$('mGo').addEventListener('click',()=>{const M=mintCalc();if(!M.draftOk){toast('Enter a valid task, holder, amount and rate first.');return}
+  $('mDraft').value=['DRAFT — NOT CERTIFIED / NOT MINTED','Task: '+M.t.name,'Holder: '+M.holder,'Quantity: '+M.qty+' '+M.R.unit,'Estimate: '+nf(M.w)+' WVU / '+ugx(M.u),'Prepared: '+new Date().toISOString(),'Unmet checks: '+M.G.filter(([ok])=>!ok).map(([,label])=>label).join('; ')].join('\n');
+  $('mDraftPanel').hidden=false;$('mDraft').focus();toast('Uncertified estimate prepared. Registry unchanged.')});
+$('mDraftCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('mDraft').value);toast('Uncertified draft copied.')}catch(e){$('mDraft').focus();$('mDraft').select();toast('Select and copy the draft text.')}});
 $('cTab').addEventListener('click',async e=>{const cp=e.target.closest('[data-cc]'),vd=e.target.closest('[data-cv]');
   if(cp){const c=st.wvu.find(x=>x.id===cp.dataset.cc);if(!c)return;const txt=`Work certificate ${c.serial} (non-transferable)\nHolder: ${c.holder}\nTask: ${c.task}\nRoutine: ${c.routineName||c.routine}, ${c.qty} ${c.unit}\nRate: ${ugx(c.rate)} (${c.band}, base ${ugx(c.base)}) · quality ${(+c.q).toFixed(2)} (grade ${c.grade})\nValue: ${nf(c.wvu)} WVU = ${ugx(c.ugx)} at ${ugx(c.peg)} per WVU\nMinted: ${c.at}\nReserve ratio after mint: ${c.ratioAfter}\nHash: ${c.hash}\nPrevious: ${c.prev}${c.void?'\nStatus: VOID':''}`;
     try{await navigator.clipboard.writeText(txt);toast('Certificate copied as text.')}catch(err){toast('Copy was blocked here. Open the page on its own to copy.')}return}
-  if(vd){const id=vd.dataset.cv;if(voidArm!==id){voidArm=id;renderValue();setTimeout(()=>{if(voidArm===id){voidArm=null;if(st.tab==='value')renderValue()}},3000);return}voidArm=null;
-    const c=st.wvu.find(x=>x.id===id);if(!c)return;const patch={void:true,voidAt:new Date().toISOString(),voidBy:ME||''};
-    if(dbState==='live')DB.doc('wvu/'+id).update(patch).catch(dbErr);else Object.assign(c,patch);const t=st.tasks.find(x=>x.id===c.taskId);if(t)logL(t,`Work certificate ${c.serial} voided`);render()}});
+  if(vd)toast('Voiding requires the trusted atomic certification service.');});
 $('bClass').addEventListener('change',renderValue);$('bTask').addEventListener('change',renderValue);
 let bEdit=null;const BF={asset:[['inspBy','bInsp'],['inspD','bInspD'],['photo','bPhoto'],['title','bTitle']],output:[['del','bDel'],['cp','bCp'],['sig','bSig']],production:[['meth','bMeth'],['log','bLog']]};
-$('bf').addEventListener('submit',e=>{e.preventDefault();const cls=$('bClass').value,tid=$('bTask').value?+$('bTask').value:null,f={};BF[cls].forEach(([k,id])=>f[k]=$(id).value.trim());if(cls==='output')f.signed=$('bSigned').checked;
-  const old=bEdit&&st.backing.find(x=>x.id===bEdit),b={id:old?old.id:nid('b'),ts:old?old.ts:Date.now(),cls,taskId:tid,what:$('bWhat').value.trim(),value:+$('bVal').value||0,qty:+$('bQty').value||0,f,by:ME||''};
+$('bf').addEventListener('submit',async e=>{e.preventDefault();const cls=$('bClass').value,tid=$('bTask').value?+$('bTask').value:null,f={};BF[cls].forEach(([k,id])=>f[k]=$(id).value.trim());if(cls==='output')f.signed=$('bSigned').checked;
+  const old=bEdit&&st.backing.find(x=>x.id===bEdit);if(bEdit&&(!old||st.wvu.some(c=>live(c)&&c.backingId===old.id))){toast('Cannot change evidence backing a certificate.');return}const b={id:old?old.id:nid('b'),ts:old?old.ts:Date.now(),cls,taskId:tid,what:$('bWhat').value.trim(),value:+$('bVal').value||0,qty:+$('bQty').value||0,f,by:ME||''};
+  if(dbState==='live'){if(!CANW||!await liveSet('backing/'+b.id,b))return}else if(dbState==='local'&&!DB){if(old)Object.assign(old,b);else st.backing.push(b)}else{toast('Shared database unavailable; keep the evidence form until reconnected.');return}
   const t=st.tasks.find(x=>x.id===tid);if(t)logL(t,`Backing evidence ${old?'updated':'submitted'}: ${CLS[cls]}, ${ugx(b.value)}`);
-  if(dbState==='live')liveSet('backing/'+b.id,b);else{if(old)Object.assign(old,b);else st.backing.push(b)}
   bEdit=null;$('bGo').textContent='Submit evidence';['bWhat','bVal','bQty','bInsp','bInspD','bPhoto','bTitle','bDel','bCp','bSig','bLog'].forEach(k=>$(k).value='');$('bSigned').checked=false;
   toast(evid(b).length?`Saved. Still missing: ${evid(b).join(', ')}.`:'Evidence submitted. An editor can now verify it.');render()});
-$('bList').addEventListener('click',e=>{const v=e.target.closest('[data-bv]'),r=e.target.closest('[data-br]'),ed=e.target.closest('[data-be]'),x=e.target.closest('[data-bx]');
-  if(v||r){const b=st.backing.find(q=>q.id===(v||r).dataset[v?'bv':'br']);if(!b||!canMint())return;const rec={ok:!!v,sig:bSig(b),by:ME||'',at:new Date().toISOString(),value:+b.value||0};
-    if(dbState==='live')liveSet('verify/'+b.id,rec);else st.verify[b.id]=rec;const t=st.tasks.find(q=>q.id===b.taskId);if(t)logL(t,`Backing evidence ${v?'verified':'rejected'}: ${CLS[b.cls]}, ${ugx(b.value)}`);render();return}
-  if(ed){const b=st.backing.find(q=>q.id===ed.dataset.be);if(!b)return;bEdit=b.id;$('bClass').value=b.cls;renderValue();$('bTask').value=b.taskId==null?'':String(b.taskId);$('bWhat').value=b.what||'';$('bVal').value=b.value||'';$('bQty').value=b.qty||'';
+$('bList').addEventListener('click',async e=>{const v=e.target.closest('[data-bv]'),r=e.target.closest('[data-br]'),ed=e.target.closest('[data-be]'),x=e.target.closest('[data-bx]');
+  if(v||r){const b=st.backing.find(q=>q.id===(v||r).dataset[v?'bv':'br']);if(!b||!canAdmin()||(v&&evid(b).length))return;
+    const signature=bSig(b);if(!await confirmAdmin()){toast('Authorization changed; review again.');return}const current=st.backing.find(q=>q.id===b.id);if(!current||bSig(current)!==signature){toast('Evidence changed; review again.');return}
+    const rec={version:2,ok:!!v,sig:signature,by:ME,at:new Date().toISOString(),value:+b.value};
+    if(!await liveSet('verify/'+b.id,rec))return;const t=st.tasks.find(q=>q.id===b.taskId);if(t)logL(t,`Backing evidence ${v?'verified':'rejected'}: ${CLS[b.cls]}, ${ugx(b.value)}`);render();return}
+  if(ed){const b=st.backing.find(q=>q.id===ed.dataset.be);if(!b||st.wvu.some(c=>live(c)&&c.backingId===b.id))return;bEdit=b.id;$('bClass').value=b.cls;renderValue();$('bTask').value=b.taskId==null?'':String(b.taskId);$('bWhat').value=b.what||'';$('bVal').value=b.value||'';$('bQty').value=b.qty||'';
     BF[b.cls].forEach(([k,id])=>$(id).value=(b.f||{})[k]||'');$('bSigned').checked=!!(b.f||{}).signed;$('bGo').textContent='Save evidence';renderValue();$('bWhat').focus();return}
-  if(x){const b=st.backing.find(q=>q.id===x.dataset.bx);if(!b)return;if(dbState==='live')DB.doc('backing/'+b.id).delete().catch(dbErr);else st.backing=st.backing.filter(q=>q!==b);render()}});
+  if(x){const b=st.backing.find(q=>q.id===x.dataset.bx);if(!b||bState(b)==='verified'||st.wvu.some(c=>live(c)&&c.backingId===b.id))return;if(dbState==='live')DB.doc('backing/'+b.id).delete().catch(dbErr);else st.backing=st.backing.filter(q=>q!==b);render()}});
 $('rTab').addEventListener('change',e=>{const i=e.target.dataset.ri;if(i==null)return;const k=e.target.dataset.rk;RD.rates[+i][k]=k==='rate'?+e.target.value||0:e.target.value.trim();RDdirty=true});
 $('fxTab').addEventListener('change',e=>{const i=e.target.dataset.fi;if(i==null)return;const k=e.target.dataset.fk;RD.fx[+i][k]=k==='per'?+e.target.value||0:k==='code'?e.target.value.trim().toUpperCase():e.target.value;RDdirty=true});
 $('rPeg').addEventListener('change',e=>{RD.peg=Math.max(1,+e.target.value||1000);RDdirty=true});
@@ -1374,7 +1379,7 @@ $('rAdd').addEventListener('click',()=>{RD.rates.push({key:nid('r'),name:'New ro
 function calcRate(t){const q=+t.target||1,R=wvCalc({...t,wv:{...prof(t),exp:0}},q);return Math.round(R.P/q)}
 $('rCalc').addEventListener('click',()=>{let n=0;RD.peg=+calcCfg().rates[1]||RD.peg;st.tasks.forEach(t=>{const r=RD.rates.find(x=>x.name.toLowerCase()===String(t.name).toLowerCase());if(r){r.rate=calcRate(t);n++}});RDdirty=true;$('rTab').innerHTML='';renderValue();toast(`${n} base rate${n===1?'':'s'} set from Measure at entry experience, and UGX per WVU set to the skill level 1 rate. Publish to apply.`)});
 $('fxAdd').addEventListener('click',()=>{(RD.fx=RD.fx||[]).push({code:'',per:0,date:iso(TODAY)});RDdirty=true;$('fxTab').innerHTML='';renderValue()});
-$('rSave').addEventListener('click',()=>{if(!canMint())return;const c={...RD,publishedAt:new Date().toISOString(),by:ME||''};RDdirty=false;if(dbState==='live')liveSet('config/wvu',c);else st.cfg=c;RD=null;toast('Rates published. New certificates use them; earlier ones keep theirs.');render()});
+$('rSave').addEventListener('click',async()=>{if(!canConfigure())return;const c={...RD,publishedAt:new Date().toISOString(),by:ME||''};if(dbState==='live'){if(!await confirmAdmin()||!await liveSet('config/wvu',c))return}else if(dbState==='local'&&!DB)st.cfg=c;else return;RDdirty=false;RD=null;toast(dbState==='local'?'Local estimate rates saved.':'Shared rates saved. Earlier certificates keep their rates.');render()});
 
 // ================= Measure: work value calculator across tasks, projects, people, organization =================
 const ISCO=[['1','1 Managers',4,'Skill level 3–4: tertiary, usually a degree plus management experience'],['2','2 Professionals',4,"Skill level 4: bachelor's degree or higher (ISCED 6–8)"],['3','3 Technicians and associate professionals',3,'Skill level 3: short-cycle tertiary, diploma (ISCED 5)'],['4','4 Clerical support workers',2,'Skill level 2: secondary education (ISCED 2–3), often with vocational training'],['5','5 Service and sales workers',2,'Skill level 2: secondary education (ISCED 2–3)'],['6','6 Skilled agricultural, forestry and fishery workers',2,'Skill level 2: secondary education with practical training'],['7','7 Craft and related trades workers',2,'Skill level 2: secondary plus apprenticeship or trade test'],['8','8 Plant and machine operators, and assemblers',2,'Skill level 2: secondary plus operator certification'],['9','9 Elementary occupations',1,'Skill level 1: primary education (ISCED 1)'],['01','0 Armed forces: commissioned officers',4,'Skill level 4: tertiary'],['02','0 Armed forces: non-commissioned officers',2,'Skill level 2: secondary'],['03','0 Armed forces: other ranks',1,'Skill level 1: primary']];
@@ -1439,7 +1444,7 @@ function drawBuild(R){const s=$('mcBuild'),W=s.clientWidth,Hh=s.clientHeight;if(
   steps.forEach(([n,v,col],i)=>{const y0=Y(acc+v),y1=Y(acc);h+=`<rect x="${L+i*bw+bw*.12}" y="${y0}" width="${bw*.76}" height="${Math.max(1,y1-y0)}" rx="3" fill="${col}"/>`;if(W>420||i%2===0)h+=`<text x="${L+i*bw+bw/2}" y="${Hh-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${n}</text>`;acc+=v});
   const i=steps.length;h+=`<rect x="${L+i*bw+bw*.12}" y="${Y(R.price)}" width="${bw*.76}" height="${Math.max(0,B-Y(R.price))}" rx="3" fill="var(--acc)"/><text x="${L+i*bw+bw/2}" y="${Hh-8}" text-anchor="middle" font-size="12" fill="var(--acc)">Price</text><line x1="${L}" y1="${B}" x2="${W-8}" y2="${B}" stroke="var(--line)"/>`;s.innerHTML=h}
 const OR=[['cur','Currency code','text'],['soc','Social contributions %'],['oh','Overhead %'],['ct','Contingency %'],['mg','Margin %'],['fxs','Costs paid in foreign currency %'],['usd','Local per 1 USD (market)'],['eur','Local per 1 EUR (market)'],['ppp','PPP: local per international $'],['fee','Conversion fee and spread %'],['vol','Volatility buffer %'],['fxDate','Exchange rates dated','date']];
-function renderOrgRates(){if(!CD||!CDdirty)CD=JSON.parse(J(calcCfg()));const ro=!canMint(),dis=ro?' disabled':'';if($('orF').contains(document.activeElement))return;
+function renderOrgRates(){if(!CD||!CDdirty)CD=JSON.parse(J(calcCfg()));const ro=!canConfigure(),dis=ro?' disabled':'';if($('orF').contains(document.activeElement))return;
   $('orF').innerHTML=[1,2,3,4].map(l=>`<label>Skill level ${l}, per hour<input type="number" min="0" step="any" data-orr="${l}" value="${esc(CD.rates[l])}"${dis}></label>`).join('')+OR.map(([k,l,ty])=>`<label>${l}<input type="${ty||'number'}" ${ty?'':'min="0" step="any"'} data-or="${k}" value="${esc(CD[k]??'')}"${dis}></label>`).join('');
   $('orNote').textContent=(ro?'Only editors change organization rates. ':'')+(st.calc&&st.calc.publishedAt?`Last published ${fd(String(st.calc.publishedAt).slice(0,10))}.`:'Sample rates from the work value calculator: replace them with your payroll or ILOSTAT figures.');$('orSave').disabled=ro}
 function wvPatch(t,k,v){t.wv={...prof(t),...(t.wv||{}),[k]:v};logL(t,`Work value profile: ${k} set to ${v}`);render()}
@@ -1451,7 +1456,7 @@ $('mcLr').addEventListener('change',e=>{const t=sel();if(t)wvPatch(t,'lr',+e.tar
 $('mcLoc').addEventListener('change',e=>{const t=sel();if(!t)return;if(e.target.value==='custom'){$('mcLocf').disabled=false;$('mcLocf').focus()}else wvPatch(t,'locf',+e.target.value)});
 $('mcProj').addEventListener('change',e=>{const t=sel();if(!t)return;t.project=e.target.value.trim();logL(t,`Project set to ${t.project||'none'}`);render()});
 $('orF').addEventListener('change',e=>{const el=e.target;if(el.dataset.orr){CD.rates[el.dataset.orr]=+el.value||0}else if(el.dataset.or){const k=el.dataset.or;CD[k]=k==='cur'?el.value.trim().toUpperCase().slice(0,3):k==='fxDate'?el.value:+el.value||0}CDdirty=true});
-$('orSave').addEventListener('click',()=>{if(!canMint())return;const c={...CD,publishedAt:new Date().toISOString(),by:ME||''};CDdirty=false;if(dbState==='live')liveSet('config/calc',c);else st.calc=c;CD=null;toast('Organization rates published. Every task\'s work value now uses them.');render()});
+$('orSave').addEventListener('click',async()=>{if(!canConfigure())return;const c={...CD,publishedAt:new Date().toISOString(),by:ME||''};if(dbState==='live'){if(!await confirmAdmin()||!await liveSet('config/calc',c))return}else if(dbState==='local'&&!DB)st.calc=c;else return;CDdirty=false;CD=null;toast(dbState==='local'?'Local estimate rates saved.':'Shared organization rates saved.');render()});
 new ResizeObserver(()=>{if(st.tab==='measure')drawBuild(sel()?wvCalc(sel(),+sel().target||0):null)}).observe($('mcBuild'));
 
 // ================= Standards: ILOSTAT data, ILO work study, task templates =================
@@ -1517,8 +1522,10 @@ function regress(o){const F=fitFlat(o),S=fitSech(o),LR=Math.max(0,2*(S.ll-F.ll))
   const next=best.model==='flat'?F.l:S.K*Math.sinh(S.b)/(Math.cosh(S.z0+N*S.b)*Math.cosh(S.z0+(N+1)*S.b));
   return{F,S,LR,p,best,verdict:p<0.05?'new':'routine',dev,df:Math.max(1,N-best.k),flags,nFlag:flags.filter(f=>f!=='ok').length,aicF:2*F.k-2*F.ll,aicS:2*S.k-2*S.ll,next,band:[pq(next,0.025),pq(next,0.975)]}}
 function seriesOf(t){if(Array.isArray(t.obs)&&t.obs.length)return{o:t.obs.map(x=>Math.max(0,Math.round(+x||0))),src:t.obsSample?'sample series (not real data)':'counts you entered'};
-  const h=(t.hist||[]).filter(x=>x.d);if(h.length<2)return{o:[],src:'daily progress'};const day=d=>Math.round(parse(d)/864e5),o=[];let prev=(t.hist.find(x=>!x.d)||{v:0}).v;
-  for(let d=day(h[0].d),i=0;d<=day(h[h.length-1].d);d++){const e=h.find(x=>day(x.d)===d);if(e){o.push(Math.max(0,Math.round(e.v-prev)));prev=e.v}else o.push(0)}return{o,src:'daily progress logged here'}}
+  const h=(t.hist||[]).filter(x=>x.d&&Number.isFinite(+x.v)&&parse(x.d)&&Number.isFinite(+parse(x.d))).slice().sort((a,b)=>a.d.localeCompare(b.d));
+  const day=d=>Math.round(parse(d)/864e5),o=[];for(let i=1;i<h.length;i++){const delta=+h[i].v- +h[i-1].v;
+    if(day(h[i].d)-day(h[i-1].d)!==1||delta<0){o.length=0;continue}o.push(Math.round(delta))}
+  return{o,src:'consecutive reported daily counts (gaps excluded)'}}
 function sampleSeries(t){const p=prof(t),L=procLevel(p),N=30,tg=Math.max(10,+t.target||100);let sd=(t.id*2654435761)>>>0;const r=()=>(sd=(Math.imul(sd,1664525)+1013904223)>>>0)/4294967296;
   const mu=L.model==='sech'?sechShape(-3.4,0.16,N).map(x=>x*tg/sechShape(-3.4,0.16,N).reduce((a,b)=>a+b,0)):Array(N).fill(tg/N);
   return mu.map(l=>{if(l>400){const u1=r()||1e-9,u2=r();return Math.max(0,Math.round(l+Math.sqrt(l)*Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2)))}let k=0,P=Math.exp(-l),c=P,u=r();while(u>c&&k<1000){k++;P*=l/k;c+=P}return k})}
@@ -1547,7 +1554,7 @@ $('mcTT').addEventListener('change',e=>{const t=sel();if(t)wvPatch(t,'ttype',e.t
 
 // ---------- Regression card ----------
 let RGcache={};
-function rgFor(t){const S=seriesOf(t),key=t.id+':'+J(S.o)+':'+J(prof(t));if(RGcache[t.id]&&RGcache[t.id].key===key)return RGcache[t.id];const r={key,S,R:S.o.length>=8&&S.o.some(x=>x>0)?regress(S.o):null};RGcache[t.id]=r;return r}
+function rgFor(t){const S=seriesOf(t),key=t.id+':'+J(S)+':'+J(prof(t));if(RGcache[t.id]&&RGcache[t.id].key===key)return RGcache[t.id];const r={key,S,R:S.o.length>=8&&S.o.some(x=>x>0)?regress(S.o):null};RGcache[t.id]=r;return r}
 function renderRegress(){const t=sel();if(!t)return;const{S,R}=rgFor(t),L=procLevel(prof(t));$('rgH').textContent='Progress regression · '+t.name;
   if(document.activeElement!==$('rgObs'))$('rgObs').value=Array.isArray(t.obs)?t.obs.join(', '):'';
   $('rgSrc').textContent=S.o.length?`Series: ${S.src}, ${S.o.length} periods, ${S.o.reduce((a,b)=>a+b,0)} units.`:'No series yet. Progress logged on separate days builds one here, or paste counts from count sheets or sensor logs.';
@@ -1559,7 +1566,7 @@ function renderRegress(){const t=sel();if(!t)return;const{S,R}=rgFor(t),L=procLe
     .map(([b,s])=>`<div><b>${esc(b)}</b><span>${s}</span></div>`).join('');
   // regression → suggested input: implied hours per unit from observed rate
   const p=prof(t),wk=iloWeek(String(p.isco).replace(/^0\d$/,'0')),hpd=wk/6,imp=R.F.l>0?hpd/R.F.l:null;
-  $('rgSug').innerHTML=imp&&!t.obsSample?`If one person works ${nf(hpd,1)} h a day on this (ILOSTAT weekly hours ÷ 6), your counts imply about <b>${nf(imp,3)} h per unit</b>; the calculator now assumes ${nf(+p.t1,3)} h for the first unit. <button id="rgUse">Use ${nf(imp,3)} h</button>`:t.obsSample?'This is a sample series. Paste real counts to get suggested inputs from your own data.':'';
+  $('rgSug').innerHTML=imp&&!t.obsSample&&!t.sample?`If one person works ${nf(hpd,1)} h a day on this (ILOSTAT weekly hours ÷ 6), your counts imply about <b>${nf(imp,3)} h per unit</b>; the calculator now assumes ${nf(+p.t1,3)} h for the first unit. <button id="rgUse">Use ${nf(imp,3)} h</button>`:(t.obsSample||t.sample)?'This is a sample series. Paste real counts to get suggested inputs from your own data.':'';
   drawRg(S.o,R);renderRgOrg()}
 function drawRg(o,R){const s=$('rgChart'),W=s.clientWidth,H=s.clientHeight;if(!W){return}if(!o.length){s.innerHTML='';return}const L=30,B=H-22,T=8,N=o.length,mx=Math.max(1,...o,...(R?R.best.mu.map((l,i)=>pq(l,0.975)):[])),bw=(W-L-8)/N,y=v=>B-v/mx*(B-T),x=i=>L+i*bw+bw/2;
   let h=`<line x1="${L}" y1="${B}" x2="${W-8}" y2="${B}" stroke="var(--line)"/><text x="${L-6}" y="${T+8}" text-anchor="end" font-size="12" fill="var(--mute)">${mx}</text><text x="${L-6}" y="${B}" text-anchor="end" font-size="12" fill="var(--mute)">0</text>`;
@@ -1583,29 +1590,29 @@ $('chRcX').addEventListener('click',()=>{CHRC=null;renderChain()});
 $('chRcCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('chRcT').textContent);toast('Receipt copied.')}catch(e){toast('Copy was blocked here. Open the page on its own to copy.')}});
 $('chMore').addEventListener('click',()=>{CHSHOW+=12;renderChain()});
 $('chSeal').addEventListener('click',sealChain);
-$('chCopy').addEventListener('click',async()=>{const C=await buildChain();if(!C)return;try{await navigator.clipboard.writeText(JSON.stringify({blocks:C.blocks,holders:C.H},null,1));toast('Registry copied as JSON.')}catch(e){toast('Copy was blocked here. Open the page on its own to copy.')}});
+$('chCopy').addEventListener('click',async()=>{const C=await buildChain();if(!C){toast('Registry unavailable: '+CHERROR);return}try{await navigator.clipboard.writeText(JSON.stringify({blocks:C.blocks,holders:C.H},null,1));toast('Registry copied as JSON.')}catch(e){toast('Copy was blocked here. Open the page on its own to copy.')}});
 $('vRgSc').addEventListener('click',e=>{const b=e.target.closest('[data-vrg]');if(b){VRG=b.dataset.vrg;renderValue()}});
 ['vRg','obRgT','obRgP'].forEach(i=>$(i).addEventListener('click',e=>{const r=e.target.closest('[data-sel]');if(r){st.sel=+r.dataset.sel;render()}}));
 $('rgScope').addEventListener('click',e=>{const b=e.target.closest('[data-rgs]');if(b){RGS=b.dataset.rgs;renderRgOrg()}});
 $('rgOrg').addEventListener('click',e=>{const r=e.target.closest('[data-sel]');if(r){st.sel=+r.dataset.sel;render()}});
-document.addEventListener('click',e=>{if(e.target.id==='rgUse'){const t=sel();const{R}=rgFor(t);if(!t||!R)return;const p=prof(t),hpd=iloWeek(String(p.isco).replace(/^0\d$/,'0'))/6;wvPatch(t,'t1',+(hpd/R.F.l).toFixed(4))}});
+document.addEventListener('click',e=>{if(e.target.id==='rgUse'){const t=sel();const{R}=rgFor(t);if(!t||!R||t.obsSample||t.sample)return;const p=prof(t),hpd=iloWeek(String(p.isco).replace(/^0\d$/,'0'))/6;wvPatch(t,'t1',+(hpd/R.F.l).toFixed(4))}});
 new ResizeObserver(()=>{if(st.tab==='measure'){const t=sel();if(t){const r=rgFor(t);drawRg(r.S.o,r.R)}}}).observe($('rgChart'));
 
 // ---------- Regression everywhere: task, team (department), project and organization outputs ----------
 // Each task gets a next-period target: fitted from logged counts when there are 8+ periods, otherwise planned from what is left ÷ days to due.
-function rgIns(t){const p=prof(t),L=procLevel(p),{S,R}=rgFor(t),tg=+t.target||0,dn=+t.done||0,left=Math.max(0,tg-dn),d=parse(t.due),done=t.status==='Done'||(tg>0&&!left);
+function rgIns(t){const p=prof(t),L=procLevel(p),{S,R}=rgFor(t),tg=+t.target||0,dn=+t.done||0,left=Math.max(0,tg-dn),d=parse(t.due),done=t.status==='Done'&&SI.countsComplete(t)&&Array.isArray(t.missing)&&!t.missing.length;
   const dl=d?Math.max(1,Math.round((d-TODAY)/864e5)):null,need=done?0:dl&&tg?left/dl:null,T=tplOf(t)?TPLS[t.tpl]:null,unit=T?T.unit:'units';
   let next=null,band=null,src='none',pat='',review=false;
-  if(R){next=R.next;band=R.band;src='fit';pat=R.verdict==='new'?'learning curve':'steady rate';review=(R.verdict==='new')!==(L.model==='sech')}
+  if(R&&!t.obsSample&&!t.sample){next=R.next;band=R.band;src='fit';pat=R.verdict==='new'?'learning curve':'steady rate';review=(R.verdict==='new')!==(L.model==='sech')}
   else if(need!=null){next=need;band=[pq(need,.025),pq(need,.975)];src='plan';pat=L.model==='sech'?'learning curve expected':'steady rate expected'}
-  const hpd=iloWeek(String(p.isco).replace(/^0\d$/,'0'))/6,imp=R&&R.F.l>0&&!t.obsSample?hpd/R.F.l:null,np=Math.max(1,(typeof sbPpl==='function'?sbPpl(t):[t.owner]).filter(Boolean).length);
+  const hpd=iloWeek(String(p.isco).replace(/^0\d$/,'0'))/6,imp=R&&R.F.l>0&&!t.obsSample&&!t.sample?hpd/R.F.l:null,np=Math.max(1,(typeof sbPpl==='function'?sbPpl(t):[t.owner]).filter(Boolean).length);
   const onC=done?true:src==='fit'&&need!=null?R.next>=need*0.9:null,expF=R?Math.max(1,Math.round(.05*S.o.length)):0;
   const adv=[];
-  if(done)adv.push('Finished: close at step 105 and certify the work value.');
+  if(done)adv.push('Finished: review the evidence and prepare an uncertified draft.');
   else{if(src==='none')adv.push('Set a due date and target, or log daily counts, to get a next-period target.');
     if(onC===false){const per=R.next/np,add=per>0?Math.max(1,Math.ceil(need/per-np)):1;adv.push(`At the fitted ${nf(R.next,1)} ${unit} a day it needs ${nf(need,1)} a day to finish by ${fd(t.due)}: add about ${add} ${add===1?'person':'people'} or move the due date.`)}
     if(review)adv.push(`The counts follow a ${pat}, but its process level (${L.label}) expects the other pattern: review the template and novelty.`);
-    if(R&&R.nFlag>expF+1)adv.push(`${R.nFlag} periods are unusual (about ${expF} expected): check those count sheets.`);
+    if(R&&!t.obsSample&&!t.sample&&R.nFlag>expF+1)adv.push(`${R.nFlag} periods are unusual (about ${expF} expected): check those count sheets.`);
     if(!R&&S.o.length<8)adv.push(`${S.o.length} of 8 periods logged: log the count every day so the regression can test the plan.`);
     if(imp)adv.push(`Counts imply ${nf(imp,3)} h per unit (calculator assumes ${nf(+p.t1,3)} h).`);
     if(!T&&typeof tplGuess==='function'){const g=tplGuess(t.name);if(g)adv.push(`Suggested template: ${TPLS[g].n} (ISCO-08 ${TPLS[g].isco8}).`)}}
@@ -1614,7 +1621,7 @@ function rgIns(t){const p=prof(t),L=procLevel(p),{S,R}=rgFor(t),tg=+t.target||0,
 let RGG={};
 function rgGroup(ts,ws){ws=ws||ts.map(()=>1);const I=ts.map(rgIns),g={n:ts.length,next:0,need:0,hasNeed:false,fit:0,plan:0,none:0,learn:0,steady:0,review:0,short:0,done:0,I};
   I.forEach((x,i)=>{const w=ws[i];if(x.done){g.done++;return}if(x.next!=null)g.next+=w*x.next;if(x.need!=null){g.need+=w*x.need;g.hasNeed=true}g[x.src]++;if(x.src==='fit')(x.R.verdict==='new'?g.learn++:g.steady++);if(x.review)g.review++;if(x.onC===false)g.short++});
-  const sr=I.filter(x=>!x.done&&x.S.o.length).map((x,i)=>x.S.o),N=Math.max(0,...sr.map(o=>o.length));
+  const sr=I.filter(x=>!x.done&&!x.t.obsSample&&!x.t.sample&&x.S.o.length).map((x,i)=>x.S.o),N=Math.max(0,...sr.map(o=>o.length));
   if(sr.length>1&&N>=8){const o=Array(N).fill(0);sr.forEach(s=>s.forEach((k,i)=>o[N-s.length+i]+=k));if(o.some(k=>k>0)){const key=J(o);g.R=(RGG[key]||(RGG[key]=regress(o)))}}
   g.band=g.next>0?[pq(g.next,.025),pq(g.next,.975)]:[0,0];g.adv=I.flatMap(x=>x.adv.filter(a=>!/^Suggested template|^Counts imply|^Finished/.test(a)).slice(0,1).map(a=>(ts.length>1?x.t.name+': ':'')+a));return g}
 function rgPat(g){if(g.R)return(g.R.verdict==='new'?'learning curve':'steady rate')+' (combined fit)';const a=[];if(g.steady)a.push(g.steady+' steady');if(g.learn)a.push(g.learn+' learning');if(g.plan)a.push(g.plan+' planned only');if(g.none)a.push(g.none+' no data');if(g.done)a.push(g.done+' done');return a.join(', ')||'—'}
@@ -1635,28 +1642,31 @@ function rgLine(t){const x=rgIns(t),g=x.team!=='No team'?rgGroup(st.tasks.filter
 function renderStd(){const cur=calcCfg().cur||'UGX',src=df=>`<a href="${ILO.api}${df}/UGA" target="_blank" rel="noopener">${df}</a>`;
   $('sdEar').innerHTML='<thead><tr><th>ISCO-08 major group</th><th>Hourly, 2021</th><th>At 2026 prices</th><th>Weekly hours, 2021</th></tr></thead><tbody>'+['1','2','3','4','5','6','7','8','9','0'].map(k=>{const g=ISCO.find(x=>x[0]===k);return`<tr><td>${esc(g?g[1]:'0 Armed forces occupations')}</td><td class="r">${fmtC(ILO.ear.by[k],cur)}</td><td class="r">${fmtC(ILO.ear.by[k]*UPR,cur)}</td><td class="r">${ILO.how.by[k]}</td></tr>`}).join('')+`<tr><td><b>All occupations</b></td><td class="r">${fmtC(ILO.ear.by.total,cur)}</td><td class="r">${fmtC(ILO.ear.by.total*UPR,cur)}</td><td class="r">${ILO.how.by.total}</td></tr></tbody>`;
   $('sdSrc').innerHTML=`Earnings: ${esc(ILO.ear.label)}; hours: ${esc(ILO.how.label)}. Both from the ${esc(ILO.ear.src)} (${src(ILO.ear.df)}, ${src(ILO.how.df)}). Brought to 2026 prices with the national CPI (${src(ILO.cpi.df)}: ${Object.entries(ILO.cpi.by).map(([y,v])=>y+' '+v+'%').join(', ')}; ${esc(ILO.cpi.note)}), a factor of ${UPR.toFixed(3)}. That reflects prices, not wage growth. These are national means for employees across all sectors, formal and informal; formal Kampala rates are usually higher. Output per hour worked: Int$ ${ILO.prod.perHour}, per worker Int$ ${nf(ILO.prod.perWorker,0)} (${src(ILO.prod.df)}, ${esc(ILO.prod.label)}). Retrieved ${fd(ILO.retrieved)}.`;
-  $('sdPre').innerHTML=[1,2,3,4].map(l=>`<div><b>${fmtC(PRESET_ILO[l],cur)}</b><span>Skill level ${l}${l===3?' (from major group 3)':l===4?' (from major group 2)':''} · now ${fmtC(calcCfg().rates[l],cur)}</span></div>`).join('');$('sdApply').disabled=!canMint();
+  $('sdPre').innerHTML=[1,2,3,4].map(l=>`<div><b>${fmtC(PRESET_ILO[l],cur)}</b><span>Skill level ${l}${l===3?' (from major group 3)':l===4?' (from major group 2)':''} · now ${fmtC(calcCfg().rates[l],cur)}</span></div>`).join('');$('sdApply').disabled=!canConfigure();
   $('sdTpl').innerHTML='<thead><tr><th>Template</th><th>ISCO-08 unit group</th><th>Task content</th><th>Unit · first-unit hours · learning</th><th>Evidence</th><th>Prerequisites</th><th></th></tr></thead><tbody>'+Object.entries(TPLS).map(([k,v])=>`<tr><td>${esc(v.n)}</td><td>${esc(v.isco8)}</td><td>${esc(v.wv.ttype)} · ${v.wv.novelty}</td><td>${esc(v.unit)} · ${v.wv.t1} h · ${v.wv.lr}%</td><td>${esc(CLS[v.ev])}</td><td class="note">${esc(v.chk.join('; '))}</td><td><button data-tplapply="${k}">Apply to selected</button></td></tr>`).join('')+'</tbody>';
   renderLedger2()}
-$('sdApply').addEventListener('click',()=>{if(!canMint())return;const c={...JSON.parse(J(calcCfg())),rates:{...PRESET_ILO},publishedAt:new Date().toISOString(),by:ME||'',preset:'ILOSTAT Uganda 2021, CPI to 2026'};if(dbState==='live')liveSet('config/calc',c);else st.calc=c;CD=null;
+$('sdApply').addEventListener('click',async()=>{if(!canConfigure())return;const c={...JSON.parse(J(calcCfg())),rates:{...PRESET_ILO},publishedAt:new Date().toISOString(),by:ME||'',preset:'ILOSTAT Uganda 2021, CPI to 2026'};if(dbState==='live'){if(!await confirmAdmin()||!await liveSet('config/calc',c))return}else if(dbState==='local'&&!DB)st.calc=c;else return;CD=null;
   toast('Organization rates set to ILOSTAT national means at 2026 prices. Align UGX per WVU in Work value with the new skill level 1 rate.');render()});
 // Möbius csch/sech ledger closures and validation (REI guide sections 2 and 8)
-function mobLedger(z0,b,N){let sx=0,se=0;for(let n=0;n<N;n++){const a=z0+n*b,c=a+b;sx+=Math.sinh(b)/(Math.sinh(a)*Math.sinh(c));se+=Math.sinh(b)/(Math.cosh(a)*Math.cosh(c))}const zN=z0+N*b,coth=x=>1/Math.tanh(x);
-  return{sx,se,cp:coth(z0)-coth(zN),co:Math.tanh(zN)-Math.tanh(z0),R:(Math.tanh(zN)-Math.tanh(z0))/(coth(z0)-coth(zN)),c:Math.exp(-2*b)}}
+function mobLedger(z0,b,N){return SI.mobLedger(z0,b,N)}
 function cycleChk(t0,t,N){let s=0;for(let n=0;n<N;n++){const a=t0+n*t,b=a+t;s+=Math.sin(t)/(Math.sin(a)*Math.sin(b))}const tr=N*t/Math.PI;return{s,closes:Math.abs(tr-Math.round(tr))<1e-9,sign:Math.round(tr)%2===0?1:-1}}
 let LGDIRTY=false;
 function lgSync(){if(LGDIRTY)return;const P=mobP();$('lgZ').value=P.z0;$('lgB').value=P.b;$('lgN').value=P.N}
-function renderLedger2(){lgSync();const z0=+$('lgZ').value||0.5,b=+$('lgB').value||0.05,N=Math.max(1,Math.round(+$('lgN').value||105)),K=+$('lgK').value||100,M=mobLedger(z0,b,N),t=sel();
+function renderLedger2(){lgSync();const z0=Number($('lgZ').value),b=Number($('lgB').value),N=Number($('lgN').value),K=Number($('lgK').value),M=SI.ledgerDomain(z0,b,N)?mobLedger(z0,b,N):null,t=sel();if(!M||M.R===null||M.co<=0||!Number.isFinite(K)||K<=0||!Number.isFinite(K*M.cp)||!Number.isFinite(K*M.co)){$('lgRo').textContent='Unavailable: use positive real z₀ and β ≥ 0.000001, 1–2000 whole steps, z₀ + Nβ ≤ 100 and positive finite K.';$('lgChk').innerHTML='';$('lgPub').disabled=true;return}
   $('lgRo').innerHTML=[[M.cp.toFixed(6),'Σ ξ process = coth z₀ − coth z_N'],[M.co.toFixed(6),'Σ η outcome = tanh z_N − tanh z₀'],[M.R.toFixed(4),'Conversion R'],[M.c.toFixed(4),'Contraction per step e^(−2β)'],[`${(K*M.cp).toFixed(1)} ± ${(1.96*Math.sqrt(K*M.cp)).toFixed(1)}`,'Expected process events (95%)'],[`${(K*M.co).toFixed(1)} ± ${(1.96*Math.sqrt(K*M.co)).toFixed(1)}`,'Expected outcome events (95%)'],
     [t?nf((+t.target||0)/M.co,1):'—',`K needed for ${t?esc(t.name)+"'s":'the'} target of ${t?nf(+t.target||0):'—'} outcomes`]].map(([v,s])=>`<div><b>${v}</b><span>${s}</span></div>`).join('');
   const V=mobLedger(0.5,0.05,105),c1=cycleChk(Math.PI/210,Math.PI/105,105),c2=cycleChk(Math.PI/210,Math.PI/105,210),coth=x=>1/Math.tanh(x),ms=(c,bb)=>(c*Math.cosh(bb)+Math.sinh(bb))/(c*Math.sinh(bb)+Math.cosh(bb)),tb=(l,a)=>Math.exp(-l+a*(1+Math.log(l/a)));
   const chk=[['Σ ξ = 1.163933153346',Math.abs(V.sx-1.163933153346)<1e-9&&Math.abs(V.sx-V.cp)<1e-12],['Σ η = 0.537862582758',Math.abs(V.se-0.537862582758)<1e-9&&Math.abs(V.se-V.co)<1e-12],['R = 0.462108',Math.abs(V.R-0.462108)<1e-6],['e^(−2β) = 0.904837',Math.abs(V.c-0.904837)<1e-6],
     ['Möbius step coth 0.5 → coth 0.55 = 1.997921',Math.abs(ms(coth(0.5),0.05)-coth(0.55))<1e-12],['Cycle θ = π/105 closes at 105 with sign −1',c1.closes&&c1.sign===-1&&Math.abs(c1.s)<1e-9],['Cycle closes at 210 with sign +1',c2.closes&&c2.sign===1&&Math.abs(c2.s)<1e-9],['Chernoff bound P(N ≥ 80; 53.8) ≈ 0.0039',Math.abs(tb(53.8,80)-0.0039)<5e-5]];
-  {const P=mobP(),c=st.lcfg,dif=+$('lgZ').value!==P.z0||+$('lgB').value!==P.b||+$('lgN').value!==P.N;$('lgSh').textContent=`Shared settings: z₀ ${P.z0}, step ${P.b}, ${P.N} steps${c&&c.publishedAt?`, set ${fd(c.publishedAt.slice(0,10))}${c.by?' by '+c.by:''}`:' (defaults from the guide)'}. The tesseract band, the Möbius readouts and the registry all use these.${dif?' You are exploring other values here: they change only this card until an editor makes them the organization\'s settings.':''}${canMint()?'':' Only editors can change the shared settings.'}`;$('lgPub').disabled=!canMint()||!dif}
+  {const P=mobP(),c=st.lcfg,dif=+$('lgZ').value!==P.z0||+$('lgB').value!==P.b||+$('lgN').value!==P.N;$('lgSh').textContent=`Shared settings: z₀ ${P.z0}, step ${P.b}, ${P.N} steps${c&&c.publishedAt?`, set ${fd(c.publishedAt.slice(0,10))}${c.by?' by '+c.by:''}`:' (defaults from the guide)'}. The tesseract band, the Möbius readouts and the registry all use these.${dif?' You are exploring other values here: this does not change the organization ledger.':''}${canMint()?'':' Shared ledger settings require the trusted atomic service.'}`;$('lgPub').disabled=!canConfigure()||!dif||!canChangeLedger();$('lgPub').textContent=dbState==='local'?'Save local ledger settings':'Shared settings locked (atomic service required)'}
   $('lgChk').innerHTML=chk.map(([l,ok])=>`<li><span class="${ok?'y':'x'}">${ok?'✓':'✗'}</span> ${l}</li>`).join('')}
 ['lgZ','lgB','lgN','lgK'].forEach(id=>$(id).addEventListener('input',()=>{if(id!=='lgK')LGDIRTY=true;renderLedger2()}));
-$('lgPub').addEventListener('click',()=>{if(!canMint())return;const c={z0:+$('lgZ').value||0.5,b:+$('lgB').value||0.05,N:Math.max(1,Math.round(+$('lgN').value||105)),publishedAt:new Date().toISOString(),by:ME||''};
-  if(dbState==='live')liveSet('config/ledger',c);st.lcfg=c;LGDIRTY=false;CHKEY='';toast(`Ledger settings shared: z₀ ${c.z0}, step ${c.b}, ${c.N} steps. The registry records the change as a settings transaction.`);render()});
+// An unversioned settings change would reinterpret previously recorded steps.
+function canChangeLedger(){return dbState==='local'&&!DB&&!sealOf()&&!(st.ledger||[]).some(e=>e.taskId!=null&&e.step!=null)&&!(st.wvu||[]).length}
+$('lgPub').addEventListener('click',async()=>{const c={z0:Number($('lgZ').value),b:Number($('lgB').value),N:Number($('lgN').value),publishedAt:new Date().toISOString(),by:ME||''};
+  if(!canConfigure()||!canChangeLedger()||!SI.ledgerDomain(c.z0,c.b,c.N)){toast('Cannot change shared settings after ledger activity or with invalid parameters. Explore locally instead.');return}
+  if(dbState!=='local'||DB)return;
+  st.lcfg=c;LGDIRTY=false;CHKEY='';toast('Local ledger settings saved (not published).');render()});
 $('lgRst').addEventListener('click',()=>{LGDIRTY=false;renderLedger2()});
 
 // ================= WVU blockchain registry =================
@@ -1665,39 +1675,44 @@ $('lgRst').addEventListener('click',()=>{LGDIRTY=false;renderLedger2()});
 //   STEP  a task moved along the 105-step ladder: its csch (process ξ) and sech (outcome η) ledger terms for those steps, with the telescoping check
 //   EVID  backing evidence submitted · VERIFY evidence verified or rejected · MINT a WVU certificate (linked to its own certificate hash) · VOID
 // Block hash = SHA-256 of index, date, previous hash, Merkle root of its transactions and the running state (Σξ, Ση, WVU live).
-let CHAIN=null,CHKEY='',CHBUSY=false,CHSHOW=8,CHOPEN=null;
+let CHAIN=null,CHKEY='',CHBUSY=null,CHSHOW=8,CHOPEN=null,CHERROR='';
 const cschT=(a,b)=>Math.sinh(b-a)/(Math.sinh(a)*Math.sinh(b)),sechT=(a,b)=>Math.sinh(b-a)/(Math.cosh(a)*Math.cosh(b));
-function mobSpan(s0,s1){const{z0,b,N}=mobP(),sc=N/105,n0=Math.round(s0*sc),n1=Math.round(s1*sc);let sx=0,se=0;for(let n=n0;n<n1;n++){const a=z0+n*b;sx+=cschT(a,a+b);se+=sechT(a,a+b)}
+function mobSpan(s0,s1,P=mobP()){const{z0,b,N}=P;if(!Number.isInteger(s0)||!Number.isInteger(s1)||s0<0||s1<s0||s1>105||!SI.ledgerDomain(z0,b,N))throw new Error('Invalid ledger parameters');const sc=N/105,n0=Math.round(s0*sc),n1=Math.round(s1*sc);let sx=0,se=0;for(let n=n0;n<n1;n++){const a=z0+n*b;sx+=cschT(a,a+b);se+=sechT(a,a+b)}
   const za=z0+n0*b,zb=z0+n1*b,coth=x=>1/Math.tanh(x);return{n0,n1,sx,se,cp:n1>n0?coth(za)-coth(zb):0,co:n1>n0?Math.tanh(zb)-Math.tanh(za):0}}
 const dayKey=ts=>ts?new Date(+ts+3*3600e3).toISOString().slice(0,10):'undated'; // Kampala, UTC+3 (review fix 4)
 // Canonical JSON (sorted keys, undefined dropped): hashes survive a round trip through the shared database.
-const CJ=o=>Array.isArray(o)?'['+o.map(CJ).join(',')+']':o&&typeof o==='object'?'{'+Object.keys(o).filter(k=>o[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+CJ(o[k])).join(',')+'}':JSON.stringify(o);
+const CJ=SI.canonical;
 function chainTx(carry){const T=[],last={...(carry||{})};
   [...st.ledger].filter(e=>e.taskId!=null&&e.step!=null).sort((a,b)=>a.ts-b.ts).forEach(e=>{const p=last[e.taskId]==null?0:last[e.taskId];if(e.step>p){const m=mobSpan(p,e.step);
     T.push({ts:e.ts,type:'STEP',ref:'t'+e.taskId,who:e.task,s0:p,s1:e.step,xi:+m.sx.toFixed(12),eta:+m.se.toFixed(12),cp:+m.cp.toFixed(12),co:+m.co.toFixed(12)})}last[e.taskId]=Math.max(p,e.step)});
   {const c=st.lcfg;if(c&&c.publishedAt)T.push({ts:Date.parse(c.publishedAt)||0,type:'LCFG',who:c.by||'',z0:+c.z0,b:+c.b,N:+c.N})}
-  (st.backing||[]).forEach(b=>T.push({ts:+b.ts||0,type:'EVID',ref:b.id,who:(st.tasks.find(t=>t.id===b.taskId)||{}).name||'',cls:b.cls,ugx:+b.value||0,qty:+b.qty||0}));
-  Object.entries(st.verify||{}).forEach(([id,v])=>{const b=(st.backing||[]).find(x=>x.id===id);T.push({ts:+v.ts||Date.parse(v.at)||(b?+b.ts+1:0),type:'VERIFY',ref:id,ok:!!(v.ok!=null?v.ok:v.verified!=null?v.verified:v.status==='verified')})});
+  (st.backing||[]).forEach(b=>T.push({ts:+b.ts||0,type:'EVID',ref:b.id,who:(st.tasks.find(t=>t.id===b.taskId)||{}).name||'',cls:b.cls,ugx:+b.value||0,qty:+b.qty||0,evidence: bSig(b)}));
+  Object.entries(st.verify||{}).forEach(([id,v])=>{const b=(st.backing||[]).find(x=>x.id===id);T.push({ts:+v.ts||Date.parse(v.at)||(b?+b.ts+1:0),type:'VERIFY',ref:id,ok:!!(v.ok!=null?v.ok:v.verified!=null?v.verified:v.status==='verified'),signature:v.sig||'',version:v.version||1})});
   (st.wvu||[]).forEach(c=>{T.push({ts:Date.parse(c.at)||0,type:'MINT',ref:'c'+c.serial,who:c.holder,task:c.task,wvu:+c.wvu||0,ugx:+c.ugx||0,cert:c.hash});if(c.void)T.push({ts:Date.parse(c.voidAt||c.at)+1||0,type:'VOID',ref:'c'+c.serial,who:c.holder,wvu:+c.wvu||0})});
   return T.sort((a,b)=>a.ts-b.ts||a.type.localeCompare(b.type)||String(a.ref).localeCompare(String(b.ref)))}
 async function merkle(hs){if(!hs.length)return await sha('empty');let L=hs.slice();while(L.length>1){const N=[];for(let i=0;i<L.length;i+=2)N.push(await sha(L[i]+(L[i+1]||L[i])));L=N}return L[0]}
 // Append-only (review fix 3): editors seal closed days into config/chain. Members re-verify every sealed block (transaction
 // hashes, Merkle roots, links, block hashes) and derive only what is not sealed yet. Each task's last sealed step carries
-// forward, so a trimmed activity log can never rewrite history. A record dated in a sealed day but not in it (a late or
+// forward, so a trimmed activity log does not normally rewrite the sealed prefix. A record dated in a sealed day but not in it (a late or
 // amended record) goes into today's block, marked late.
 const sealOf=()=>{const L=st.seal;return L&&Array.isArray(L.blocks)&&L.blocks.length?L:null};
-async function buildChain(){const o=st.org||{},SL=sealOf(),carry={};
+async function buildChain(){if(CHBUSY){try{await CHBUSY}catch(e){}return buildChain()}
+  const work=buildChainSnapshot();CHBUSY=work;try{return await work}catch(e){CHAIN=null;CHKEY='';CHERROR=e.message||'Registry unavailable';return null}finally{CHBUSY=null}}
+async function buildChainSnapshot(){const o=JSON.parse(J(st.org||{})),SL=JSON.parse(J(sealOf())),certs=JSON.parse(J(st.wvu||[])),P=mobP(),carry={};if(!SI.ledgerDomain(P.z0,P.b,P.N))throw new Error('Invalid shared ledger parameters');
   if(SL)SL.blocks.forEach(b=>b.tx.forEach(x=>{if(x.type==='STEP'){const id=String(x.ref).slice(1);carry[id]=Math.max(carry[id]||0,+x.s1||0)}}));
-  const T=chainTx(carry),key=J([o.name,o.isic,o.size,o.district,o.at,(o.teams||[]).length,mobP(),T.length,T.length?T[T.length-1].ts:0,(st.wvu||[]).map(c=>c.hash+(c.void?'v':'')),SL?SL.hash+SL.blocks.length:'',dayKey(Date.now())]);
-  if(key===CHKEY&&CHAIN)return CHAIN;if(CHBUSY)return CHAIN;CHBUSY=true;
-  try{const P=mobP(),Z='0'.repeat(64);let blocks=[],sealOK=true;const sealedH=new Set();
+  const T=chainTx(carry),today=dayKey(Date.now()),key=CJ([o,P,T,certs,SL,today]);
+  if(!globalThis.crypto?.subtle?.digest)throw new Error('SHA-256 unavailable; open over HTTPS or localhost.');
+  if(key===CHKEY&&CHAIN)return CHAIN;CHERROR='';
+  // Keep sensitive evidence payloads out of registry exports. Bind them by digest.
+  for(const x of T){if(x.type==='EVID'){x.evidenceHash=await sha(x.evidence);delete x.evidence}if(x.type==='VERIFY'){x.signatureHash=await sha(x.signature);delete x.signature}}
+  {const Z='0'.repeat(64);let blocks=[],sealOK=true;const sealedH=new Set();
     if(SL){blocks=SL.blocks.map(b=>({...b,tx:b.tx.map(x=>({...x}))}));
-      for(let i=0;i<blocks.length;i++){const b=blocks[i],hs=[];for(const x of b.tx){const{h,...r}=x,hh=await sha(CJ(r));if(hh!==h)sealOK=false;hs.push(hh);sealedH.add(hh)}
-        if(b.i!==i||b.prev!==(i?blocks[i-1].hash:Z)||await merkle(hs)!==b.root||await sha(CJ([b.i,b.d,b.prev,b.root,b.state]))!==b.hash)sealOK=false;b.sealed=true}}
+      for(let i=0;i<blocks.length;i++){const b=blocks[i],hs=[];for(const x of b.tx){const{h,...r}=x,hh=await sha(CJ(r));if(hh!==h)sealOK=false;hs.push(hh);sealedH.add(await sha(CJ(SI.originalTransaction(x))))}
+        if(b.i!==i||b.prev!==(i?blocks[i-1].hash:Z)||await merkle(hs)!==b.root||await sha(CJ([b.i,b.d,b.prev,b.root,b.state]))!==b.hash)sealOK=false;b.sealed=true}if(SL.hash!==blocks[blocks.length-1].hash)sealOK=false}
     else{const gtx={type:'REG',org:o.name||'Unregistered desk',isic:o.isic||'',size:o.size||'',district:o.district||'',teams:(o.teams||[]).map(m=>m.name),at:o.at||'',ledger:{z0:P.z0,b:P.b,N:P.N,cycle:'rotation case θ = π/105: 105 steps, sign −1; 210 steps, sign +1'}};
       const gh=await sha(CJ(gtx)),groot=await merkle([gh]),gst={xi:0,eta:0,wvu:0},gd=o.at?String(o.at).slice(0,10):'genesis';
       blocks.push({i:0,d:gd,prev:Z,root:groot,tx:[{...gtx,h:gh}],state:gst,hash:await sha(CJ([0,gd,Z,groot,gst]))})}
-    const sealN=SL?blocks.length:0,cut=SL&&blocks.length>1?blocks[blocks.length-1].d:'',inSeal=d=>!!SL&&(d==='undated'||(!!cut&&d<=cut)),today=dayKey(Date.now());
+    const sealN=SL?blocks.length:0,cut=SL&&blocks.length>1?blocks[blocks.length-1].d:'',inSeal=d=>!!SL&&(d==='undated'||(!!cut&&d<=cut));
     const byDay=new Map();let late=0;
     for(const x of T){let d=dayKey(x.ts);if(inSeal(d)){if(sealedH.has(await sha(CJ(x))))continue;x.late=true;late++;d=today}byDay.set(d,(byDay.get(d)||[]).concat([x]))}
     const days=[...byDay.keys()].sort((a,b)=>a==='undated'?-1:b==='undated'?1:a<b?-1:a>b?1:0);
@@ -1708,19 +1723,26 @@ async function buildChain(){const o=st.org||{},SL=sealOf(),carry={};
     // verification: links, Merkle roots, telescoping closure of every STEP, contiguous task spans, and state against the live records
     let linkOK=true;for(let i=1;i<blocks.length;i++)if(blocks[i].prev!==blocks[i-1].hash)linkOK=false;
     const all=blocks.flatMap(b=>b.tx.map(x=>({x,b}))),steps=all.filter(q=>q.x.type==='STEP').map(q=>q.x),telOK=steps.every(x=>Math.abs(x.xi-x.cp)<1e-9&&Math.abs(x.eta-x.co)<1e-9);
-    const live=(st.wvu||[]).filter(c=>!c.void).reduce((a,c)=>a+(+c.wvu||0),0),wvuOK=Math.abs(live-S.wvu)<1e-6;
+    const live=certs.filter(c=>!c.void).reduce((a,c)=>a+(+c.wvu||0),0),wvuOK=Math.abs(live-S.wvu)<1e-6;
     let lastCfg=-1;all.forEach((q,k)=>{if(q.x.type==='LCFG')lastCfg=k});
     const per={};all.forEach((q,k)=>{const x=q.x;if(x.type!=='STEP')return;const p=(per[x.ref]=per[x.ref]||{who:x.who,s1:0,xi:0,eta:0,sp:[],before:false});p.xi+=x.xi;p.eta+=x.eta;p.s1=Math.max(p.s1,x.s1);p.sp.push([x.s0,x.s1]);if(k<lastCfg)p.before=true});
-    const taskOK=Object.values(per).every(p=>{let e=0;for(const[a,b]of p.sp.slice().sort((u,v)=>u[0]-v[0])){if(a!==e)return false;e=b}if(p.before)return true;const m=mobSpan(0,p.s1);return Math.abs(m.cp-p.xi)<1e-9&&Math.abs(m.co-p.eta)<1e-9});
-    const H={};(st.wvu||[]).forEach(c=>{const k=String(c.holder).trim().toLowerCase();(H[k]=H[k]||{n:c.holder,w:0,u:0,c:0});if(!c.void){H[k].w+=+c.wvu||0;H[k].u+=+c.ugx||0;H[k].c++}});
+    const taskOK=Object.values(per).every(p=>{let e=0;for(const[a,b]of p.sp.slice().sort((u,v)=>u[0]-v[0])){if(a!==e)return false;e=b}if(p.before)return true;const m=mobSpan(0,p.s1,P);return Math.abs(m.cp-p.xi)<1e-9&&Math.abs(m.co-p.eta)<1e-9});
+    const H=Object.create(null);certs.forEach(c=>{const k=String(c.holder).trim().toLowerCase();(H[k]=H[k]||{n:c.holder,w:0,u:0,c:0});if(!c.void){H[k].w+=+c.wvu||0;H[k].u+=+c.ugx||0;H[k].c++}});
     for(const k in H)H[k].addr='wvu1'+(await sha('holder:'+(o.name||'')+':'+k)).slice(0,20);
+    // Recompute certificate integrity and cumulative state rather than trusting
+    // a sealed block's self-reported totals (hashes alone cannot prove this).
+    const sortedCerts=certs.slice().sort((a,b)=>a.serial-b.serial);let certOK=true,prevCert='genesis',serial=0;
+    const txCounts=new Map(),txByRef=new Map();
+    for(const {x} of all){if(x.type==='MINT'||x.type==='VOID'){const k=x.type+':'+x.ref;txCounts.set(k,(txCounts.get(k)||0)+1);txByRef.set(k,x)}}
+    for(const c of sortedCerts){const mint=txByRef.get('MINT:c'+c.serial),voidTx=txByRef.get('VOID:c'+c.serial);if(!mint||mint.cert!==c.hash||mint.wvu!==+c.wvu||mint.ugx!==+c.ugx||mint.who!==c.holder||mint.task!==c.task||(c.void&&(!voidTx||voidTx.wvu!==+c.wvu)))certOK=false;if(!Number.isInteger(c.serial)||c.serial!==serial+1||c.prev!==prevCert||!(/^[0-9a-f]{64}$/).test(c.hash||'')||await sha(certBody(c))!==c.hash||!Number.isFinite(+c.wvu)||!(+c.wvu>0)||txCounts.get('MINT:c'+c.serial)!==1||(txCounts.get('VOID:c'+c.serial)||0)!==(c.void?1:0))certOK=false;serial=c.serial;prevCert=c.hash}
+    if(txCounts.size!==sortedCerts.length+sortedCerts.filter(c=>c.void).length)certOK=false;
+    let replay={xi:0,eta:0,wvu:0},stateOK=true;
+    for(const b of blocks){for(const x of b.tx){if(x.type==='STEP'){replay.xi+=x.xi;replay.eta+=x.eta}if(x.type==='MINT')replay.wvu+=x.wvu;if(x.type==='VOID')replay.wvu-=x.wvu}
+      replay={xi:+replay.xi.toFixed(12),eta:+replay.eta.toFixed(12),wvu:+replay.wvu.toFixed(6)};
+      if(CJ(replay)!==CJ(b.state))stateOK=false}
     const open=blocks.filter(b=>!b.sealed&&(b.i===0||b.d==='undated'||b.d<today)).length;
-    CHAIN={blocks,T:all.map(q=>q.x).filter(x=>x.type!=='REG'),linkOK,telOK,taskOK,wvuOK,sealOK,ok:linkOK&&telOK&&taskOK&&wvuOK&&sealOK,sealN,cut,late,open,today,live,S,per,H,steps:steps.length};CHKEY=key}finally{CHBUSY=false}return CHAIN}
-async function sealChain(){if(!canMint())return;CHKEY='';const C=await buildChain();if(!C)return;if(!C.ok){toast('The chain does not verify: fix the failed check before sealing.');return}
-  let k=0;while(k<C.blocks.length&&(C.blocks[k].sealed||C.blocks[k].i===0||C.blocks[k].d==='undated'||C.blocks[k].d<C.today))k++;
-  if(k<=C.sealN){toast('Nothing new to seal: only closed days (before today, Kampala time) are sealed.');return}
-  const bl=C.blocks.slice(0,k).map(({sealed,...b})=>b),tip=bl[bl.length-1],seal={blocks:JSON.parse(J(bl)),hash:tip.hash,upTo:tip.d,at:new Date().toISOString(),by:ME||''};
-  if(dbState==='live')liveSet('config/chain',seal);st.seal=seal;CHKEY='';toast(`Sealed ${k-C.sealN} block${k-C.sealN===1?'':'s'} through ${tip.d==='genesis'||tip.d==='undated'?tip.d:fd(tip.d)}. Members now verify these blocks instead of rebuilding them.`);render()}
+    CHAIN={blocks,T:all.map(q=>q.x).filter(x=>x.type!=='REG'),linkOK,telOK,taskOK,wvuOK,sealOK,certOK,stateOK,certs,ok:linkOK&&telOK&&taskOK&&wvuOK&&sealOK&&certOK&&stateOK,sealN,cut,late,open,today,live,S,per,H,steps:steps.length};CHKEY=key}return CHAIN}
+async function sealChain(){toast('Sealing requires the trusted atomic certification service. Existing seals remain readable.')}
 
 // ---------- Mint certificates to the chain, and on-chain certificate receipts ----------
 // A mint writes the certificate (same rules as the mint form: step 105, nothing missing, verified evidence, reserve ratio ≥ 1, editor),
@@ -1729,18 +1751,15 @@ async function sealChain(){if(!canMint())return;CHKEY='';const C=await buildChai
 let CHRC=null;
 async function merkleProof(hs,idx){const path=[];let L=hs.slice(),i=idx;while(L.length>1){const sib=i%2?L[i-1]:(L[i+1]||L[i]);path.push([sib,i%2?'L':'R']);const N=[];for(let k=0;k<L.length;k+=2)N.push(await sha(L[k]+(L[k+1]||L[k])));L=N;i=Math.floor(i/2)}return path}
 async function proofOK(h,path,root){let c=h;for(const[s,side]of path)c=await sha(side==='L'?s+c:c+s);return c===root}
-async function chainCerts(C){const out=[];for(const b of C.blocks){const hs=b.tx.map(x=>x.h);for(let i=0;i<b.tx.length;i++){const x=b.tx[i];if(x.type!=='MINT')continue;const path=await merkleProof(hs,i),c=(st.wvu||[]).find(q=>'c'+q.serial===x.ref)||{};
-  out.push({x,b,i,path,ok:await proofOK(x.h,path,b.root),c,addr:(C.H[String(x.who).trim().toLowerCase()]||{}).addr||''})}}return out}
+async function chainCerts(C){const out=[];for(const b of C.blocks){const hs=b.tx.map(x=>x.h);for(let i=0;i<b.tx.length;i++){const x=b.tx[i];if(x.type!=='MINT')continue;const path=await merkleProof(hs,i),c=(C.certs||[]).find(q=>'c'+q.serial===x.ref)||{};
+  out.push({x,b,i,path,ok:C.ok&&c.hash===x.cert&&await proofOK(x.h,path,b.root),c,addr:(C.H[String(x.who).trim().toLowerCase()]||{}).addr||''})}}return out}
 function mintReady(t){const sp=stepOf(t),bs=(st.backing||[]).filter(b=>b.taskId===t.id&&b.cls!=='asset'),ver=bs.filter(b=>bState(b)==='verified'&&!st.wvu.some(c=>live(c)&&c.backingId===b.id)),done=st.wvu.some(c=>live(c)&&c.taskId===t.id);
-  const G=[[sp===105,`step 105 (now ${sp})`],[!(t.missing||[]).length,'nothing missing'],[ver.length>0,bs.length?'verified evidence':'evidence'],[!done,'not minted yet']];return{G,ok:G.every(g=>g[0]),done,miss:G.filter(g=>!g[0]).map(g=>g[1])}}
-async function mintToChain(id){const t=st.tasks.find(x=>x.id===id);if(!t)return;$('mTask').value=String(id);mDefaults();const M=mintCalc();
-  if(!M.ok){const f=M.G.find(g=>!g[0]);toast(`Not ready to mint: ${f?f[1]:'check the mint form'}.`);$('mf').scrollIntoView({behavior:'smooth',block:'start'});return}
-  const n0=st.wvu.length;$('mGo').disabled=false;$('mGo').click();for(let k=0;k<40&&st.wvu.length===n0;k++)await new Promise(r=>setTimeout(r,100));
-  const c=st.wvu.filter(q=>q.taskId===id&&live(q)).sort((a,b)=>b.serial-a.serial)[0];if(c){CHRC='c'+c.serial;CHKEY='';await renderChain();const el=$('chRc');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});toast(`Certificate ${c.serial} minted to the chain.`)}}
+  const G=[[SI.closureReady(t)&&sp===105,`validated step 105 (now ${sp})`],[!(t.missing||[]).length,'nothing missing'],[ver.length>0,bs.length?'verified evidence':'evidence'],[!done,'not minted yet'],[!t.obsSample&&!t.sample,'observed task']];return{G,ok:G.every(g=>g[0]),done,miss:G.filter(g=>!g[0]).map(g=>g[1])}}
+async function mintToChain(id){const t=st.tasks.find(x=>x.id===id);if(!t)return;st.tab='value';render();$('mTask').value=String(id);mDefaults();renderValue();$('mf').scrollIntoView({behavior:'smooth',block:'start'});toast('Prepare an uncertified draft; official minting is unavailable.')}
 function receiptText(r){return`WVU certificate on the chain (non-transferable)${r.c.void?'\nSTATUS: VOID (a later VOID transaction removed its WVU)':''}\nCertificate: ${r.x.ref} · ${nf(r.x.wvu)} WVU · ${ugx(r.x.ugx)}\nHolder: ${r.x.who} · registry address ${r.addr}\nTask: ${r.x.task}\nBlock: #${r.b.i} · ${r.b.d} · block hash ${r.b.hash}\nTransaction hash: ${r.x.h} (position ${r.i+1} of ${r.b.tx.length})\nMerkle root: ${r.b.root}\nMerkle proof: ${r.path.length?r.path.map(([s,side])=>side+':'+s).join(' → '):'single transaction: its hash is the root'}\nProof check: ${r.ok?'valid':'FAILED'}\nCertificate hash: ${r.x.cert}\nPrevious certificate: ${r.c.prev||''}`}
-async function renderChainMint(C){if(!$('chMint'))return;const rows=st.tasks.map(t=>({t,...mintReady(t)})).sort((a,b)=>(b.ok-a.ok)||(a.done-b.done));const can=canMint();
-  $('chMint').innerHTML='<thead><tr><th>Task</th><th>Ready to mint?</th><th></th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${esc(r.t.name)}<br><span class="note">step ${stepOf(r.t)} · ${esc(r.t.owner||'no owner')}</span></td><td>${r.done?'<span class="y">✓ minted</span>':r.ok?'<span class="y">✓ ready</span>':`<span class="note">needs ${esc(r.miss.join(', '))}</span>`}</td><td>${r.done?'':`<button ${r.ok&&can?'class="pri" ':''}data-chm="${r.t.id}"${can?'':' disabled'}>${r.ok?'Mint to the chain':'Prepare'}</button>`}</td></tr>`).join('')+'</tbody>';
-  const L=await chainCerts(C);$('chCert').innerHTML='<thead><tr><th>Certificate</th><th>Holder · address</th><th>WVU · UGX</th><th>Block · position</th><th>Transaction hash</th><th>Merkle proof</th><th></th></tr></thead><tbody>'+(L.length?L.map(r=>`<tr${CHRC===r.x.ref?' class="sel"':''}${r.c.void?' style="opacity:.55"':''}><td class="mono">${esc(r.x.ref)}${r.c.void?'<br><span class="x">void</span>':''}</td><td>${esc(r.x.who)}<br><span class="note mono">${esc(r.addr)}</span></td><td class="r">${nf(r.x.wvu)}<br><span class="note">${ugx(r.x.ugx)}</span></td><td class="r">#${r.b.i} · ${r.i+1} of ${r.b.tx.length}</td><td class="mono">${esc(r.x.h.slice(0,12))}</td><td>${r.ok?'<span class="y">✓ in block</span>':'<span class="x">✗ failed</span>'}<br><span class="note">${r.path.length} ${r.path.length===1?'hash':'hashes'}</span></td><td><button data-chr="${esc(r.x.ref)}">Receipt</button></td></tr>`).join(''):'<tr><td colspan="7" class="note">No certificates on the chain yet. Mint one above when a task is ready.</td></tr>')+'</tbody>';
+async function renderChainMint(C){if(!$('chMint'))return;const rows=st.tasks.map(t=>({t,...mintReady(t)})).sort((a,b)=>(b.ok-a.ok)||(a.done-b.done));
+  $('chMint').innerHTML='<thead><tr><th>Task</th><th>Ready to mint?</th><th></th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${esc(r.t.name)}<br><span class="note">step ${stepOf(r.t)} · ${esc(r.t.owner||'no owner')}</span></td><td>${r.done?'<span class="y">✓ minted</span>':r.ok?'<span class="y">✓ evidence ready (draft)</span>':`<span class="note">needs ${esc(r.miss.join(', '))}</span>`}</td><td>${r.done?'':`<button ${r.ok?'class="pri" ':''}data-chm="${r.t.id}" >Prepare draft</button>`}</td></tr>`).join('')+'</tbody>';
+  const L=await chainCerts(C);$('chCert').innerHTML='<thead><tr><th>Certificate</th><th>Holder · address</th><th>WVU · UGX</th><th>Block · position</th><th>Transaction hash</th><th>Merkle proof</th><th></th></tr></thead><tbody>'+(L.length?L.map(r=>`<tr${CHRC===r.x.ref?' class="sel"':''}${r.c.void?' style="opacity:.55"':''}><td class="mono">${esc(r.x.ref)}${r.c.void?'<br><span class="x">void</span>':''}</td><td>${esc(r.x.who)}<br><span class="note mono">${esc(r.addr)}</span></td><td class="r">${nf(r.x.wvu)}<br><span class="note">${ugx(r.x.ugx)}</span></td><td class="r">#${r.b.i} · ${r.i+1} of ${r.b.tx.length}</td><td class="mono">${esc(r.x.h.slice(0,12))}</td><td>${r.ok?'<span class="y">✓ in block</span>':'<span class="x">✗ failed</span>'}<br><span class="note">${r.path.length} ${r.path.length===1?'hash':'hashes'}</span></td><td><button data-chr="${esc(r.x.ref)}">Receipt</button></td></tr>`).join(''):'<tr><td colspan="7" class="note">No certificates on the chain yet. Prepare an uncertified draft above.</td></tr>')+'</tbody>';
   const r=L.find(q=>q.x.ref===CHRC);$('chRc').hidden=!r;if(r){$('chRcT').textContent=receiptText(r)}}
 
 const TXL={REG:'Registration',LCFG:'Ledger settings',STEP:'csch/sech ledger',EVID:'Evidence',VERIFY:'Verification',MINT:'WVU mint',VOID:'Void'};
@@ -1748,22 +1767,22 @@ function txLine(x){if(x.type==='LCFG')return`Shared ledger settings: z₀ ${x.z0
   if(x.type==='STEP')return`${esc(x.who)} · steps ${x.s0}→${x.s1} · Σcsch ξ ${x.xi.toFixed(6)} vs coth closed form ${x.cp.toFixed(6)} ${Math.abs(x.xi-x.cp)<1e-9?'✓':'✗'} · Σsech η ${x.eta.toFixed(6)} vs tanh closed form ${x.co.toFixed(6)} ${Math.abs(x.eta-x.co)<1e-9?'✓':'✗'}`;
   if(x.type==='EVID')return`${esc(CLS[x.cls]||x.cls)} for ${esc(x.who)} · ${ugx(x.ugx)}${x.qty?' · '+nf(x.qty)+' units':''}`;if(x.type==='VERIFY')return`Evidence ${esc(x.ref)} ${x.ok?'verified':'rejected'}`;
   if(x.type==='MINT')return`${esc(x.ref)} · ${nf(x.wvu)} WVU (${ugx(x.ugx)}) to ${esc(x.who)} · ${esc(x.task)} · certificate ${esc(String(x.cert||'').slice(0,10))}`;return`${esc(x.ref)} voided · −${nf(x.wvu)} WVU from ${esc(x.who)}`}
-async function renderChain(){if(!$('chRo'))return;const C=await buildChain();if(!C)return;const B=C.blocks,tip=B[B.length-1],ok=C.ok;
+async function renderChain(){if(!$('chRo'))return;const C=await buildChain();if(!C){$('chRo').textContent='Registry unavailable: '+(CHERROR||'verification pending');$('chChk').innerHTML='';['chBlk','chMint','chCert','chReg'].forEach(id=>$(id).innerHTML='');$('chRc').hidden=true;$('chSeal').disabled=true;return}const B=C.blocks,tip=B[B.length-1],ok=C.ok;
   $('chRo').innerHTML=[[B.length,'Blocks, genesis included'],[C.T.length+1,'Transactions'],[tip.hash.slice(0,12)+'…','Tip hash'],[nf(tip.state.wvu,2),'WVU live on the chain'],[tip.state.xi.toFixed(6),'Σ csch, process ξ'],[tip.state.eta.toFixed(6),'Σ sech, outcome η'],[Object.keys(C.H).length,'Registered holders'],[ok?'✓ valid':'✗ check below','Chain verification']].map(([b,s])=>`<div><b>${esc(String(b))}</b><span>${esc(s)}</span></div>`).join('');
-  $('chChk').innerHTML=[[C.linkOK,'Every block links to the hash of the block before it'],[C.telOK,`All ${C.steps} csch/sech entries close: Σcsch = coth z_a − coth z_b and Σsech = tanh z_b − tanh z_a`],[C.taskOK,'Each task\'s entries add up to its whole ledger from step 0 (telescoping closure)'],[C.wvuOK,`WVU on the chain (${nf(C.S.wvu,2)}) equals live certificates (${nf(C.live,2)})`],[C.sealOK,C.sealN?`${C.sealN} sealed blocks re-verified: transaction hashes, Merkle roots, links and block hashes`:'No blocks sealed yet: the whole chain is rebuilt from the records']].map(([o,l])=>`<li><span class="${o?'y':'x'}">${o?'✓':'✗'}</span> ${l}</li>`).join('');
+  $('chChk').innerHTML=[[C.linkOK,'Every block links to the hash of the block before it'],[C.telOK,`All ${C.steps} csch/sech entries close: Σcsch = coth z_a − coth z_b and Σsech = tanh z_b − tanh z_a`],[C.taskOK,'Each task\'s entries add up to its whole ledger from step 0 (telescoping closure)'],[C.wvuOK,`WVU on the chain (${nf(C.S.wvu,2)}) equals live certificates (${nf(C.live,2)})`],[C.certOK,'Certificate hashes, serial order and mint/void counts agree'],[C.stateOK,'Running totals match replayed transactions'],[C.sealOK,C.sealN?`${C.sealN} sealed blocks re-verified: transaction hashes, Merkle roots, links and block hashes`:'No blocks sealed yet: the whole chain is rebuilt from the records']].map(([o,l])=>`<li><span class="${o?'y':'x'}">${o?'✓':'✗'}</span> ${l}</li>`).join('');
   const show=B.slice().reverse().slice(0,CHSHOW);
   $('chBlk').innerHTML='<thead><tr><th>Block</th><th>Date</th><th>Transactions</th><th>Σ ξ · Σ η · WVU</th><th>Merkle root</th><th>Hash · previous</th></tr></thead><tbody>'+show.map(b=>{const ty={};b.tx.forEach(x=>ty[x.type]=(ty[x.type]||0)+1);
     return`<tr data-blk="${b.i}" style="cursor:pointer"${CHOPEN===b.i?' class="sel"':''}><td class="r">#${b.i}</td><td>${b.d==='genesis'||b.d==='undated'?b.d:fd(b.d)}${b.sealed?'<br><span class="note">sealed</span>':''}</td><td>${Object.entries(ty).map(([k,v])=>`${v} ${TXL[k]}`).join(', ')}</td><td class="r mono">${b.state.xi.toFixed(4)} · ${b.state.eta.toFixed(4)} · ${nf(b.state.wvu,2)}</td><td class="mono">${b.root.slice(0,10)}</td><td class="mono">${b.hash.slice(0,10)}<br><span class="note">${b.prev.slice(0,10)}</span></td></tr>`+(CHOPEN===b.i?`<tr><td colspan="6"><ul class="chk">${b.tx.map(x=>`<li><b class="mono">${x.type}</b> ${x.late?'<span class="note">late or amended</span> ':''}${txLine(x)} <span class="note mono">${String(x.h).slice(0,10)}</span></li>`).join('')}</ul></td></tr>`:'')}).join('')+'</tbody>';
   $('chMore').hidden=B.length<=CHSHOW;
-  $('chSealN').textContent=(C.sealN?`Sealed through ${(d=>d==='genesis'||d==='undated'?d:fd(d))(C.blocks[C.sealN-1].d)} (${C.sealN} blocks, ${st.seal.by?'by '+st.seal.by+', ':''}${fd(String(st.seal.at).slice(0,10))}). `:'Nothing sealed yet. ')+(C.open?`${C.open} closed ${C.open===1?'day is':'days are'} waiting to be sealed. `:'Every closed day is sealed. ')+(C.late?`${C.late} late or amended ${C.late===1?'record is':'records are'} in today's block. `:'')+'Days close at midnight Kampala time (UTC+3).'+(canMint()?'':' Only editors can seal.');
-  $('chSeal').disabled=!canMint()||!C.open;
+  $('chSealN').textContent=(C.sealN?`Sealed through ${(d=>d==='genesis'||d==='undated'?d:fd(d))(C.blocks[C.sealN-1].d)} (${C.sealN} blocks, ${st.seal.by?'by '+st.seal.by+', ':''}${fd(String(st.seal.at).slice(0,10))}). `:'Nothing sealed yet. ')+(C.open?`${C.open} closed ${C.open===1?'day is':'days are'} waiting to be sealed. `:'Every closed day is sealed. ')+(C.late?`${C.late} late or amended ${C.late===1?'record is':'records are'} in today's block. `:'')+'Days close at midnight Kampala time (UTC+3).'+' Official sealing requires a trusted atomic service.';
+  $('chSeal').disabled=true;
   const hs=Object.values(C.H).sort((a,b)=>b.w-a.w);$('chReg').innerHTML='<thead><tr><th>Registry address</th><th>Holder</th><th>Certificates</th><th>WVU</th><th>UGX at mint</th></tr></thead><tbody>'+(hs.length?hs.map(h=>`<tr><td class="mono">${h.addr}</td><td>${esc(h.n)}</td><td class="r">${h.c}</td><td class="r">${nf(h.w)}</td><td class="r">${ugx(h.u)}</td></tr>`).join(''):'<tr><td colspan="5" class="note">No holders yet: an address is registered with a holder\'s first WVU certificate.</td></tr>')+'</tbody>';
   renderChainMint(C);if($('obChain'))renderStartLedger(C)}
 function renderStartLedger(C){const g=C.blocks[0],P=mobP();
   $('obChain').innerHTML=`<div class="ro">${[[g.hash.slice(0,16)+'…','Genesis block hash'],[g.d==='genesis'?'—':fd(g.d),'Registered'],[`z₀ ${P.z0} · step ${P.b} · N ${P.N}`,'Ledger opened with'],[C.blocks.length-1,'Blocks since registration']].map(([b,s])=>`<div><b>${esc(String(b))}</b><span>${esc(s)}</span></div>`).join('')}</div>`;
   const teams=[...new Set(st.tasks.map(t=>obTeamOf(t)||'No team'))];
   $('obLed').innerHTML='<thead><tr><th>Team or department</th><th>Tasks</th><th>Steps reached</th><th>Σ csch, process ξ</th><th>coth z₀ − coth zₙ</th><th>Σ sech, outcome η</th><th>tanh zₙ − tanh z₀</th><th>Closes</th><th>Share of outcome</th></tr></thead><tbody>'+teams.map(tm=>{const ts=st.tasks.filter(t=>(obTeamOf(t)||'No team')===tm);let sx=0,se=0,cp=0,co=0,stp=0,full=0;
-    ts.forEach(t=>{const L=mobTask(t);sx+=L.P.sx;se+=L.P.se;cp+=L.P.cp;co+=L.P.co;stp+=L.n;full+=L.F.co});const okc=Math.abs(sx-cp)<1e-9&&Math.abs(se-co)<1e-9;
+    ts.forEach(t=>{const L=mobTask(t);if(!L)return;sx+=L.P.sx;se+=L.P.se;cp+=L.P.cp;co+=L.P.co;stp+=L.n;full+=L.F.co});const okc=Math.abs(sx-cp)<1e-9&&Math.abs(se-co)<1e-9;
     return`<tr><td>${esc(tm)}</td><td class="r">${ts.length}</td><td class="r">${stp} of ${ts.length*P.N}</td><td class="r mono">${sx.toFixed(6)}</td><td class="r mono">${cp.toFixed(6)}</td><td class="r mono">${se.toFixed(6)}</td><td class="r mono">${co.toFixed(6)}</td><td>${okc?'<span class="y">✓</span>':'<span class="x">✗</span>'}</td><td class="r">${full?pct(co/full):'—'}</td></tr>`}).join('')+'</tbody>'}
 
 // ================= Switchboard (from the Worksurface Switchboard artifact), read from the platform's own tasks =================
@@ -1995,7 +2014,7 @@ $('obCreate').addEventListener('click',()=>{const rows=OB.work.filter(w=>w.on);i
   
   let id=Date.now();const made=rows.map(w=>{const t={id:id++,...obTask(w)};if(!t.tpl)delete t.tpl;st.tasks.push(t);logL(t,`Created from setup: ${w.kind==='new'?'new task':'routine β'} operation for ${w.team}`);return t});
   st.org={name:OB.name,isic:OB.isic,size:OB.size,total:OB.total,locf:OB.locf,district:OB.district,teams:OB.teams.map(m=>({...m})),at:new Date().toISOString()};
-  if(dbState==='live'&&canMint())liveSet('config/org',st.org);
+  if(dbState==='live'&&canAdmin())liveSet('config/org',st.org);
   const AL=obAlign(OB.replace);
   st.sel=made[0].id;obAlignMsg(AL);OB.work.forEach(w=>w.on=false);OB.replace=false;notify(`${made.length} tasks created from setup`,'status');toast(`${made.length} tasks created. Their operations steps are listed below; missing items are on each task.`);render()});
 $('obPlan').addEventListener('change',e=>{const c=e.target.closest('[data-obop]');if(!c)return;const[tid,x]=c.dataset.obop.split(':'),t=st.tasks.find(q=>String(q.id)===tid);if(!t)return;t.ops[+x].done=c.checked;logL(t,`Operations step ${+x+1} ${c.checked?'done':'reopened'}: ${t.ops[+x].s}`);render()});
@@ -2039,7 +2058,7 @@ function obAlign(rm){const gone=rm?st.tasks.filter(obIsSample).length:0;
   st.tasks.forEach(t=>{const unit=TPLS[t.tpl]?TPLS[t.tpl].unit:'unit',rate=calcRate(t);let r=C.rates.find(x=>String(x.name).toLowerCase()===t.name.toLowerCase());
     if(!r){C.rates.push({key:'r'+t.id,name:t.name,unit,rate});added++}else if(t.ops){r.rate=rate;r.unit=unit}});
   C.peg=+calcCfg().rates[1]||C.peg;let pub=false;
-  if(canMint()){C.publishedAt=new Date().toISOString();C.by=ME||'';if(dbState==='live')liveSet('config/wvu',C);else st.cfg=C;RD=null;pub=true}
+  if(canConfigure()){C.publishedAt=new Date().toISOString();C.by=ME||'';if(dbState==='live')liveSet('config/wvu',C);else st.cfg=C;RD=null;pub=true}
   if(!st.tasks.some(t=>t.id===st.sel)&&st.tasks.length)st.sel=st.tasks[0].id;MSC=obHasTeams()?'team':MSC;
   return{gone,teamed,added,pub,n:C.rates.length}}
 function obAlignMsg(A){notify(`Platform aligned: ${A.gone?A.gone+' sample tasks removed, ':''}${A.n} work value routines${A.pub?'':' drafted (an editor must publish them)'}`,'status')}
