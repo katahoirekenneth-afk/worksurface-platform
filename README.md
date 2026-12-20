@@ -33,3 +33,11 @@ Without the shared database, data stays in the browser (localStorage). As a Clau
 ## Related pages
 
 `related/` holds copies of the earlier standalone pages (Worksurface Desk, Work Value Calculator), kept in step with their artifacts. The platform's own files are `index.html` and `ladder-core.js` at the top.
+
+## Live site (GitHub Pages)
+
+https://katahoirekenneth-afk.github.io/worksurface-platform/
+
+Served from `main`, folder `/`. On GitHub Pages the platform runs in single-browser mode: each visitor's data is saved in their own browser. The shared team database works only inside the Claude artifact. Every push to `main` updates the live site within a minute or two.
+
+The earlier pages are at `related/worksurface-desk/` and `related/work-value-calculator/` under the same address.
