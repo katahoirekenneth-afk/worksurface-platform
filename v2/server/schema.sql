@@ -63,3 +63,27 @@ CREATE TRIGGER IF NOT EXISTS evidence_no_update BEFORE UPDATE ON evidence BEGIN 
 CREATE TRIGGER IF NOT EXISTS evidence_no_delete BEFORE DELETE ON evidence BEGIN SELECT RAISE(ABORT,'Evidence reference append only'); END;
 CREATE TRIGGER IF NOT EXISTS decisions_no_update BEFORE UPDATE ON decisions BEGIN SELECT RAISE(ABORT,'Review decision append only'); END;
 CREATE TRIGGER IF NOT EXISTS decisions_no_delete BEFORE DELETE ON decisions BEGIN SELECT RAISE(ABORT,'Review decision append only'); END;
+
+-- GUX work field: additive migration, no rewrite of existing teams or tasks.
+CREATE TABLE IF NOT EXISTS departments(
+  id TEXT PRIMARY KEY, org_id TEXT NOT NULL REFERENCES orgs(id), name TEXT NOT NULL,
+  created_at TEXT NOT NULL, UNIQUE(org_id,id), UNIQUE(org_id,name)
+) STRICT;
+CREATE TABLE IF NOT EXISTS department_teams(
+  org_id TEXT NOT NULL, team_id TEXT NOT NULL, department_id TEXT NOT NULL,
+  PRIMARY KEY(org_id,team_id),
+  FOREIGN KEY(org_id,team_id) REFERENCES teams(org_id,id),
+  FOREIGN KEY(org_id,department_id) REFERENCES departments(org_id,id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS field_measurements(
+  id TEXT PRIMARY KEY, org_id TEXT NOT NULL, task_id TEXT NOT NULL, actor_id TEXT NOT NULL,
+  axis TEXT NOT NULL CHECK(axis IN ('objective','scope','process','quality','time','capacity','resources','coordination','evidence','risk')),
+  version INTEGER NOT NULL CHECK(version>=1), day TEXT NOT NULL,
+  metric TEXT NOT NULL, plan REAL NOT NULL CHECK(plan>0), actual REAL NOT NULL CHECK(actual>=0),
+  unit TEXT NOT NULL, direction TEXT NOT NULL CHECK(direction IN ('higher','lower')),
+  reference TEXT NOT NULL, created_at TEXT NOT NULL,
+  FOREIGN KEY(org_id,task_id) REFERENCES tasks(org_id,id), FOREIGN KEY(org_id,actor_id) REFERENCES users(org_id,id)
+) STRICT;
+CREATE INDEX IF NOT EXISTS field_measurements_task ON field_measurements(org_id,task_id,version,axis);
+CREATE TRIGGER IF NOT EXISTS field_measurements_no_update BEFORE UPDATE ON field_measurements BEGIN SELECT RAISE(ABORT,'Work field measurement append only'); END;
+CREATE TRIGGER IF NOT EXISTS field_measurements_no_delete BEFORE DELETE ON field_measurements BEGIN SELECT RAISE(ABORT,'Work field measurement append only'); END;

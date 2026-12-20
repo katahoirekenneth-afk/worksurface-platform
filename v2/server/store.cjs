@@ -1,6 +1,6 @@
 'use strict';
 const {DatabaseSync}=require('node:sqlite'),fs=require('node:fs'),path=require('node:path');
-const S=require('./security.cjs'), D=require('../../dynamics-core.js'), I=require('../../integrity-core.js');
+const S=require('./security.cjs'), D=require('../../dynamics-core.js'), I=require('../../integrity-core.js'), W=require('../web/workfield.js');
 const {id,token,sha,fail,text,choice,number,email,slug,hashPassword,verifyPassword,canonical,now}=S;
 const roles=['owner','editor','viewer'], statuses=['Not started','In progress','Blocked','Done'];
 const STAGES=['Mission/Conception','Cash flow','Communication','Systems','Legal','Product','Outcome/Perception'];
@@ -69,7 +69,14 @@ function createStore(filename){
     const teams=all('SELECT * FROM teams WHERE org_id=? ORDER BY name',a.orgId),projects=all('SELECT * FROM projects WHERE org_id=? ORDER BY created_at',a.orgId),tasks=all('SELECT * FROM tasks WHERE org_id=? ORDER BY created_at',a.orgId).map(taskView);
     // Viewers/editors need names and roles, not other users' email addresses.
     const members=all('SELECT id,name,role,active FROM users WHERE org_id=? ORDER BY name',a.orgId);
-    return {org:org(a),user:a,teams,projects,tasks,members,audit:verifyAudit(a.orgId),stages:STAGES,ledger};
+    const departments=all('SELECT * FROM departments WHERE org_id=? ORDER BY name',a.orgId),departmentTeams=all('SELECT team_id,department_id FROM department_teams WHERE org_id=?',a.orgId);
+    const evidenceCounts=all('SELECT task_id,COUNT(*) AS count FROM evidence WHERE org_id=? GROUP BY task_id',a.orgId);
+    // Only latest comparison per axis at current task revision; previous measurements remain replayable through audit.
+    const fieldMeasurements=all(`SELECT id,task_id,axis,version,day,metric,plan,actual,unit,direction,reference,created_at FROM (
+       SELECT f.*,ROW_NUMBER() OVER(PARTITION BY f.task_id,f.axis ORDER BY f.day DESC,f.rowid DESC) AS rn
+       FROM field_measurements f JOIN tasks t ON t.org_id=f.org_id AND t.id=f.task_id AND t.version=f.version WHERE f.org_id=?
+    ) WHERE rn=1`,a.orgId);
+    return {org:org(a),user:a,teams,projects,tasks,members,departments,departmentTeams,evidenceCounts,fieldMeasurements,audit:verifyAudit(a.orgId),stages:STAGES,ledger};
   }
   function invite(a,input){
     owner(a);const mail=email(input.email),name=text(input.name,'name',100),role=choice(input.role,['editor','viewer'],'role'),key=token();
@@ -108,6 +115,31 @@ function createStore(filename){
   }
   function addTeam(a,input){editor(a);const name=text(input.name,'team name',100),purpose=optional(input.purpose,'purpose',500),tid=id();
     return tx(()=>{if(one('SELECT 1 FROM teams WHERE org_id=? AND name=?',a.orgId,name))throw fail(409,'Team already exists');run('INSERT INTO teams VALUES (?,?,?,?,?)',tid,a.orgId,name,purpose,now());audit(a.orgId,a.id,'team.created',tid,{name,purpose});return {id:tid}})}
+  function addDepartment(a,input){
+    editor(a);const name=text(input.name,'department name',100),did=id();
+    return tx(()=>{if(one('SELECT 1 FROM departments WHERE org_id=? AND name=?',a.orgId,name))throw fail(409,'Department already exists');
+      run('INSERT INTO departments VALUES (?,?,?,?)',did,a.orgId,name,now());audit(a.orgId,a.id,'department.created',did,{name});return {id:did}});
+  }
+  function assignDepartment(a,input){
+    editor(a);const tid=text(input.teamId,'team ID',36),did=input.departmentId||null;
+    return tx(()=>{team(a,tid);if(did&&!one('SELECT 1 FROM departments WHERE org_id=? AND id=?',a.orgId,did))throw fail(404,'Department not found');
+      const previous=one('SELECT department_id FROM department_teams WHERE org_id=? AND team_id=?',a.orgId,tid)?.department_id||null;
+      if(previous===did)return {teamId:tid,departmentId:did};
+      if(did)run('INSERT INTO department_teams VALUES (?,?,?) ON CONFLICT(org_id,team_id) DO UPDATE SET department_id=excluded.department_id',a.orgId,tid,did);
+      else run('DELETE FROM department_teams WHERE org_id=? AND team_id=?',a.orgId,tid);
+      audit(a.orgId,a.id,'department.team-assigned',tid,{before:previous,after:did});return {teamId:tid,departmentId:did}});
+  }
+  function recordField(a,tid,input){
+    editor(a);return tx(()=>{
+      const t=getTask(a,tid),version=number(input.version,'task revision',1,1e9);
+      if(t.version!==version)throw fail(409,'Task changed; reload before recording a field comparison');
+      const axis=choice(input.axis,W.AXES.map(x=>x[0]).filter(x=>x!=='output'),'dimension');
+      const m={id:id(),taskId:tid,axis,version,day:safeDay(input.day),metric:text(input.metric,'measurement definition',160),plan:number(input.plan,'planned value',.000001,1e9,false),actual:number(input.actual,'observed value',0,1e9,false),unit:text(input.unit,'unit',80),direction:choice(input.direction,['higher','lower'],'direction'),reference:text(input.reference,'evidence reference',500)};
+      if(m.day>W.kampalaDay()||!W.validMeasurement(m))throw fail(400,'Invalid or future measurement');
+      run('INSERT INTO field_measurements VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',m.id,a.orgId,tid,a.id,axis,version,m.day,m.metric,m.plan,m.actual,m.unit,m.direction,m.reference,now());
+      audit(a.orgId,a.id,'workfield.measurement-recorded',tid,m);return m;
+    });
+  }
   function addProject(a,input){editor(a);const name=text(input.name,'project',120),objective=text(input.objective,'objective',1000),tid=team(a,input.teamId||null),pid=id();
     return tx(()=>{run('INSERT INTO projects VALUES (?,?,?,?,?,?)',pid,a.orgId,name,objective,tid,now());audit(a.orgId,a.id,'project.created',pid,{name,objective,teamId:tid});return {id:pid}})}
   function addTask(a,input){
@@ -161,7 +193,7 @@ function createStore(filename){
     });
   }
   function auditView(a){return {check:verifyAudit(a.orgId),records:all('SELECT seq,ts,actor,action,entity,prev,hash FROM audit WHERE org_id=? ORDER BY seq DESC LIMIT 100',a.orgId)}}
-  return {db,provision,login,authenticate,logout,overview,invite,accept,memberStatus,addTeam,addProject,addTask,patchTask,record,addEvidence,details,analytics,decide,auditView,
+  return {db,provision,login,authenticate,logout,overview,invite,accept,memberStatus,addTeam,addDepartment,assignDepartment,recordField,addProject,addTask,patchTask,record,addEvidence,details,analytics,decide,auditView,
     assistantAudit:(a,tid,provider)=>tx(()=>audit(a.orgId,a.id,'assistant.request',tid,{provider})),close:()=>db.close()};
 }
 module.exports={createStore,STAGES,ledger};

@@ -1,0 +1,29 @@
+/* Shared GUX work-field presentation: all colors inherit semantic theme tokens. */
+[hidden]{display:none!important}
+.gux-theme{min-height:44px;max-width:100%;font-size:14px}
+.wf-panel{container-type:inline-size;margin-top:16px;padding:clamp(12px,2vw,20px);border:1px solid var(--line);border-radius:16px;background:var(--panel,var(--card))}
+.wf-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.wf-head h2{margin:0 0 4px;font-size:clamp(20px,3vw,25px)}
+.wf-chip{padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px}
+.wf-note{color:var(--mute,var(--muted));font-size:13px;margin:6px 0;overflow-wrap:anywhere}
+.wf-warning{color:var(--warn,var(--amber));font-size:14px}
+.wf-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px;margin:12px 0}
+.wf-inputs label{display:grid;gap:5px;font-size:13px}
+.wf-inputs select{width:100%;min-width:0}
+.wf-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@container (max-width:650px){.wf-body{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.wf-body{grid-template-columns:minmax(0,1fr)}}
+.wf-chart{display:block;width:100%;max-width:460px;margin:auto;overflow:visible}
+.wf-grid{stroke:var(--line);stroke-width:1}
+.wf-label{fill:var(--ink,var(--text));font-size:10.5px}
+.wf-plan{stroke:var(--wf-plan,#00a4c9);stroke-width:1.6;stroke-dasharray:5 4;fill:none}
+.wf-observed{stroke:var(--wf-observed,#ff4f00);stroke-width:2;fill:none}
+.wf-observed.closed{fill:var(--wf-observed,#ff4f00);fill-opacity:.12}
+.wf-dot{fill:var(--wf-observed,#ff4f00)}
+.wf-legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:12px}
+.wf-observed-key::before,.wf-plan-key::before{content:"";display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:5px;background:var(--wf-observed,#ff4f00)}
+.wf-plan-key::before{background:var(--wf-plan,#00a4c9)}
+.wf-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:12px;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.wf-row small{display:block;color:var(--mute,var(--muted));font-size:12px}
+.wf-value{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.wf-row:last-child{border-bottom:0}

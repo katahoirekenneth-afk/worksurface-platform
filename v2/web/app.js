@@ -2,6 +2,8 @@
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sectors=['Frame','Observe','Locate','Discover','Measure','Analyze','Solve','Prepare'];
 const desc=['Define organization, objective and ownership.','Capture process and evidence references.','Locate work items, stages and responsibilities.','Identify blockers, gaps and uncertainty.','Compare output counts with the independent plan.','Review stage flows and tensor evidence.','Request grounded, non-binding action proposals.','Preserve a human review decision and audit trail.'];
+const modules=['Setup','Process','Tasks','Scope','Measure','Network','Assistant','Review'];
+const fieldState={scope:'task'};
 const stages=['Mission/Conception','Cash flow','Communication','Systems','Legal','Product','Outcome/Perception'];
 let ws=null,csrf='',focus=null,phase=0,details=null,analysis=null,answer=null,authMode='login',busy=false,epoch=0,authEpoch=0;
 const editable=()=>ws&&ws.user.role!=='viewer';
@@ -41,7 +43,7 @@ function authFields(){
     field('email','Email','email','','required autocomplete="username"')+pw+
     (authMode==='setup'?field('setupToken','Server setup token','password','','required autocomplete="off"')+'<p class="note">One-time initialization requires the server operator’s setup token.</p>':'');
 }
-function showAuth(){authEpoch++;ws=null;csrf='';focus=null;details=null;analysis=null;answer=null;phase=0;for(const id of ['detail','queue','summary','orgName','orgMeta','identity','focusTitle','focusBasis','progressText','basis','checkpoint','message'])$(id).textContent='';$('workspace').hidden=true;$('account').hidden=true;$('auth').hidden=false;authFields()}
+function showAuth(){authEpoch++;ws=null;csrf='';focus=null;details=null;analysis=null;answer=null;phase=0;for(const id of ['detail','queue','summary','orgName','orgMeta','identity','focusTitle','focusBasis','progressText','basis','checkpoint','message','enterpriseWorkField','moduleContext'])$(id).textContent='';$('enterpriseWorkField').hidden=true;fieldState.scope='task';fieldState.id='';$('workspace').hidden=true;$('account').hidden=true;$('auth').hidden=false;authFields()}
 async function refresh({preferred=focus}={}){
   const seq=++epoch,session=authEpoch;
   const next=await api('/workspace');if(seq!==epoch||session!==authEpoch)return;
@@ -53,7 +55,7 @@ async function refresh({preferred=focus}={}){
 }
 async function focusTask(id){
   if(!ws?.tasks.some(t=>t.id===id))return;
-  const seq=++epoch,session=authEpoch;focus=id;details=null;analysis=null;answer=null;render();
+  const seq=++epoch,session=authEpoch;focus=id;fieldState.scope='task';fieldState.id=id;details=null;analysis=null;answer=null;render();
   try{const d=await api('/tasks/'+id);if(seq!==epoch||session!==authEpoch)return;details=d;const idx=ws.tasks.findIndex(t=>t.id===id);if(idx>=0)ws.tasks[idx]=d.task;render()}catch(e){if(seq===epoch)notify(e.message)}
 }
 function sector(i,{scroll=true}={}){phase=(i+8)%8;render();if(scroll&&window.innerWidth<=700)$('detailPanel').scrollIntoView({block:'start',behavior:'instant'})}
@@ -71,7 +73,19 @@ function render(){
   $('checkpoint').innerHTML='<strong>'+esc(mark)+'</strong><p>'+esc(!ws.audit.valid?'Stop and inspect the audit chain.':blocked(t)?'Resolve blockers before review.':t?'Current action: '+desc[phase]:'Create a team/project and define the first task.')+'</p>';
   $('basis').textContent=(t?'Project: '+(project?.name||'—')+' · Owner: '+(member?.name||'Unassigned')+' · ':'')+'Evidence: '+(details?.evidence.length??'—')+' references (unverified) · '+(ws.audit.valid?'Audit chain locally consistent':'Audit chain invalid')+' · '+ws.audit.count+' entries';
   $('nextView').textContent=sectors[(phase+1)%8]+(phase===7?' · return to Alpha':'');$('next').textContent=phase===7?'Next Alpha':'Next sector';
+  $('moduleTitle').textContent=modules[phase]+' · '+sectors[phase];$('moduleContext').textContent=t?t.name+' · step '+t.step+' / 105':ws.org.name;
+  document.querySelectorAll('.mode-rail [data-sector]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.sector)===phase)));
   renderDetail();
+}
+function fieldRows(){
+ const projects=new Map(ws.projects.map(p=>[p.id,p])),teams=new Map(ws.teams.map(t=>[t.id,t])),departments=new Map((ws.departments||[]).map(d=>[d.id,d])),links=new Map((ws.departmentTeams||[]).map(d=>[d.team_id,d.department_id])),refs=new Map((ws.evidenceCounts||[]).map(r=>[r.task_id,r.count])),records=new Map();
+ for(const r of ws.fieldMeasurements||[]){if(!records.has(r.task_id))records.set(r.task_id,[]);records.get(r.task_id).push(r)}
+ return ws.tasks.map(t=>{const p=projects.get(t.project_id),team=teams.get(p?.team_id),dept=departments.get(links.get(team?.id));return {...t,projectId:p?.id,projectName:p?.name,projectObjective:p?.objective,teamId:team?.id,teamName:team?.name,departmentId:dept?.id,departmentName:dept?.name,objectiveId:t.goal?.trim(),objectiveName:t.goal?.trim(),evidenceCount:refs.get(t.id)||0,measurements:records.get(t.id)||[]}})
+}
+function renderField(){
+ const h=$('enterpriseWorkField');h.hidden=phase!==4;
+ if(h.hidden)return;
+ WorksurfaceField.render(h,fieldRows(),fieldState,{focusId:focus,departmentNote:'Departments include only teams explicitly mapped in Setup; unassigned work is not attributed.'});
 }
 function renderQueue(){
   const pid=$('projectFilter').value,rows=ws.tasks.filter(t=>!pid||t.project_id===pid);
@@ -83,6 +97,9 @@ function renderDetail(){
   if(phase===0){
     h+='<h3>Teams</h3>'+items(ws.teams.map(x=>item(x.name,x.purpose||'No purpose recorded')));
     if(ed)h+=form('team',field('name','Team name','text','','required maxlength="100"')+field('purpose','Team purpose','text','','maxlength="500"'),'Add team');
+    h+='<div class="divider"></div><h3>Departments</h3>'+items((ws.departments||[]).map(x=>item(x.name,(ws.departmentTeams||[]).filter(r=>r.department_id===x.id).map(r=>ws.teams.find(t=>t.id===r.team_id)?.name).filter(Boolean).join(', ')||'No assigned teams')));
+    if(ed)h+=form('department',field('name','Department name','text','','required maxlength="100"'),'Add department');
+    if(ed&&ws.teams.length&&(ws.departments||[]).length)h+=form('departmentTeam',select('teamId','Team',ws.teams.map(t=>[t.id,t.name]),'')+select('departmentId','Department',[['','Unassigned'],...ws.departments.map(d=>[d.id,d.name])],''),'Assign team to department');
     h+='<div class="divider"></div><h3>Projects</h3>'+items(ws.projects.map(x=>item(x.name,x.objective)));
     if(ed)h+=form('project',field('name','Project name','text','','required maxlength="120"')+select('teamId','Team',[['','No team'],...ws.teams.map(x=>[x.id,x.name])],'')+area('objective','Intended outcome','',true),'Create project');
     h+='<div class="divider"></div><h3>Team members</h3>'+items(ws.members.map(x=>item(x.name,x.role+(x.active?' · active':' · disabled'),ws.user.role==='owner'&&ed&&x.role!=='owner'?'<button class="quiet" data-member="'+esc(x.id)+'" data-enable="'+(!x.active)+'">'+(x.active?'Disable access':'Restore access')+'</button>':'')));
@@ -105,6 +122,12 @@ function renderDetail(){
     h+='<div class="stats">'+metric(fmt(t.done)+' / '+fmt(t.target),'Recorded '+t.unit)+metric(t.step,'Ladder coordinate')+'</div>';
     if(phase===3)h+=items(t.missing.map(m=>item('Missing item',m)))+'<p class="note">A blocker is a condition on work, not a judgment of a worker.</p>';
     if(ed)h+=form('updateTask',select('status','Status',['Not started','In progress','Blocked','Done'].map(x=>[x,x]),t.status)+select('stage','Stage',stages.map((x,i)=>[i,x]),t.stage)+field('done','Completed quantity','number',t.done,'required min="0" max="1000000000" step="any"')+select('ownerId','Responsible member',[['','Unassigned'],...ws.members.filter(m=>m.active).map(m=>[m.id,m.name])],t.owner_id||'')+area('missing','Missing items (one per line)',t.missing.join('\n'))+area('reason','Reason for update (required)','',true),'Save task update');
+    if(phase===4&&ed)h+='<div class="divider"></div><h3>Record work-field comparison</h3><p class="note">Declare an independent plan and measurement, in the same unit; lower or higher must be better. Reported comparisons attach to the current task revision and audit history. They are not verified. Output comes only from the work record.</p>'+form('fieldMeasurement',
+      select('axis','Dimension',WorksurfaceField.AXES.filter(x=>x[0]!=='output').map(x=>[x[0],x[1]]),'quality')+
+      field('day','Kampala observation day','date',date(),'required max="'+date()+'"')+
+      field('metric','Measurement definition','text','','required maxlength="160"')+field('unit','Unit','text','','required maxlength="80"')+
+      field('plan','Planned value','number','','required min=".000001" max="1000000000" step="any"')+field('actual','Observed value','number','','required min="0" max="1000000000" step="any"')+
+      select('direction','Favorable direction',[['higher','Higher is better'],['lower','Lower is better']],'higher')+field('reference','Evidence reference','text','','required maxlength="500"'),'Record comparison');
     h+='<p class="note">Progress and event observations remain separate. Done requires final stage, enough recorded output and no missing items. WVU certification stays disabled.</p>';
   }else if(phase===5){
     h+='<p class="note">Server computes the existing Dynamics engine using published pilot defaults z₀=0.5, β=0.05, N=105. Enter independent K for the covered days; unknown values remain unavailable.</p>';
@@ -120,7 +143,7 @@ function renderDetail(){
     if(ed)h+=form('decision',select('decision','Review decision',[['hold','Hold'],['restructure','Restructure'],['ready-for-review','Ready for review']],'hold')+area('reason','Human decision reason','',true),'Preserve decision');
     h+='<h3>Prior decisions</h3>'+items(d.decisions.map(x=>item(x.decision,x.reason+' · task rev '+x.task_version+' · '+dd(x.created_at))))+'<div class="divider"></div><h3>Audit trail</h3><p class="note">Hash consistency is not identity or correctness proof. No external anchor.</p><button id="auditButton" class="quiet">Inspect recorded hashes</button><div id="auditResults"></div><button data-sector="0" class="quiet">Return to Alpha</button>';
   }
-  $('detail').innerHTML=h;
+  $('detail').innerHTML=h;renderField();
 }
 function analyticsHtml(a){
   const g=a.gauges,n=a.network;
@@ -144,6 +167,9 @@ async function handleForm(f){
     let result,preferred=focus;
     switch(key){
       case 'team':result=await api('/teams','POST',v);break;
+      case 'department':result=await api('/departments','POST',v);break;
+      case 'departmentTeam':result=await api('/department-teams','POST',v);break;
+      case 'fieldMeasurement':result=await api('/tasks/'+t.id+'/field','POST',{...v,version:t.version,plan:Number(v.plan),actual:Number(v.actual)});break;
       case 'project':result=await api('/projects','POST',v);break;
       case 'invite':
         result=await api('/invite','POST',v);
@@ -184,6 +210,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.sector!==undefined){sector(Number(b.dataset.sector));return}
   if(b.dataset.task){focusTask(b.dataset.task);return}
   if(b.dataset.member){if(busy)return;busy=true;b.disabled=true;try{await api('/members/'+b.dataset.member+'/status','POST',{active:b.dataset.enable==='true'});await refresh();notify('Member access changed. Existing disabled sessions revoked.',true)}catch(err){notify(err.message)}finally{busy=false;b.disabled=false}return}
+  if(b.id==='hubReturn'){$('octohead').scrollIntoView({block:'center',behavior:'auto'});document.querySelector('.sector.active')?.focus({preventScroll:true});return}
   if(b.id==='next'){sector(phase+1);return}
   if(b.id==='previous'){sector(phase-1);return}
   if(b.id==='refresh'){try{await refresh();notify('Workspace refreshed.',true)}catch(err){if(err.status===401)showAuth();else notify(err.message)}return}

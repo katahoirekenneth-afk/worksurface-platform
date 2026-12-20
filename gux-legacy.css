@@ -1,0 +1,31 @@
+/* Theme tokens and the six-zone GUX shell; the existing work panes are unchanged. */
+:root[data-theme=light]{color-scheme:light;--bg:#e9eaec;--panel:#fff;--ink:#111214;--mute:#5b6068;--line:#cfd2d6;--acc:#ff4f00;--ok:#18794e;--warn:#875100;--bad:#ac2a13;--gux-active:#ffede4;--wf-plan:#007c99;--wf-observed:#c43d00}
+:root[data-theme=dark]{color-scheme:dark;--bg:#05070c;--panel:#101522;--ink:#eaf1ff;--mute:#a0aec3;--line:#334155;--acc:#00d1ff;--ok:#34d399;--warn:#f59e0b;--bad:#ff987d;--gux-active:#123a4e;--wf-plan:#00d1ff;--wf-observed:#ff903d}
+button.pri,.bell b{color:#111214}
+.gux-theme-label{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:13px}
+.gux-theme{max-width:170px}
+header.band .top{align-items:flex-start}
+.gux-hub{margin-top:16px}
+.gux-hub-head,.gux-mode{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.gux-hub-head h2{margin-bottom:3px}
+.gux-modules{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:18px;margin-top:12px}
+.gux-orbit{position:relative;width:min(100%,400px);aspect-ratio:1;margin:auto;isolation:isolate}
+.gux-circle{position:absolute;inset:8%;border:1px dashed var(--line);border-radius:50%}
+.gux-h{position:absolute;inset:33%;border:1px solid var(--acc);border-radius:50%;background:var(--gux-active);display:grid;align-content:center;justify-items:center;text-align:center;padding:7px;overflow:hidden}
+.gux-h b{font-size:27px;color:var(--ink);line-height:1.1}
+.gux-h span{font-size:clamp(11px,1.5vw,14px);line-height:1.2;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.gux-h small{font-size:11px;color:var(--mute)}
+.gux-petal{position:absolute;transform:translate(-50%,-50%);width:25%;min-height:48px;aspect-ratio:1.15;display:grid;place-content:center;padding:3px;font-size:clamp(11px,1.6vw,14px);text-align:center;border-radius:13px}
+.petal-0{left:50%;top:12%}.petal-1{left:77%;top:23%}.petal-2{left:88%;top:50%}.petal-3{left:77%;top:77%}.petal-4{left:50%;top:88%}.petal-5{left:23%;top:77%}.petal-6{left:12%;top:50%}.petal-7{left:23%;top:23%}
+[data-gux-group][aria-pressed=true]{border-color:var(--acc);background:var(--gux-active);font-weight:650}
+.gux-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gux-list button{text-align:left;display:grid;gap:2px;align-content:center;padding:9px;font-size:14px}
+.gux-list small,.gux-mode small{display:block;color:var(--mute);font-size:12px}
+.gux-mode{margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.tabs{margin-top:8px}
+.gux-decision{position:sticky;bottom:0;z-index:12;max-width:1240px;margin:auto;padding:10px max(4vw,14px) max(10px,env(safe-area-inset-bottom));background:var(--panel);border:1px solid var(--line);box-shadow:0 -4px 18px #0001;display:flex;align-items:center;gap:8px}
+.gux-decision>div{flex:1;min-width:0}.gux-decision small{display:block;color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+.gux-decision button{font-size:14px;flex:none}
+main{padding-bottom:20px}
+@media(max-width:700px){.gux-modules{grid-template-columns:minmax(0,1fr)}.gux-orbit{max-width:340px}.gux-decision{flex-wrap:wrap}.gux-decision>div{flex-basis:100%}.gux-decision button{flex:1}.gux-hub{padding:12px}.gux-list{gap:6px}header.band .top>div:last-child{flex-wrap:wrap}}
+.gux-petal{width:23%}
