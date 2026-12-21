@@ -19,7 +19,7 @@ const files=new Map([['/','index.html'],['/framework-contract.js','framework-con
     step36:{expected:{value:40,unit:'crates',reference:'plan:001'},observed:{value:36,unit:'crates',references:['count:001']},windowStart:'2026-12-21',windowEnd:'2026-12-21',uncertaintyMethod:'complete count',allowNegativeGain:true,provenanceSeparated:true}
    }));
    assert.deepEqual([contract.step12.status,contract.step16.status,contract.step36.status],['pass','pass','pass']);assert.equal(contract.step36.gain,-4);
-   await page.locator('#guxHub .gux-petal[data-gux-group=measure]').click();await page.locator('[data-tab=field]').click();
+   const measure=page.locator('#guxHub .gux-petal[data-gux-group=measure]');if(!await measure.isVisible())await page.locator('#guxToggle').click();await measure.click();await page.locator('[data-tab=field]').click();
    const field=await page.locator('#legacyWorkField').textContent();assert.match(field,/Non-sample dispatch regression/);assert.doesNotMatch(field,/Illustrative sample records/);assert.match(field,/provisional/i);
    await page.locator('#guxAll').click();await page.locator('[data-tab=dynamics]').click();await page.locator('#dySource').selectOption('reported');
    assert.equal(await page.locator('#dyAdd').isDisabled(),false,'real record permits referenced reported observations');
