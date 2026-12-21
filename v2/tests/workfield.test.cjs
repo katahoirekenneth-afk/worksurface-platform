@@ -53,7 +53,7 @@ test('department links and comparison writes are isolated, audited, versioned, a
 test('HTTP exposes GUX assets and authenticates new mutation routes',async()=>{
  const {createApp}=require('../server/http.cjs'),app=createApp();try{
  await new Promise(r=>app.server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+app.server.address().port;
- for(const f of ['workfield.js','gux.css','theme.js']){const r=await fetch(origin+'/v2/'+f);assert.equal(r.status,200);assert.match(r.headers.get('content-security-policy'),/script-src 'self'/)}
+ for(const f of ['framework-contract.js','workfield.js','gux.css','theme.js']){const r=await fetch(origin+'/v2/'+f);assert.equal(r.status,200);assert.match(r.headers.get('content-security-policy'),/script-src 'self'/)}
  const A=make(app.store,'httpfield');
  const login=await fetch(origin+'/api/v2/login',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({slug:'httpfield',email:'owner@httpfield.test',password:pwd})});
  const csrf=(await login.json()).csrf,cookie=login.headers.get('set-cookie').split(';')[0];
