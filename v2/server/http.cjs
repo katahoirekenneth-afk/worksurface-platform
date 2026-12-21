@@ -3,7 +3,7 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {createStore}=require('./store.cjs'),{createAssistant}=require('./assistant.cjs');
 const {fail,safeEqual}=require('./security.cjs');
 const root=path.resolve(__dirname,'../web');
-const assets=new Map([['/v2/','index.html'],['/v2/index.html','index.html'],['/v2/styles.css','styles.css'],['/v2/app.js','app.js'],['/v2/workfield.js','workfield.js'],['/v2/theme.js','theme.js'],['/v2/gux.css','gux.css']]);
+const assets=new Map([['/v2/','index.html'],['/v2/index.html','index.html'],['/v2/styles.css','styles.css'],['/v2/app.js','app.js'],['/v2/framework-contract.js','../../framework-contract.js'],['/v2/workfield.js','workfield.js'],['/v2/theme.js','theme.js'],['/v2/gux.css','gux.css']]);
 const cookieKey='ws_v2_session';
 function readCookie(req){
   const all=(req.headers.cookie||'').split(';').map(x=>x.trim()).filter(x=>x.startsWith(cookieKey+'='));
