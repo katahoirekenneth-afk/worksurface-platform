@@ -1,7 +1,7 @@
 /* Work field v1: descriptive, evidence-aware task diagnostics; never authorizes work. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.WorksurfaceField=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const VERSION='REI-WF-1.0';
+const VERSION='REI-WF-1.1';
 const AXES=[
  ['objective','Objective','Evidence of alignment with an explicitly defined outcome'],
  ['scope','Scope','Recorded requirements and unresolved items'],
@@ -87,7 +87,7 @@ function render(host,tasks,state={}, {focusId=null,showSource=false,departmentNo
  const eligible=tasks.filter(t=>showSource?(state.source==='sample'?t.sample===true:t.sample!==true):t.sample!==true), cs=choices(eligible,state.scope);
  if(!cs.some(([k])=>k===String(state.id??'')))state.id=state.scope==='task'&&cs.some(([k])=>k===String(focusId))?String(focusId):cs[0]?.[0]??'';
  const selection=fields(eligible,state.scope,state.id),rows=aggregate(selection,asOf);
- host.innerHTML='<div class="wf-head"><div><h2>11 dimensions · Work field</h2><p class="wf-note">'+VERSION+' · ASSISTANT PROPOSAL · '+esc(asOf.split('-').reverse().join('/'))+'</p></div><span class="wf-chip">'+selection.length+' task'+(selection.length===1?'':'s')+'</span></div>'+
+ host.innerHTML='<div class="wf-head"><div><h2>11 dimensions · Work field</h2><p class="wf-note">'+VERSION+' · USER FRAMEWORK — PROVISIONAL · diagnostic only · '+esc(asOf.split('-').reverse().join('/'))+'</p></div><span class="wf-chip">'+selection.length+' task'+(selection.length===1?'':'s')+'</span></div>'+
  '<div class="wf-inputs">'+(showSource?'<label>Data basis<select data-wf="source">'+options([['reported','Workspace records (unverified)'],['sample','Illustrative sample tasks']],state.source)+'</select></label>':'')+
  '<label>Work field<select data-wf="scope">'+options([['task','Task'],['project','Project'],['team','Team'],['department','Department'],['org','Organization'],['objective','Shared objective']],state.scope)+'</select></label><label>Selected field<select data-wf="id"'+(cs.length?'':' disabled')+'>'+options(cs.length?cs:[['','No recorded field']],state.id)+'</select></label></div>'+
  (showSource&&state.source==='sample'?'<p class="wf-warning">Illustrative sample records only. Not an organization measurement.</p>':'')+
