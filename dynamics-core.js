@@ -1,9 +1,12 @@
 // Worksurface dynamics v1: deterministic, read-only analytics. Not an issuance or verification engine.
 (function(root, factory) {
-  const api = factory(typeof module === 'object' && module.exports ? require('./integrity-core.js') : root.WorksurfaceIntegrity);
+  const api = factory(
+    typeof module === 'object' && module.exports ? require('./integrity-core.js') : root.WorksurfaceIntegrity,
+    typeof module === 'object' && module.exports ? require('./framework-contract.js') : root.WorksurfaceFramework
+  );
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.WorksurfaceDynamics = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function(SI) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function(SI, KF) {
   'use strict';
   const VERSION = 1, STAGES = 7;
   const KINDS = ['work','rework','handoff','delay','output','coverage'];
@@ -123,8 +126,10 @@
     const out=F.map(row=>sum(row)), incoming=F.map((_,j)=>sum(F.map(row=>row[j])));
     const flow=F.map((row,i)=>row.map(n=>out[i]?n/out[i]:null));
     return {F,flow,incoming,out,balance:incoming.map((v,i)=>v-out[i]),transfers,backward,
-      rhoBack:transfers?backward/transfers:null,L,G,B,measured,timed,total,channels:[...CHANNELS]};
+      rhoBack:transfers?backward/transfers:null,L,G,B,measured,timed,total,channels:[...CHANNELS],
+      classification:'USER FRAMEWORK — PROVISIONAL',canonical:false,authorizesAction:false,
+      checkpointContract:KF?.VERSION||null};
   }
   return Object.freeze({VERSION,STAGES,KINDS:Object.freeze(KINDS),SOURCES:Object.freeze(SOURCES),MAX_EVENTS,
-    validDay,kampalaDay,validateEvent,validateLog,append,scope,dailyCounts,dispersion,gauges,network});
+    validDay,kampalaDay,validateEvent,validateLog,append,scope,dailyCounts,dispersion,gauges,network,checkpoints:KF?.evaluate||null});
 });

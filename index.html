@@ -757,6 +757,7 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
 
 <script src="ladder-core.js"></script>
 <script src="integrity-core.js"></script>
+<script src="framework-contract.js"></script>
 <script src="dynamics-core.js"></script>
 <script src="v2/web/workfield.js"></script>
 <script src="gux-legacy.js"></script>
@@ -2281,7 +2282,7 @@ function dyAnalyze(){
     const k=net.channels.indexOf($('dySlice').value),key=$('dyTensor').value,values=net[key].map(row=>row.map(cell=>cell[k]));
     const obs=key==='L'?null:net.measured.map(row=>row.map(cell=>cell[k]));
     dyMatrix($('dyTensorTable'),values,{observed:obs,counts:net.L.map(row=>row.map(cell=>cell[k])),integer:key==='L'});
-    $('dyTensorInfo').textContent=net.total+' recorded event(s) in network scope; '+net.timed+' have duration observations. “—” means no duration observation in that cell. B includes only delay/rework time; other observed kinds contribute zero.';
+    $('dyTensorInfo').textContent=net.total+' recorded event(s) in network scope; '+net.timed+' have duration observations. USER FRAMEWORK — PROVISIONAL; diagnostic only; never canonical or action-authorizing. “—” means no duration observation in that cell. B includes only delay/rework time; other observed kinds contribute zero.';
     $('dyRegisterInfo').textContent=netEvents.length+' record(s) in scope; newest recorded entries first (up to 100 shown). JSON includes the full selected scope. Records are local drafts, not independently verified.';
     $('dyRegister').innerHTML='<thead><tr><th>Date</th><th>Task / kind</th><th>Stage</th><th>Minutes</th><th>Output</th><th>Source reference / note</th></tr></thead><tbody>'+
       netEvents.slice(-100).reverse().map(e=>'<tr><td>'+esc(e.day.split('-').reverse().join('/'))+'</td><td>'+esc(e.taskName+' · '+e.kind)+'</td><td>'+esc((e.from+1)+(e.from!==e.to?' → '+(e.to+1):''))+'</td><td>'+esc(e.minutes===null?'—':e.minutes)+'</td><td>'+esc(e.quantity===null?'—':e.quantity+' '+e.unit)+'</td><td>'+esc(e.reference)+(e.note?' · '+esc(e.note):'')+'</td></tr>').join('')+'</tbody>';
