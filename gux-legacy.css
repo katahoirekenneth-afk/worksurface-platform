@@ -27,5 +27,8 @@ header.band .top{align-items:flex-start}
 .gux-decision>div{flex:1;min-width:0}.gux-decision small{display:block;color:var(--mute);font-size:12px;overflow-wrap:anywhere}
 .gux-decision button{font-size:14px;flex:none}
 main{padding-bottom:20px}
+/* The next-step card already shows the next action: on phones the fixed bar only covered the work. */
+@media(max-width:700px){.gux-decision{display:none}}
+@media(min-width:701px){.toast{bottom:96px}}
 @media(max-width:700px){.gux-modules{grid-template-columns:minmax(0,1fr)}.gux-orbit{max-width:340px}.gux-decision{flex-wrap:wrap}.gux-decision>div{flex-basis:100%}.gux-decision button{flex:1}.gux-hub{padding:12px}.gux-list{gap:6px}header.band .top>div:last-child{flex-wrap:wrap}}
 .gux-petal{width:23%}

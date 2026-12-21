@@ -26,6 +26,12 @@ const files = new Map([['/','index.html'],['/ladder-core.js','ladder-core.js'],[
       assert.equal(tabs.length,16);
       await page.locator('[data-gux-theme]').selectOption('light');
       assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+      // Phones start with the hub collapsed and no bottom bar; hub names match the tab buttons.
+      assert.equal(await page.locator('#guxModules').isHidden(),width<=700);
+      assert.equal(await page.locator('.gux-decision').isVisible(),width>700);
+      for(const [tab,group] of [['measure','measure'],['value','value']]){const label=(await page.locator('[data-tab="'+tab+'"]').textContent()).trim();
+        assert.match(await page.locator('.gux-list [data-gux-group='+group+'] small').textContent(),new RegExp(label));}
+      if(await page.locator('#guxModules').isHidden())await page.locator('#guxToggle').click();
       await page.locator('#guxHub .gux-petal[data-gux-group=measure]').click();
       await page.locator('[data-tab=field]').click();
       await page.locator('#legacyWorkField .wf-chart').waitFor({state:'visible'});

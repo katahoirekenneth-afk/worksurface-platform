@@ -566,3 +566,11 @@ The artifact now matches `main` at d33b768: integrity repair v24 (pull request #
 ## v25.1 — Dynamics export works in the artifact (20/12/2026)
 
 The artifact declares the `downloads` capability. "Export scoped JSON & tensors" saves through the viewer, which asks the viewer to confirm the file. If saving isn't available in that view, the JSON is copied to the clipboard instead. Outside the viewer (GitHub Pages, a local server) the ordinary browser download is used, as before. Tested: unit tests 27/27, browser smoke at 1280 and 400 px, and a real download of the JSON file.
+
+## v2.1.1 — Hub fixes for phones; artifact synced with v2.1 (21/12/2026)
+
+- Phones (700px wide or less) start with the Workspaces hub collapsed, so the tabs sit about 980px down instead of 1,650px.
+- The fixed "Next valid action" bar is hidden on phones; the next-step card already shows the same action. On wider screens pop-up messages sit above the bar instead of on it.
+- The hub names each view with its tab button's own label (Measure, Work value, Sphere, Start, ...), so the hub and the tabs always match.
+- `tests/browser-smoke.cjs` checks all three, and expands the hub on phones before using it.
+- Artifact 1797847706-a99f serves the nine files the page loads (see CLAUDE.md). Checked in the artifact viewer: no errors; hub, 11 dimensions and themes work.

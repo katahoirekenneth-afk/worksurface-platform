@@ -16,6 +16,8 @@
  const el=id=>document.getElementById(id),find=t=>groups.find(g=>g[2].includes(t));
  function setup(adapter){
    bridge=adapter;const nav=document.querySelector('.tabs'),header=nav.closest('header');
+   // Name each view exactly as its tab button does, so the hub and the tabs never disagree.
+   for(const v in views){const b=nav.querySelector('[data-tab="'+v+'"]');if(b&&b.textContent.trim())views[v]=b.textContent.trim()}
    const hub=document.createElement('section');hub.id='guxHub';hub.className='gux-hub card';hub.setAttribute('aria-label','Functional modules');
    hub.innerHTML='<div class="gux-hub-head"><div><h2>Workspaces</h2><p class="note">Functional modules · separate from the eight operational phases</p></div><button id="guxToggle" aria-expanded="true" aria-controls="guxModules">Collapse hub</button></div><div id="guxModules" class="gux-modules"><div class="gux-orbit"><div class="gux-circle"></div><div class="gux-h" aria-label="Current orthocenter H"><b>H</b><span id="guxFocus">No task</span><small id="guxStep"></small></div>'+groups.map((g,i)=>'<button class="gux-petal petal-'+i+'" data-gux-group="'+g[0]+'">'+g[1]+'</button>').join('')+'</div><div class="gux-list">'+groups.map(g=>'<button data-gux-group="'+g[0]+'"><b>'+g[1]+'</b><small>'+g[2].map(v=>views[v]).join(' · ')+'</small></button>').join('')+'</div></div>';
    header.insertBefore(hub,nav);
@@ -29,6 +31,8 @@
    el('guxReview').addEventListener('click',()=>{el('nextBar').scrollIntoView({block:'start',behavior:'auto'});el('doNext')?.focus({preventScroll:true})});
    // Mode changes keep the original nav/handlers and collapse the large hub on phones.
    nav.addEventListener('click',e=>{if(e.target.closest('[data-tab]')&&innerWidth<=700)showHub(false)},true);
+   // On phones the open hub is about two screens tall: start collapsed so the work is in reach.
+   if(innerWidth<=700)showHub(false);
    update();
  }
  function update(){
