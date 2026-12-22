@@ -15,6 +15,10 @@ After each update to the artifact (publish_files or publish_version), commit the
 The artifact and `main` should always hold the same copies of the files the page loads. Since v2.1 that is nine files:
 `index.html`, `ladder-core.js`, `integrity-core.js`, `dynamics-core.js`, `gux-legacy.css`, `gux-legacy.js`, `v2/web/gux.css`, `v2/web/theme.js`, `v2/web/workfield.js`.
 If a change on `main` adds a script or stylesheet to `index.html`, add that file to the artifact too.
+Exception: `supabase-config.js`, `vendor/supabase-js-2.121.0.umd.js` and `supabase-team.js` load only on the GitHub Pages site (when `window.claude` is absent). They are not part of the artifact.
+
+## Supabase
+The Pages site's team database is Supabase project `yhkaoxywudphtrxddnsr`. Schema changes go in `supabase/migrations` (`npx supabase migration new <name>`). Explain each change in plain terms and get the owner's OK before `npx supabase db push` or `config push`. See `supabase/README.md`.
 
 ## Conventions
 - Organization: Rapid Engineering Institute (REI), Kampala, Uganda. Money in UGX, dates as DD/MM/YYYY.

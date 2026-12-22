@@ -176,9 +176,10 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
 
 <header class="band" style="padding-bottom:0">
   <div class="top">
-    <div><h1>Worksurface platform</h1><p class="note" style="margin-top:6px">One set of tasks, seen as a grid, a board, a β process orbit and a stage ladder. The next step for each task is always suggested, in plain words.</p><p style="margin:8px 0 0"><span class="dbs" id="dbS">Saved in this browser only</span> <span class="dbs" id="orgTag" hidden></span> <button class="dbs" id="tmChip" hidden style="cursor:pointer;min-height:0"></button></p></div>
+    <div><h1>Worksurface platform</h1><p class="note" style="margin-top:6px">One set of tasks, seen as a grid, a board, a β process orbit and a stage ladder. The next step for each task is always suggested, in plain words.</p><p style="margin:8px 0 0"><span class="dbs" id="dbS">Saved in this browser only</span> <span class="dbs" id="orgTag" hidden></span> <button class="dbs" id="tmChip" hidden style="cursor:pointer;min-height:0"></button> <button class="dbs" id="teamBtn" hidden aria-expanded="false" aria-controls="teamPanel" style="cursor:pointer;min-height:0">Team sign-in</button></p></div>
     <div style="display:flex;gap:8px"><button class="bell" id="bellBtn" aria-label="Notifications" aria-expanded="false">Notifications <b id="badge" hidden>0</b></button><button id="setBtn" aria-expanded="false">Norms</button><label class="gux-theme-label">Theme<select class="gux-theme" data-gux-theme aria-label="Theme"><option value="system">System</option><option value="light">Enterprise Light</option><option value="dark">Deep Twilight</option></select></label></div>
   </div>
+  <div class="card" id="teamPanel" hidden style="margin:10px 0"></div>
   <div class="card next" id="nextBar"></div>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" data-tab="start">Start</button><button role="tab" data-tab="tasks">Tasks</button><button role="tab" data-tab="editor">Editor &amp; keyboard</button><button role="tab" data-tab="board">Board</button><button role="tab" data-tab="orbit">β Orbit</button><button role="tab" data-tab="ladder">Ladder</button><button role="tab" data-tab="switch">Switchboard</button><button role="tab" data-tab="measure">Measure</button><button role="tab" data-tab="field">11 dimensions</button><button role="tab" data-tab="value">Work value</button><button role="tab" data-tab="plan">Planner</button><button role="tab" data-tab="std">Standards</button><button role="tab" data-tab="dynamics">Dynamics</button><button role="tab" data-tab="library">Library</button><button role="tab" data-tab="sphere">Sphere</button><button role="tab" data-tab="guide">Guide</button>
@@ -1320,9 +1321,8 @@ async function flush(){if(pushing){push();return}pushing=true;
       for(const id of[...SY.cat.keys()])if(!cur.has(id)){SY.cat.delete(id);await DB.doc('cat/'+id).delete()}}
   }catch(e){if(e&&e.code==='invalid_argument'){CANW=false;setDb('live');toast('You can read the team database but not change it. Ask the owner for Contributor access.')}else dbErr(e)}
   pushing=false}
-(async()=>{let db=null;try{db=await window.claude?.use?.('db')}catch(e){}
-  if(!db){setDb(window.claude?.use?'off':'local');return}
-  DB=db;try{USR=await window.claude.use('user')}catch(e){USR=null}
+async function attachDb(db,usr){
+  DB=db;USR=usr||null;
   if(USR){try{ME=await USR.id()}catch(e){}try{ADM=(await USR.canEdit())===true}catch(e){ADM=false}try{CANW=(await USR.can('data.write'))===true}catch(e){CANW=false}}else ADM=false;
   BACKUP=st.tasks.map(t=>({...t}));setDb('loading');
   const tm=setTimeout(()=>{if(dbState==='loading')setDb('slow')},10000);
@@ -1343,6 +1343,15 @@ async function flush(){if(pushing){push();return}pushing=true;
   sub(DB.doc('config/ledger'),s=>{if(s.exists){st.lcfg={...s.data()};CHKEY=''}remote()});
   sub(DB.doc('config/chain'),s=>{if(s.exists){st.seal={...s.data()};CHKEY=''}remote()});
   sub(DB.doc('config/wvu'),s=>{if(s.exists){st.cfg={...s.data()};if(!RDdirty)RD=null}remote()});
+}
+// GitHub Pages only: the Supabase team database. The Claude artifact uses its own database and never loads these files.
+function loadJs(src){return new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=no;document.head.appendChild(x)})}
+async function teamBoot(){try{for(const f of['supabase-config.js','vendor/supabase-js-2.121.0.umd.js','supabase-team.js'])await loadJs(f);
+  await window.WSTeam?.init({panel:$('teamPanel'),button:$('teamBtn'),onConnect:(db,usr)=>attachDb(db,usr)})}catch(e){console.warn('Team database unavailable',e)}}
+(async()=>{let db=null;try{db=await window.claude?.use?.('db')}catch(e){}
+  if(db){let u=null;try{u=await window.claude.use('user')}catch(e){}return attachDb(db,u)}
+  if(window.claude?.use){setDb('off');return}
+  setDb('local');if(/^https?:$/.test(location.protocol))teamBoot();
 })();
 $('dbImp').addEventListener('click',e=>{if(!e.target.closest('button')||!BACKUP)return;st.tasks=BACKUP.map(t=>({...t}));BACKUP=null;SY.empty=false;setDb('live');renderGrid();render();toast('Copying your tasks to the team database.')});
 
