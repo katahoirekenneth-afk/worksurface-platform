@@ -2,6 +2,9 @@
 
 A team and organization work surface from the Rapid Engineering Institute (REI), Kampala. It is one page plus the step-ladder, integrity and dynamics cores. Money is in UGX and dates are DD/MM/YYYY.
 
+## Public portal (proposed additive release)
+The [opening page](welcome/index.html) and [interlinked master index](guide/index.html) introduce the public features and clearly label demo, prototype and research capabilities. Feature guides are generated from `portal/modules.json` using `node scripts/build-portal.cjs`; the shared palette reuses the existing System, Enterprise Light and Deep Twilight preference. The current workspace remains at `index.html`; public guide links may select an existing view with `?view=...` without changing task state. No shared backend or new prototype engine is activated by this portal. See [brand and navigation standard](docs/PUBLIC_PORTAL_STANDARD.md).
+
 ## Worksurface v2.1 GUX and work field
 
 The public site now groups legacy work views into eight functional modules, with Enterprise Light and Deep Twilight themes and an 11-dimensional task/project/team/department/organization/objective radar in Measure. The enterprise pilot retains the eight operational phases, adds GUX navigation, explicit department-to-team mapping and audited per-task measurement comparisons. See [GUX and work-field specification](docs/GUX_WORKFIELD_V21.md). Unsupported dimensions stay unavailable. The static site does not host the enterprise database.

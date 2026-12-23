@@ -25,3 +25,4 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/browser-smoke.cjs
       - run: node tests/browser-real-records.cjs
+      - run: node tests/browser-portal.cjs
