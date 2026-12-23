@@ -574,3 +574,6 @@ The artifact declares the `downloads` capability. "Export scoped JSON & tensors"
 - The hub names each view with its tab button's own label (Measure, Work value, Sphere, Start, ...), so the hub and the tabs always match.
 - `tests/browser-smoke.cjs` checks all three, and expands the hub on phones before using it.
 - Artifact 1797847706-a99f serves the nine files the page loads (see CLAUDE.md). Checked in the artifact viewer: no errors; hub, 11 dimensions and themes work.
+
+### 23/12/2026 — Public portal / brand experience review branch
+Add a static welcome page, searchable master index, fourteen feature guides and shared brand/layout contract, retaining the original root demo and engines. Theme preference is shared with GUX v2.1; link to selected existing views without advancing work. Claude calculators remain described as prototypes, not integrated. The branch is a GitHub website review only; the Claude artifact is not updated and no artifact version ID or production deployment is claimed. See PUBLIC_PORTAL_STANDARD.md.

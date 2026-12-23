@@ -179,6 +179,7 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
     <div><h1>Worksurface platform</h1><p class="note" style="margin-top:6px">One set of tasks, seen as a grid, a board, a β process orbit and a stage ladder. The next step for each task is always suggested, in plain words.</p><p style="margin:8px 0 0"><span class="dbs" id="dbS">Saved in this browser only</span> <span class="dbs" id="orgTag" hidden></span> <button class="dbs" id="tmChip" hidden style="cursor:pointer;min-height:0"></button></p></div>
     <div style="display:flex;gap:8px"><button class="bell" id="bellBtn" aria-label="Notifications" aria-expanded="false">Notifications <b id="badge" hidden>0</b></button><button id="setBtn" aria-expanded="false">Norms</button><label class="gux-theme-label">Theme<select class="gux-theme" data-gux-theme aria-label="Theme"><option value="system">System</option><option value="light">Enterprise Light</option><option value="dark">Deep Twilight</option></select></label></div>
   </div>
+  <nav aria-label="Public portal" style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0"><a href="welcome/index.html" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">Worksurface home</a><a href="guide/index.html" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">Master index →</a></nav>
   <div class="card next" id="nextBar"></div>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" data-tab="start">Start</button><button role="tab" data-tab="tasks">Tasks</button><button role="tab" data-tab="editor">Editor &amp; keyboard</button><button role="tab" data-tab="board">Board</button><button role="tab" data-tab="orbit">β Orbit</button><button role="tab" data-tab="ladder">Ladder</button><button role="tab" data-tab="switch">Switchboard</button><button role="tab" data-tab="measure">Measure</button><button role="tab" data-tab="field">11 dimensions</button><button role="tab" data-tab="value">Work value</button><button role="tab" data-tab="plan">Planner</button><button role="tab" data-tab="std">Standards</button><button role="tab" data-tab="dynamics">Dynamics</button><button role="tab" data-tab="library">Library</button><button role="tab" data-tab="sphere">Sphere</button><button role="tab" data-tab="guide">Guide</button>
@@ -2358,6 +2359,9 @@ window.addEventListener('storage',e=>{if(e.key===DYKEY&&st.tab==='dynamics')dyAn
 
 if(!st.doc){const t=sel();if(t)st.doc=tplText(st.tpl,t)}
 if(!st.org||!st.org.at)st.tab='start';
+// Public guide deep links select an existing view only; no task or approval state changes.
+const portalView=new URLSearchParams(window.location.search).get('view');
+if(portalView&&Array.from(document.querySelectorAll('.tabs [data-tab]')).some(b=>b.dataset.tab===portalView))st.tab=portalView;
 window.WorksurfaceGux?.setup({
  context:()=>{const t=sel();return {tab:st.tab,task:t,step:t?stepOf(t):null,next:t?nextStep(t).text:''}},
  navigate:tab=>{st.tab=tab;render()},
