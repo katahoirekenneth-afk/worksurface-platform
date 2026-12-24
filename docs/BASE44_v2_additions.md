@@ -577,3 +577,10 @@ The artifact declares the `downloads` capability. "Export scoped JSON & tensors"
 
 ### 23/12/2026 — Public portal / brand experience review branch
 Add a static welcome page, searchable master index, fourteen feature guides and shared brand/layout contract, retaining the original root demo and engines. Theme preference is shared with GUX v2.1; link to selected existing views without advancing work. Claude calculators remain described as prototypes, not integrated. The branch is a GitHub website review only; the Claude artifact is not updated and no artifact version ID or production deployment is claimed. See PUBLIC_PORTAL_STANDARD.md.
+
+### 24/12/2026 — Artifact 1798145734-85a6: shared calculations and Guide v0.3 planner
+- The artifact now serves 16 files: the nine earlier ones, plus `calc-core.js`, `framework-contract.js`, `portal/guide-panel.mjs` and the four `guide-engine/` files. `index.html`, `dynamics-core.js` and `v2/web/workfield.js` are updated to match `main`.
+- Every value formula comes from `calc-core.js` (task progress, earned value, pace, pricing, WVU in skill-1 hours).
+- Planner view: Guide engine v0.3 card ("Order of work across departments"). Each Guide file is checked against `guide-engine/manifest.json` before it runs.
+- Outside the public site the portal links open the public Worksurface site, and the same-tab "Share local task summary" button is hidden (the artifact frame blocks `confirm()` and has no Mission control page).
+- Checked in the artifact viewer: no page errors; the hotel board plans at cost 147, priority rule 149, proven best; the Tasks view shows values.
