@@ -520,6 +520,13 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
   </div>
 </section>
 
+<section class="band" data-pane="plan" hidden style="padding-top:0">
+  <div class="card" id="guidePlanner"><h2>Order of work across departments (Guide v0.3)</h2>
+    <p class="note">Plans which department starts which gate first, using a network trained on simulated boards and a search that proves the plan where it can. Advice only: it never moves a task.</p>
+    <div data-guide-panel style="margin-top:12px"><p class="note">The Guide needs JavaScript and a web address (it does not run from a saved file).</p></div>
+  </div>
+</section>
+<script type="module" src="portal/guide-panel.mjs"></script>
 <section class="band sbx" data-pane="start" hidden>
   <div class="card" id="obIntro" style="border-left:5px solid var(--acc)"><h2>Set up your organization</h2>
     <p>Tell the platform who you are, how your teams are organized and what work you do. It matches your sector, size and location to task templates, occupation codes, team capacity and operations steps, and sorts each piece of work into a <b>routine β operation</b>, which runs a standard cycle, or a <b>new task operation</b>, which first builds its routine. It takes about five minutes, and you can change everything later.</p>

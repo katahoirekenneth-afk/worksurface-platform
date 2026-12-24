@@ -1,0 +1,15 @@
+{
+  "name": "Worksurface Guide engine",
+  "version": "0.3",
+  "files": {
+    "guideEngine.mjs": "f09bb97f3ba4962632ce0cd1d44a3815a0bca19e43a614e68c69e86ba516e360",
+    "standards.mjs": "2599dadfcd7407c54a2e750a3abcfae0406df46ae8d0d4a14dbf4c31e6ecbaf2",
+    "samples.mjs": "caf020ddbe9f2ece9e460ecc251937fe0fefa22d9c675f2757ad2742a408c394"
+  },
+  "weightsCheck": 1765798558,
+  "provenance": "USER_SUPPLIED_ARTIFACT",
+  "training": "SYNTHETIC boards only (random and template boards with disturbances)",
+  "eligibility": "ADVISORY_ONLY",
+  "license": "Method follows DeepCubeA (Agostinelli et al., 2019), MIT License, Copyright (c) 2024 Forest Agostinelli",
+  "added": "2026-12-24"
+}
