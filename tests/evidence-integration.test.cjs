@@ -42,8 +42,8 @@ test('intake rejects malformed dates/counts/units, duplicated and overlapping da
  await a.rejects(d.send('stageImport',{...b,id:'other'},'operator'),/Duplicate import digest/);
 });
 test('server boundary: bearer membership, actor injection rejection, artifact hash binding, concurrent append conflict',async()=>{
- const {append,digest,scenario}=await load();const {createService}=await import('../integration/server.mjs');const events=[],members={admin:{id:'a',role:'admin'},reviewer:{id:'r',role:'reviewer'},operator:{id:'o',role:'operator'}};let head='0'.repeat(64);const artifacts=new Map();
- const adapter={async authorize(org,token){if(org!=='tenant'||!members[token])throw Error('Membership required');return {actor:members[token],org:{id:'tenant',origin:'OBSERVED',head,seq:events.length}}},async getEvents(){return structuredClone(events)},async append(org,actor,expected,e){if(expected!==head)throw Error('Stale head');events.push(e);head=e.hash},async assertAssignees(){},async putArtifact(org,actor,ref,bytes){const hash=require('node:crypto').createHash('sha256').update(bytes).digest('hex');artifacts.set(actor.id+'/'+ref,hash);return {ref,sha256:hash}},async verifyArtifact(org,actor,ref,hash){if(artifacts.get(actor.id+'/'+ref)!==hash)throw Error('Evidence content hash mismatch')}};
+ const {append,digest,scenario,generateImport,demoLedger}=await load();const {createService}=await import('../integration/server.mjs');const events=[],members={admin:{id:'00000000-0000-0000-0000-000000000001',role:'admin'},reviewer:{id:'00000000-0000-0000-0000-000000000002',role:'reviewer'},operator:{id:'00000000-0000-0000-0000-000000000003',role:'operator'},learner:{id:'00000000-0000-0000-0000-000000000004',role:'learner'}};let head='0'.repeat(64);const artifacts=new Map();
+ const adapter={async authorize(org,token){if(org!=='tenant'||!members[token])throw Error('Membership required');return {actor:members[token],org:{id:'tenant',origin:'OBSERVED',head,seq:events.length}}},async getEvents(){return structuredClone(events)},async append(org,actor,expected,e){if(expected!==head)throw Error('Stale head');events.push(e);head=e.hash},async assertAssignees(){},async putArtifact(org,actor,ref,bytes){const hash=require('node:crypto').createHash('sha256').update(bytes).digest('hex');artifacts.set(actor.id+'/'+ref,{hash,bytes});return {ref,sha256:hash}},async getArtifact(org,actor,ref){const x=artifacts.get(actor.id+'/'+ref);if(!x)throw Error('Missing artifact');return x.bytes},async verifyArtifact(org,actor,ref,hash){const x=artifacts.get(actor.id+'/'+ref);if(x?.hash!==hash)throw Error('Evidence content hash mismatch');return x.bytes}};
  const server=createService(adapter);await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/api/integration/';
  async function req(token,route,body,org='tenant'){const res=await fetch(url+org+'/'+route,{method:body?'POST':'GET',headers:{...(token?{Authorization:'Bearer '+token}:{}),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});return [res.status,await res.json()]}
  try{
@@ -55,6 +55,27 @@ test('server boundary: bearer membership, actor injection rejection, artifact ha
  a.equal((await req('reviewer','command',review))[0],400);
  a.equal((await req('reviewer','artifact',{ref:'r1',base64:Buffer.from('review').toString('base64')}))[0],201);
  a.equal((await req('reviewer','command',review))[0],201);
+ a.equal((await req('learner','command',review))[0],403);
+ const wf=scenario('hotel').workflow;for(const task of wf.tasks){task.owner=members.operator.id;task.receiver=members.reviewer.id}
+ a.equal((await req('admin','command',{id:'wf',type:'registerWorkflow',expectedHead:head,payload:wf}))[0],201);
+ a.equal((await req('reviewer','command',{id:'wfa',type:'approveWorkflow',expectedHead:head,payload:{id:wf.id,reviewRef:'r1',reviewHash:review.payload.reviewHash}}))[0],201);
+ const fixture=await generateImport(await demoLedger('hotel'),73,1),{origin,...intake}=fixture;
+ // Simulated OBSERVED source for service boundary testing; this does not constitute real observations.
+ const source={origin:'OBSERVED',rows:intake.rows,coverage:intake.coverage};
+ const art=await req('operator','artifact',{ref:'source-1',base64:Buffer.from(JSON.stringify(source)).toString('base64')});a.equal(art[0],201);
+ const route='artifact?owner='+members.operator.id+'&ref=source-1';
+ a.equal((await req('learner',route))[0],403);
+ a.equal((await req('reviewer',route))[1].sha256,art[1].sha256);
+ a.equal((await req('operator',route))[0],200);
+ const stolen='artifact?owner='+members.reviewer.id+'&ref=r1';
+ a.equal((await req('operator',stolen))[0],403);
+ const p={...intake,sourceRef:'source-1',sourceHash:art[1].sha256};
+ const altered=structuredClone(p);altered.coverage[0].minutes+=1;altered.dataHash=await digest({rows:altered.rows,coverage:altered.coverage});
+ a.equal((await req('operator','command',{id:'bad-import',type:'stageImport',expectedHead:head,payload:altered}))[0],400);
+ a.equal((await req('operator','command',{id:'good-import',type:'stageImport',expectedHead:head,payload:p}))[0],201);
+ a.equal((await req('admin','learning'))[1].calibrations.length,0);
+ a.equal((await req('reviewer','command',{id:'import-review',type:'reviewImport',expectedHead:head,payload:{id:p.id,dataHash:p.dataHash,decision:'approve',reason:'test review'}}))[0],201);
+ a.equal((await req('admin','learning'))[1].calibrations.length,1);
  const [status,manifest]=await req('admin','learning');a.equal(status,200);a.equal(manifest.origin,'OBSERVED');a.equal(manifest.observations.length,0);
  const expectedHead=head,cs=['a','b'].map(y=>({id:y,type:'registerRule',payload:{...rule,id:y},expectedHead}));const codes=await Promise.all(cs.map(c=>req('admin','command',c)));a.equal(codes.filter(x=>x[0]===201).length,1);a.equal(codes.filter(x=>x[0]===409).length,1);
  }finally{await new Promise(r=>server.close(r))}
