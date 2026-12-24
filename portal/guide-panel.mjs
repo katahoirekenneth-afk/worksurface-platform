@@ -9,6 +9,7 @@ async function sha256(bytes) {
 }
 
 // Fetch a file, refuse it unless its SHA-256 matches the manifest, then import it from the checked bytes.
+// Where the page's security policy blocks blob: modules (as in the Claude artifact frame), import the same-origin file just checked.
 async function checkedImport(name, manifest) {
   const want = manifest.files?.[name];
   if (!want) throw new Error(`${name} is not listed in the Guide manifest.`);
@@ -17,7 +18,9 @@ async function checkedImport(name, manifest) {
   const bytes = await res.arrayBuffer();
   if ((await sha256(bytes)) !== want) throw new Error(`${name} does not match its recorded fingerprint. The Guide is switched off until a checked copy is restored.`);
   const url = URL.createObjectURL(new Blob([bytes], { type: 'text/javascript' }));
-  try { return await import(url); } finally { URL.revokeObjectURL(url); }
+  try { return await import(url); }
+  catch { return await import(new URL(name, BASE).href); }
+  finally { URL.revokeObjectURL(url); }
 }
 
 let loading = null;

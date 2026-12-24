@@ -2380,6 +2380,10 @@ window.WorksurfaceGux?.setup({
      objectiveId:t.goal||'',objectiveName:t.goal||'',evidenceCount:st.backing.filter(b=>b.taskId===t.id).length};
  })
 });
+// Off the public site (for example inside the Claude artifact) the portal pages live on the public site, and same-tab sharing with Mission control is not available.
+const PORTAL='https://katahoirekenneth-afk.github.io/worksurface-platform/',onSite=/(^|\.)github\.io$/.test(location.hostname)||['localhost','127.0.0.1'].includes(location.hostname);
+if(!onSite){document.querySelectorAll('nav[aria-label="Public portal"] a').forEach(a=>{a.href=PORTAL+a.getAttribute('href');a.target='_blank';a.rel='noopener'});
+ $('shareTaskSummary').hidden=true;$('shareTaskNotice').textContent='Page 20 · Portal links open the public Worksurface site. Sharing a task summary with Mission control works on that site only.'}
 $('shareTaskSummary').addEventListener('click',async()=>{
  const t=sel();if(!t){$('shareTaskNotice').textContent='Select a task first.';return}
  if(dbState!=='local'||DB){$('shareTaskNotice').textContent='Sharing is disabled for connected or unavailable shared databases.';return}
