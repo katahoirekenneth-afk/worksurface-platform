@@ -26,3 +26,4 @@ jobs:
       - run: node tests/browser-smoke.cjs
       - run: node tests/browser-real-records.cjs
       - run: node tests/browser-portal.cjs
+      - run: node tests/browser-evidence-integration.cjs
