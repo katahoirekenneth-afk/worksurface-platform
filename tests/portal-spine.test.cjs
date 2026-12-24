@@ -3,7 +3,7 @@ const test=require('node:test'),a=require('node:assert/strict'),fs=require('node
 const catalog=require('../portal/catalog.json'),{rank}=require('../portal/catalog-core.js');
 const memory=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
 test('numbered catalog is permanent and exact page lookup overrides semantic ranking',()=>{
- a.equal(catalog.length,20);a.deepEqual(rank(catalog).map(x=>x.entry.id),catalog.map(x=>x.id));a.equal(rank(catalog,{query:'page 12'})[0].entry.id,'integration');a.equal(rank(catalog,{query:'12'}).length,1);
+ a.ok(catalog.length>=20);a.deepEqual(rank(catalog).map(x=>x.entry.id),catalog.map(x=>x.id));a.equal(rank(catalog,{query:'page 12'})[0].entry.id,'integration');a.equal(rank(catalog,{query:'12'}).length,1);
  a.equal(rank(catalog,{query:'11D'})[0].entry.id,'measurement');a.equal(rank(catalog,{query:'standards',intent:'review'})[0].entry.id,'standards');
  a.ok(rank(catalog,{intent:'research'}).every(x=>x.entry.intents.includes('research')));a.equal(rank(catalog,{query:'unmatchednotfound'}).length,0);
  a.deepEqual(rank(catalog,{query:'evidence'}).map(x=>x.rank),rank(catalog,{query:'evidence'}).map((_,i)=>i+1));a.equal(catalog[11].number,'12');

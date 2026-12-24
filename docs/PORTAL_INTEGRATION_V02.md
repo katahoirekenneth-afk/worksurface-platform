@@ -1,13 +1,13 @@
 # Worksurface formal portal and integration spine v0.2
 
-24/12/2026 · Review candidate · USER_FRAMEWORK / ASSISTANT INTERPRETATION.
+24/12/2026 · Numbered arrangement adopted by owner · USER_FRAMEWORK / ASSISTANT INTERPRETATION. Release status remains subject to CI. See [REI-WS-DNS v1.0](WORKSURFACE_DOCUMENT_NAVIGATION_STANDARD.md).
 
 ## Arrangement
-The catalog is the authoritative static document directory. Permanent page numbers identify
+The page register is the permanent identity authority; the catalog is the editable static document directory. Permanent page numbers identify
 routes; a separate dynamic relevance rank uses exact page lookup, title and keywords,
 purpose preference and stable page-number tie-breaking. Purpose without text filters by
 the selected intention. Relevance is page retrieval, not a score of people or approval.
-Future pages should receive new identifiers rather than reuse existing ones.
+Future pages must receive new identifiers rather than reuse existing ones.
 
 | Page | Capability |
 |---|---|
@@ -83,8 +83,8 @@ python3 -m http.server 8080
 ```
 Browser CI checks 400/1280 px, both themes, search/rank, exact page number, all generated
 public pages, legacy opt-in fixture snapshot, synthetic task gates and cross-page/reload
-replay. Local browser runtime lacks installed browser binary; not claimed as passed.
-All 43 local Node regression tests passed. No live Supabase migration, tenant integration,
+replay. Local browser runtime lacks installed browser binary; GitHub integrity workflow for the initial numbered integration commit completed successfully. The adoption revision requires its own CI.
+All 43 original local Node regression tests passed; 46 pass with the adopted identity guard. No live Supabase migration, tenant integration,
 real organizational data or retraining has been performed. Production work still needs
 entity ID mapping, migration and transactional handoffs, verified unit/reference data,
 role provisioning, security regression and actual pilot validation.

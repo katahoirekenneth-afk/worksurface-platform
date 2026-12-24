@@ -5,7 +5,7 @@
  const tokens=q=>normalize(q).split(' ').filter(Boolean);
  function score(entry,query,intent){
   const text=normalize([entry.title,entry.keywords,entry.summary,entry.inputs,entry.process,entry.outputs].join(' ')), title=normalize(entry.title), keys=normalize(entry.keywords), q=normalize(query), words=tokens(query);
-  const number=/^(?:p(?:age)?\s*)?0*([1-9]\d?)$/i.exec(String(query).trim());
+  const number=/^(?:p(?:age)?\s*)?0*([1-9]\d*)$/i.exec(String(query).trim());
   if(number)return Number(entry.number)===Number(number[1])?1000:null;
   if(words.length&&!words.every(w=>text.includes(w)))return null;
   let n=0;if(words.length){if(title===q)n+=120;else if(title.includes(q))n+=35;for(const w of words)n+=(title.split(' ').includes(w)?24:title.includes(w)?10:0)+(keys.split(' ').includes(w)?14:keys.includes(w)?5:0)+1}

@@ -7,6 +7,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const root=path.resolve(__dirname,'..'), modules=JSON.parse(fs.readFileSync(path.join(root,'portal/modules.json'),'utf8'));
 const groups=['Start','Operate','Measure & improve','Governance & research'];
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'portal/catalog.json'),'utf8')), pages=new Map(catalog.map(p=>[p.id,p]));
+require('../portal/page-register.cjs').validate(catalog,require('../portal/page-register.json'));
 assert.equal(pages.size,catalog.length,'Duplicate page IDs');assert.equal(new Set(catalog.map(p=>p.number)).size,catalog.length,'Duplicate page numbers');
 for(const [i,p] of catalog.entries()){assert.equal(p.number,String(i+1).padStart(2,'0'));assert.ok(groups.includes(p.group));assert.ok(p.inputs&&p.process&&p.outputs&&p.standard&&p.intents.length)}
 const standards={experience:'REI layout / accessibility standard',integrity:'Evidence and provenance contract',roles:'Named owner, independent receiver and role boundaries',standards:'Versioned SOP and applicable authority',planning:'Versioned plan, prerequisites and capacity review',measurement:'Declared units, coverage and observed/planned separation',valuation:'Declared value basis and independent review',research:'Reproducibility and hypothesis provenance'};

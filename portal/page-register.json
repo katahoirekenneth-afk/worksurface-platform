@@ -1,0 +1,108 @@
+{
+  "standard": "REI-WS-DNS",
+  "version": "1.0",
+  "adopted": "2026-12-24",
+  "provenance": "USER_FRAMEWORK",
+  "pages": [
+    {
+      "id": "home",
+      "number": "01",
+      "route": "welcome/index.html"
+    },
+    {
+      "id": "index",
+      "number": "02",
+      "route": "guide/index.html"
+    },
+    {
+      "id": "intro",
+      "number": "03",
+      "route": "guide/intro/index.html"
+    },
+    {
+      "id": "mission",
+      "number": "04",
+      "route": "guide/mission/index.html"
+    },
+    {
+      "id": "organization",
+      "number": "05",
+      "route": "guide/organization/index.html"
+    },
+    {
+      "id": "standards",
+      "number": "06",
+      "route": "guide/standards/index.html"
+    },
+    {
+      "id": "projects",
+      "number": "07",
+      "route": "guide/projects/index.html"
+    },
+    {
+      "id": "people",
+      "number": "08",
+      "route": "guide/people/index.html"
+    },
+    {
+      "id": "cycles",
+      "number": "09",
+      "route": "guide/cycles/index.html"
+    },
+    {
+      "id": "operations",
+      "number": "10",
+      "route": "guide/operations/index.html"
+    },
+    {
+      "id": "library",
+      "number": "11",
+      "route": "guide/library/index.html"
+    },
+    {
+      "id": "integration",
+      "number": "12",
+      "route": "integration/index.html"
+    },
+    {
+      "id": "measurement",
+      "number": "13",
+      "route": "guide/measurement/index.html"
+    },
+    {
+      "id": "dynamics",
+      "number": "14",
+      "route": "guide/dynamics/index.html"
+    },
+    {
+      "id": "value",
+      "number": "15",
+      "route": "guide/value/index.html"
+    },
+    {
+      "id": "assistant",
+      "number": "16",
+      "route": "guide/assistant/index.html"
+    },
+    {
+      "id": "research",
+      "number": "17",
+      "route": "guide/research/index.html"
+    },
+    {
+      "id": "pilot",
+      "number": "18",
+      "route": "guide/pilot/index.html"
+    },
+    {
+      "id": "help",
+      "number": "19",
+      "route": "guide/help/index.html"
+    },
+    {
+      "id": "app",
+      "number": "20",
+      "route": "index.html"
+    }
+  ]
+}
