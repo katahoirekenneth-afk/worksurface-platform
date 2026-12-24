@@ -14,7 +14,7 @@ python3 -m http.server 8080
 Choose Hotel Buffalo or Multikonsults (both fictional demonstration records), approve the
 demo rule/workflow, obtain a reference schedule, start/submit/review all four gates,
 generate or load a synthetic JSON intake, and export the reviewed manifest. Demo state
-is memory-only, distinct from real evidence; it is never eligible for production training.
+is retained in the same browser tab and replayed across guide navigation, distinct from real evidence; it is never eligible for production training.
 
 The four Guide gates (Input, Process, Output, Exchange) are a task lifecycle; they do not
 replace the Operations SDD's Stage/Studio/Theatre envelopes, beta handoffs or 105-step

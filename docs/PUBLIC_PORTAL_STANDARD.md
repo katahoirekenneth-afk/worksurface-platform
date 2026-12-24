@@ -1,5 +1,7 @@
 # Worksurface public portal — brand and experience contract
-**Proposed v2.1 public guide extension · 23/12/2026 · Rapid Engineering Institute**
+**Original v2.1 public guide extension · 23/12/2026 · Rapid Engineering Institute**
+
+**Successor, 24/12/2026:** The owner adopted [REI-WS-DNS v1.0](WORKSURFACE_DOCUMENT_NAVIGATION_STANDARD.md) as the controlling page numbering, navigation and change-control standard. The brand, accessibility and theme requirements below remain in force; earlier route counts and navigation descriptions are historical.
 
 ## Audience and scope
 The public guide explains existing functionality and the proposed pilot architecture; it does not expose organization files, authenticate users, activate Claude's unintegrated calculators, provision Supabase or authorize work. The existing browser-local application stays at root `index.html` and retains all 16 tabs and its original storage keys. Only a two-link navigation row and a strictly allowlisted navigation-only query parameter were added there.

@@ -2,8 +2,9 @@
 'use strict';
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),modules=JSON.parse(fs.readFileSync(path.join(root,'portal/modules.json'),'utf8'));
+const catalog=JSON.parse(fs.readFileSync(path.join(root,'portal/catalog.json'),'utf8'));
 const mount='/worksurface-platform/',pages=['welcome/index.html','guide/index.html',...modules.map(m=>'guide/'+m.id+'/index.html')];
-const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
+const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.mjs':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
 (async()=>{
   const server=http.createServer((req,res)=>{
     const url=new URL(req.url,'http://localhost'),raw=url.pathname;
@@ -37,14 +38,14 @@ const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; ch
         }
       }
       await page.goto(base+'guide/index.html');
-      assert.equal(await page.locator('[data-module]:visible').count(),modules.length);
-      await page.locator('#module-search').fill('11D');
+      assert.equal(await page.locator('[data-module]:visible').count(),catalog.length);
+      await page.locator('#module-search').fill('12');assert.equal(await page.locator('[data-module]:visible').count(),1);assert.ok(await page.locator('[data-module="integration"]').isVisible());await page.locator('#module-search').fill('11D');
       assert.ok(await page.locator('[data-module="measurement"]').isVisible());
-      assert.ok(await page.locator('[data-module]:visible').count()<modules.length);
+      assert.ok(await page.locator('[data-module]:visible').count()<catalog.length);
       await page.locator('#module-search').fill('zzzz不存在');assert.ok(await page.locator('#no-results').isVisible());
-      await page.locator('#clear-search').click();assert.equal(await page.locator('[data-module]:visible').count(),modules.length);
-      await page.locator('#module-group').selectOption('Operate');assert.equal(await page.locator('[data-module]:visible').count(),modules.filter(m=>m.group==='Operate').length);
-      await page.locator('#clear-search').click();
+      await page.locator('#clear-search').click();assert.equal(await page.locator('[data-module]:visible').count(),catalog.length);
+      await page.locator('#module-group').selectOption('Operate');assert.equal(await page.locator('[data-module]:visible').count(),catalog.filter(m=>m.group==='Operate').length);
+      await page.locator('#clear-search').click();await page.locator('#module-intent').selectOption('research');assert.equal(await page.locator('[data-module]:visible').count(),catalog.filter(m=>m.intents.includes('research')).length);assert.ok(await page.locator('[data-relevance]:visible').count()>0);await page.locator('#clear-search').click();
       if(width===400){await page.locator('.mobile-side summary').click();assert.ok(await page.locator('.mobile-side a').first().isVisible());}
       await page.locator('[data-module="measurement"] h3 a').click();assert.match(page.url(),/guide\/measurement\/index.html$/);
       assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
@@ -56,13 +57,18 @@ const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; ch
       assert.ok(await page.locator('#module-search').isVisible());
       assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
       await page.keyboard.press('Tab'); // visible controls remain keyboard reachable; no trapping.
+      await page.goto(base+'index.html?view=tasks');
+      await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('wsplat-v1')),t={...s.tasks[0],id:99121,name:'Local integration fixture',sample:false,done:36,target:40,unit:'crates',value:100000,cost:60000};s.tasks=[t];s.sel=t.id;localStorage.setItem('wsplat-v1',JSON.stringify(s))});
+      await page.reload();page.once('dialog',d=>d.accept());await page.locator('#shareTaskSummary').click();await page.waitForFunction(()=>document.querySelector('#shareTaskNotice').textContent.includes('Local draft snapshot shared'));
+      await page.goto(base+'guide/mission/index.html');await page.waitForFunction(()=>document.querySelector('[data-mission-details]').textContent.includes('Local integration fixture'));assert.match(await page.locator('[data-mission-details]').textContent(),/36 \/ 40 crates/);assert.match(await page.locator('[data-mission-details]').textContent(),/40,000 UGX/);assert.match(await page.locator('[data-mission-context]').textContent(),/No active synthetic mission/);
+      await page.getByRole('button',{name:'Clear local snapshot'}).click();await page.waitForFunction(()=>document.querySelector('[data-mission-details]').textContent.includes('No opt-in local snapshot'));
       await page.goto(base+'index.html?view=unknown%22');assert.equal(await page.locator('[data-gux-theme]').count(),1);
       assert.equal(errors.length,0,errors.join('\n'));assert.equal(failed.length,0,failed.join('\n'));
       console.log('PASS '+width+'px: '+pages.length+' routes × 2 themes, search/filter, mobile/desktop nav, demo deep link, shared theme, no JS errors or overflow');
       await ctx.close();
     }
     const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:400,height:900}});
-    const p=await nojs.newPage();await p.goto(base+'guide/index.html');assert.equal(await p.locator('[data-module]:visible').count(),modules.length);
+    const p=await nojs.newPage();await p.goto(base+'guide/index.html');assert.equal(await p.locator('[data-module]:visible').count(),catalog.length);
     await p.locator('[data-module="operations"] h3 a').click();assert.match(p.url(),/guide\/operations\/index.html$/);await nojs.close();
     console.log('PASS no-JavaScript static module navigation');
   }finally{await browser?.close();await new Promise(r=>server.close(r))}

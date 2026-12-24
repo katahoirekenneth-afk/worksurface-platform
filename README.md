@@ -2,8 +2,8 @@
 
 A team and organization work surface from the Rapid Engineering Institute (REI), Kampala. It is one page plus the step-ladder, integrity and dynamics cores. Money is in UGX and dates are DD/MM/YYYY.
 
-## Public portal (proposed additive release)
-The [opening page](welcome/index.html) and [interlinked master index](guide/index.html) introduce the public features and clearly label demo, prototype and research capabilities. Feature guides are generated from `portal/modules.json` using `node scripts/build-portal.cjs`; the shared palette reuses the existing System, Enterprise Light and Deep Twilight preference. The current workspace remains at `index.html`; public guide links may select an existing view with `?view=...` without changing task state. No shared backend or new prototype engine is activated by this portal. See [brand and navigation standard](docs/PUBLIC_PORTAL_STANDARD.md).
+## Worksurface document and navigation standard (REI-WS-DNS v1.0)
+Owner-adopted 24/12/2026. The [opening page (01)](welcome/index.html), [master index (02)](guide/index.html) and [mission control (04)](guide/mission/index.html) use a permanent 01–20 page register; additional pages receive new numbers, never reused numbers. Search relevance is independent of page numbering. See the [formal standard](docs/WORKSURFACE_DOCUMENT_NAVIGATION_STANDARD.md), [machine-readable register](portal/page-register.json), [integration design](docs/PORTAL_INTEGRATION_V02.md) and [brand and navigation contract](docs/PUBLIC_PORTAL_STANDARD.md). Feature guides are generated from `portal/modules.json` and `portal/catalog.json`; `node scripts/check-page-register.cjs` verifies page identity, and `node scripts/build-portal.cjs` regenerates guides. System, Enterprise Light and Deep Twilight remain shared. The browser-local workspace is page 20; the synthetic evidence lab is page 12. No production backend or authorization is implied by document adoption.
 
 ## Worksurface v2.1 GUX and work field
 

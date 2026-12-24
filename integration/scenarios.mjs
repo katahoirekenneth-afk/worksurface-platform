@@ -1,4 +1,4 @@
-import {append,digest,compileBoard,GATES,validatePlan} from './core.mjs';
+import {append,digest,compileBoard,GATES,validatePlan,replay,canonical} from './core.mjs';
 export const ACTORS={admin:{id:'demo-admin',role:'admin'},operator:{id:'demo-operator',role:'operator'},reviewer:{id:'demo-reviewer',role:'reviewer'}};
 const hotel=[
  ['linen','Issue linen','37-2012.00#9560','linen_set','Housekeeping',[]],
@@ -22,10 +22,15 @@ export function scenario(sector){
  return {rule:{id:sector+'-evidence-v1',reference:'REI DEMO: local evidence and independent review',edition:'v1',authority:'internal',sourceUrl:'https://www.onetcenter.org/database.html',scope:'Synthetic evidence demonstration; O*NET occupational reference only, not a regulatory standard.'},
  workflow:{id:sector+'-workflow-v1',title:sector==='hotel'?'Hotel Buffalo · room turnover (synthetic)':'Multikonsults · design review (synthetic)',sector,blockMinutes:30,tasks:rows.map(([id,title,duty,unit,dept,after],i)=>({id,title,duty,unit,after,priority:i===2?3:2,owner:ACTORS.operator.id,receiver:ACTORS.reviewer.id,gates:GATES.map((g,j)=>({dept:j===3?'Receiver':dept,blocks:j===1?2:1,evidenceKind:'demo-'+g.toLowerCase(),rules:[sector+'-evidence-v1']}))}))}}
 }
-export async function demoLedger(sector){
- const orgId='demo-'+sector,origin='SYNTHETIC',events=[];let state=null;let counter=0;
+export async function demoLedger(sector,snapshot=null){
+ const orgId='demo-'+sector,origin='SYNTHETIC',events=snapshot?structuredClone(snapshot):[];let state=null;let counter=0;
  async function send(type,payload,who='admin'){const command={id:'cmd-'+(++counter),type,payload,expectedHead:events.at(-1)?.hash??'0'.repeat(64)};const x=await append({orgId,origin,events,actor:ACTORS[who],command});events.push(x.event);state=x.state;return state}
- const d=scenario(sector);await send('registerRule',d.rule);await send('registerWorkflow',d.workflow);
+ const d=scenario(sector);
+ if(snapshot){
+  state=await replay(orgId,origin,events);
+  if(events.length<2||canonical(events[0].payload)!==canonical(d.rule)||canonical(events[1].payload)!==canonical(d.workflow)||events[0].type!=='registerRule'||events[1].type!=='registerWorkflow')throw Error('Session does not match the synthetic scenario');
+  counter=Math.max(0,...events.map(e=>/^cmd-\d+$/.test(e.commandId)?Number(e.commandId.slice(4)):0));if(!Number.isSafeInteger(counter))throw Error('Invalid command sequence');
+ }else{await send('registerRule',d.rule);await send('registerWorkflow',d.workflow)}
  return {orgId,origin,events,send,get state(){return state},scenario:d}
 }
 export async function approveDemo(d){const hash=await digest('synthetic review');await d.send('approveRule',{id:d.scenario.rule.id,reviewRef:'synthetic-rule-review',reviewHash:hash},'reviewer');await d.send('approveWorkflow',{id:d.scenario.workflow.id,reviewRef:'synthetic-workflow-review',reviewHash:hash},'reviewer');await d.send('openRun',{id:'run-1',workflowId:d.scenario.workflow.id,site:'DEMO',localDate:'2026-12-24'},'operator')}

@@ -1,128 +1,688 @@
 [
   {
-    "id":"intro","title":"Introduction","group":"Start","state":"Guide","summary":"Understand the single mission, shared work record and Octohead interaction model.",
-    "lead":"One Worksurface, one mission and many ways to work. Organization, department, team, project and task remain connected to an explicit objective.",
-    "focus":"Mission identity and evidence lineage",
-    "features":[["Desk Surface","The enterprise workspace for tasks, plans, documents, people and decisions."],["ToolMate","An instrument for measurement and technical experiments. Evidence returns to its associated work order."],["Octohead","Eight phases organize the interaction with the selected mission H; clicking a phase does not advance a task."],["Evidence spine","Records, sources, versions and human acceptance support decisions. A hash is tamper evidence, not proof of truth."]],
-    "steps":["Frame the organization and mission (Alpha).","Locate the work, owner and required outcome.","Measure evidence and compare actual with planned work.","Prepare a human review and preserve the next-cycle decision (Omega)."],
-    "boundary":"Worksurface is an enterprise operating environment in development, not an accredited standard or an authorization to perform regulated work.",
-    "related":["operations","organization","measurement"],"view":"start","demo":"Open organization setup"
+    "id": "intro",
+    "title": "Introduction",
+    "group": "Start",
+    "state": "Guide",
+    "summary": "Understand the single mission, shared work record and Octohead interaction model.",
+    "lead": "One Worksurface, one mission and many ways to work. Organization, department, team, project and task remain connected to an explicit objective.",
+    "focus": "Mission identity and evidence lineage",
+    "features": [
+      [
+        "Desk Surface",
+        "The enterprise workspace for tasks, plans, documents, people and decisions."
+      ],
+      [
+        "ToolMate",
+        "An instrument for measurement and technical experiments. Evidence returns to its associated work order."
+      ],
+      [
+        "Octohead",
+        "Eight phases organize the interaction with the selected mission H; clicking a phase does not advance a task."
+      ],
+      [
+        "Evidence spine",
+        "Records, sources, versions and human acceptance support decisions. A hash is tamper evidence, not proof of truth."
+      ]
+    ],
+    "steps": [
+      "Frame the organization and mission (Alpha).",
+      "Locate the work, owner and required outcome.",
+      "Measure evidence and compare actual with planned work.",
+      "Prepare a human review and preserve the next-cycle decision (Omega)."
+    ],
+    "boundary": "Worksurface is an enterprise operating environment in development, not an accredited standard or an authorization to perform regulated work.",
+    "related": [
+      "operations",
+      "organization",
+      "measurement",
+      "mission",
+      "standards"
+    ],
+    "view": "start",
+    "demo": "Open organization setup"
   },
   {
-    "id":"operations","title":"Stage · Studio · Theatre","group":"Operate","state":"Design in review","summary":"Move from direct execution to precision modulation and collective orchestration.",
-    "lead":"The three operational environments organize the tools, resources, accessibility and responsibilities around the mission, not around a permanent employee rank.",
-    "focus":"Operational readiness and accepted handoffs",
-    "features":[["Stage · execute","Frontline, mobile and single-task surfaces; essential checklists, instruments and direct capture."],["Studio · modulate","Specialist workstation with working files, configuration, quality checks and deep analysis."],["Theatre · orchestrate","Shared overview for authorized coordination, resource allocation and reviewed release."],["Four gates","Input, Process, Output and Exchange define acceptance of a work item independently of venue."]],
-    "steps":["Confirm the configured route, preconditions and actual availability.","Record the work and evidence at the appropriate venue.","Submit the output to an authorized receiver for independent acceptance.","Preserve the exchange; reopen or start a linked run when needed."],
-    "boundary":"The existing β Orbit and ladder are demo views. The venue envelopes, reservations and transactional four-gate handoff are proposed pilot functionality, not a live production service.",
-    "related":["projects","people","cycles","measurement"],"view":"orbit","demo":"Explore β Orbit"
+    "id": "mission",
+    "title": "Mission control & data flow",
+    "group": "Start",
+    "state": "Working synthetic spine",
+    "summary": "Follow the same mission, selected task, rules, evidence, calculations and outputs across the portal.",
+    "lead": "A single evidence-led work context joins inputs, planning, execution, analysis, review and preservation. Select a synthetic workflow in the lab and return here to inspect its replayed state.",
+    "focus": "One selected task, one workflow, explicit data lineage",
+    "features": [
+      [
+        "Shared identity",
+        "Organization, workflow version, run, task and event head travel together across pages in this tab."
+      ],
+      [
+        "Calculation contracts",
+        "Derived indicators use the current reviewed event history; unit-specific output and measured coverage are separated."
+      ],
+      [
+        "Navigation context",
+        "Every page has a permanent number and links to upstream inputs, calculations, outputs and standards."
+      ],
+      [
+        "Legacy separation",
+        "The working application retains its own work records; explicitly share a local draft snapshot without asserting verified completion."
+      ]
+    ],
+    "steps": [
+      "Start a synthetic mission and select a task.",
+      "Register and review standards and workflow; plan with declared blocks.",
+      "Capture, submit and independently review each gate.",
+      "Compare evidence-derived metrics, export reviewed manifest, and preserve the next action."
+    ],
+    "boundary": "The shared browser session is synthetic only. Legacy snapshots are opt-in local drafts and never enter the lab or learning manifest. Production integration across existing app entities remains a backend migration.",
+    "related": [
+      "intro",
+      "organization",
+      "standards",
+      "projects",
+      "operations",
+      "measurement",
+      "library",
+      "assistant"
+    ],
+    "view": "tasks",
+    "demo": "Open legacy task grid"
   },
   {
-    "id":"organization","title":"Organization & teams","group":"Operate","state":"Demo + planned pilot","summary":"Connect departments, teams, roles and project responsibilities with an organization profile.",
-    "lead":"Start with the enterprise profile, then define the teams and accountable people who deliver each service.",
-    "focus":"Organization, department and team membership",
-    "features":[["Organization profile","Define sector, size and relevant service context."],["Teams and departments","Map responsibility explicitly rather than infer it from job titles."],["Roles and permissions","Named task owner, reviewer and receiving team; approval roles are distinct from navigation."],["SOPs","Industry-specific procedures and optional Katahoire framework guidance coexist."]],
-    "steps":["Register a demonstration organization or inspect the sample profile.","Define departmental scope and team responsibilities.","Choose a project, assign an owner and confirm the objective.","Review roles and operational boundaries before inviting actual users."],
-    "boundary":"Public Pages stores browser-local demonstration data. Production tenant isolation, server authorization and invitation provisioning require the separately deployed enterprise backend.",
-    "related":["intro","projects","people","pilot"],"view":"start","demo":"Open organization setup"
+    "id": "organization",
+    "title": "Organization & teams",
+    "group": "Operate",
+    "state": "Demo + planned pilot",
+    "summary": "Connect departments, teams, roles and project responsibilities with an organization profile.",
+    "lead": "Start with the enterprise profile, then define the teams and accountable people who deliver each service.",
+    "focus": "Organization, department and team membership",
+    "features": [
+      [
+        "Organization profile",
+        "Define sector, size and relevant service context."
+      ],
+      [
+        "Teams and departments",
+        "Map responsibility explicitly rather than infer it from job titles."
+      ],
+      [
+        "Roles and permissions",
+        "Named task owner, reviewer and receiving team; approval roles are distinct from navigation."
+      ],
+      [
+        "SOPs",
+        "Industry-specific procedures and optional Katahoire framework guidance coexist."
+      ]
+    ],
+    "steps": [
+      "Register a demonstration organization or inspect the sample profile.",
+      "Define departmental scope and team responsibilities.",
+      "Choose a project, assign an owner and confirm the objective.",
+      "Review roles and operational boundaries before inviting actual users."
+    ],
+    "boundary": "Public Pages stores browser-local demonstration data. Production tenant isolation, server authorization and invitation provisioning require the separately deployed enterprise backend.",
+    "related": [
+      "intro",
+      "projects",
+      "people",
+      "pilot"
+    ],
+    "view": "start",
+    "demo": "Open organization setup"
   },
   {
-    "id":"projects","title":"Projects & task planning","group":"Operate","state":"Demo + prototype","summary":"Translate a mission into work breakdowns, dependencies, estimates and reviewed deliverables.",
-    "lead":"Plan the work from the objective to its accepted deliverable, retaining one task identity across grid, board, editor and ladder views.",
-    "focus":"Project objective and dependency readiness",
-    "features":[["Task grid and board","Multiple views of a single work record."],["Plan generator","Claude's proposed planning engine estimates effort and dependency paths; it needs resource calendar and validation hardening."],["105-step ladder","Research and development progression; evidence gates at Steps 12, 16 and 36 are independent of task count."],["Plan versions","Approval should bind to an immutable plan and actual evidence; revised estimates are retained."]],
-    "steps":["Define scope, outcome, owner and target date.","Draft dependencies and estimates, then test for cycles and impossible constraints.","Review the plan with the responsible person and confirm capacity.","Record actual progress and acceptance; preserve the prior version."],
-    "boundary":"The current Planner is the existing demo engine. Claude's Plan Generator is a prototype awaiting integration; its estimates are not promised completion dates.",
-    "related":["operations","people","cycles","measurement"],"view":"plan","demo":"Explore the existing planner"
+    "id": "standards",
+    "title": "Standards of operations & SOPs",
+    "group": "Governance & research",
+    "state": "Working register + review required",
+    "summary": "Find the authoritative rule edition, scope, required evidence, owner and independent reviewer for every gate.",
+    "lead": "A standard becomes actionable through a versioned, reviewed rule and explicit gate checks. International classification references, sector-specific requirements and the Katahoire internal standard have different authority.",
+    "focus": "Approved rule version and independent gate evidence",
+    "features": [
+      [
+        "Authority and applicability",
+        "Distinguish law, contract, external standard, internal SOP and occupational reference. The responsible domain reviewer establishes applicability."
+      ],
+      [
+        "Stage / Studio / Theatre",
+        "Capture safety and setup prerequisites; review methods and measurements; coordinate authorized delivery and return."
+      ],
+      [
+        "Four gates",
+        "Input: reviewed brief and preconditions; Process: traceable execution; Output: inspected deliverable; Exchange: independent acceptance."
+      ],
+      [
+        "Quality and privacy",
+        "Preserve provenance, revision, missing evidence, role separation and private storage; retirement blocks affected learning candidates."
+      ]
+    ],
+    "steps": [
+      "Register an applicable rule edition and source; identify the scope.",
+      "Independent reviewer approves the rule and workflow against the source.",
+      "Owner captures evidence and the receiver checks every applicable rule.",
+      "Reject and rework when necessary; preserve event chain and version the standard."
+    ],
+    "boundary": "The lab uses an internal synthetic rule only. O*NET is an occupational reference, not local compliance. Uganda law, industry codes, food safety and professional licensing must be reviewed by qualified domain owners before real use; no automatic compliance claim.",
+    "related": [
+      "operations",
+      "organization",
+      "library",
+      "measurement",
+      "research",
+      "pilot",
+      "mission"
+    ],
+    "view": "std",
+    "demo": "Open existing standards calculator"
   },
   {
-    "id":"people","title":"People, capacity & resources","group":"Operate","state":"Prototype in review","summary":"Plan available time, skills, tools and resource requirements for a defined work package.",
-    "lead":"Make workforce and resource requirements visible before work begins; protect team capacity, accessibility and human decision rights.",
-    "focus":"Available effort and mission-required capability",
-    "features":[["People Needed","A proposed workload model estimates required effort and peak staffing against actual demand."],["Tools and resources","Persistent instruments and consumables are recorded separately from preconditions."],["Availability","Calendar, skill, space and equipment constraints determine real service capacity."],["Ergonomics","Stage touch targets, Studio keyboard workflows and Theatre readable shared displays adapt to actual users."]],
-    "steps":["Enter a unit-safe estimate and the planned demand.","Confirm actual shift availability, required skills, tools and resources.","Compare capacity and workload, including exceptions and uncertainty.","Ask a named human to review assignments and resource reservations."],
-    "boundary":"Staffing estimates are advisory. No worker rankings or automated hiring, pay, discipline, or other consequential employment decisions. The People Needed calculator is not integrated into the public demo yet.",
-    "related":["organization","operations","projects","cycles"],"view":"switch","demo":"Explore the current Switchboard"
+    "id": "projects",
+    "title": "Projects & task planning",
+    "group": "Operate",
+    "state": "Demo + prototype",
+    "summary": "Translate a mission into work breakdowns, dependencies, estimates and reviewed deliverables.",
+    "lead": "Plan the work from the objective to its accepted deliverable, retaining one task identity across grid, board, editor and ladder views.",
+    "focus": "Project objective and dependency readiness",
+    "features": [
+      [
+        "Task grid and board",
+        "Multiple views of a single work record."
+      ],
+      [
+        "Plan generator",
+        "Claude's proposed planning engine estimates effort and dependency paths; it needs resource calendar and validation hardening."
+      ],
+      [
+        "105-step ladder",
+        "Research and development progression; evidence gates at Steps 12, 16 and 36 are independent of task count."
+      ],
+      [
+        "Plan versions",
+        "Approval should bind to an immutable plan and actual evidence; revised estimates are retained."
+      ]
+    ],
+    "steps": [
+      "Define scope, outcome, owner and target date.",
+      "Draft dependencies and estimates, then test for cycles and impossible constraints.",
+      "Review the plan with the responsible person and confirm capacity.",
+      "Record actual progress and acceptance; preserve the prior version."
+    ],
+    "boundary": "The current Planner is the existing demo engine. Claude's Plan Generator is a prototype awaiting integration; its estimates are not promised completion dates.",
+    "related": [
+      "operations",
+      "people",
+      "cycles",
+      "measurement"
+    ],
+    "view": "plan",
+    "demo": "Explore the existing planner"
   },
   {
-    "id":"cycles","title":"Cycles & priorities","group":"Operate","state":"Prototype in review","summary":"Manage recurring work, due dates, dependencies and queue readiness without repeating completed records.",
-    "lead":"Routine β work deserves a predictable schedule; new work deserves its own plan, review and learning cycle.",
-    "focus":"Due work and repeat-instance identity",
-    "features":[["Recurrence","Versioned weekly, monthly or domain-specific templates create unique work instances."],["Priorities","Safety, due basis, blockage and service importance are visible without hiding critical work."],["Calendar","Shift coverage, organizational holidays and reviewed requirements must be explicit."],["Return and learning","A completed instance remains unchanged; a new run preserves the previous evidence."]],
-    "steps":["Choose a recurrence policy and reviewed calendar.","Generate the next unique instance and check for duplicate retries.","Route due work through approved operational gates.","Record acceptance, exceptions and the next cycle."],
-    "boundary":"Claude's cycle and priority engine needs recurrence ID, calendar and data-validation fixes. Regulatory and accounting deadlines require qualified human confirmation; this is not an automatic filing system.",
-    "related":["operations","projects","people","dynamics"],"view":"orbit","demo":"Explore routine work in β Orbit"
+    "id": "people",
+    "title": "People, capacity & resources",
+    "group": "Operate",
+    "state": "Prototype in review",
+    "summary": "Plan available time, skills, tools and resource requirements for a defined work package.",
+    "lead": "Make workforce and resource requirements visible before work begins; protect team capacity, accessibility and human decision rights.",
+    "focus": "Available effort and mission-required capability",
+    "features": [
+      [
+        "People Needed",
+        "A proposed workload model estimates required effort and peak staffing against actual demand."
+      ],
+      [
+        "Tools and resources",
+        "Persistent instruments and consumables are recorded separately from preconditions."
+      ],
+      [
+        "Availability",
+        "Calendar, skill, space and equipment constraints determine real service capacity."
+      ],
+      [
+        "Ergonomics",
+        "Stage touch targets, Studio keyboard workflows and Theatre readable shared displays adapt to actual users."
+      ]
+    ],
+    "steps": [
+      "Enter a unit-safe estimate and the planned demand.",
+      "Confirm actual shift availability, required skills, tools and resources.",
+      "Compare capacity and workload, including exceptions and uncertainty.",
+      "Ask a named human to review assignments and resource reservations."
+    ],
+    "boundary": "Staffing estimates are advisory. No worker rankings or automated hiring, pay, discipline, or other consequential employment decisions. The People Needed calculator is not integrated into the public demo yet.",
+    "related": [
+      "organization",
+      "operations",
+      "projects",
+      "cycles"
+    ],
+    "view": "switch",
+    "demo": "Explore the current Switchboard"
   },
   {
-    "id":"measurement","title":"Measurement & 11D radar","group":"Measure & improve","state":"Available demo","summary":"Compare planned and observed work, with units, provenance and transparent missing values.",
-    "lead":"The radar is a diagnostic work field for a task, project, team, department, organization or objective, not a score of a person's worth.",
-    "focus":"Evidence-backed plan-versus-actual comparisons",
-    "features":[["Objective and scope","Capture the target outcome and outstanding requirements."],["Output, process, quality and time","Compare measured delivery against defined references."],["Capacity, resources and coordination","Record availability and dependency or exchange measures."],["Evidence and risk","Retain provenance and blockers; absence of data remains unavailable."]],
-    "steps":["Select the exact task or aggregate scope.","Choose a unit and comparable plan and observed values.","Inspect raw values, favorable direction and data coverage.","Review anomalies and attach the relevant evidence."],
-    "boundary":"The 11 dimensions are diagnostic, not validated physics or a certification signal. Do not fill missing values with fabricated zeros or rank employees using aggregate scores.",
-    "related":["dynamics","value","library","research"],"view":"field","demo":"Open the 11D work field"
+    "id": "cycles",
+    "title": "Cycles & priorities",
+    "group": "Operate",
+    "state": "Prototype in review",
+    "summary": "Manage recurring work, due dates, dependencies and queue readiness without repeating completed records.",
+    "lead": "Routine β work deserves a predictable schedule; new work deserves its own plan, review and learning cycle.",
+    "focus": "Due work and repeat-instance identity",
+    "features": [
+      [
+        "Recurrence",
+        "Versioned weekly, monthly or domain-specific templates create unique work instances."
+      ],
+      [
+        "Priorities",
+        "Safety, due basis, blockage and service importance are visible without hiding critical work."
+      ],
+      [
+        "Calendar",
+        "Shift coverage, organizational holidays and reviewed requirements must be explicit."
+      ],
+      [
+        "Return and learning",
+        "A completed instance remains unchanged; a new run preserves the previous evidence."
+      ]
+    ],
+    "steps": [
+      "Choose a recurrence policy and reviewed calendar.",
+      "Generate the next unique instance and check for duplicate retries.",
+      "Route due work through approved operational gates.",
+      "Record acceptance, exceptions and the next cycle."
+    ],
+    "boundary": "Claude's cycle and priority engine needs recurrence ID, calendar and data-validation fixes. Regulatory and accounting deadlines require qualified human confirmation; this is not an automatic filing system.",
+    "related": [
+      "operations",
+      "projects",
+      "people",
+      "dynamics"
+    ],
+    "view": "orbit",
+    "demo": "Explore routine work in β Orbit"
   },
   {
-    "id":"dynamics","title":"Dynamics & regression","group":"Measure & improve","state":"Demo + research","summary":"Explore process events, handoffs, queue behavior, gauges and provisional tensor outputs.",
-    "lead":"Dynamics helps identify where work moves, stalls or diverges from a declared baseline, with observed and simulated records kept distinct.",
-    "focus":"Process-event evidence and comparable baseline",
-    "features":[["Process events","Record reported or simulated events with distinct provenance."],["Stage network","Inspect handoffs and pathway counts instead of inferring relationships from a radar shape."],["Gauges and regression","Compare data coverage and measured progress with an explicit reference."],["Oscillation and tensors","Claude's queue model and the L/G/B diagnostics are candidate analytical tools, not established universal laws."]],
-    "steps":["Select scope, evidence window and declared units.","Capture or inspect process events, distinguishing real and sample records.","Compare the current result with a prior valid state.","Review contradictions and decide whether Step 12 restructuring is needed."],
-    "boundary":"Model fits require real observations and independent testing. Provisional tensor or oscillation estimates cannot authorize operational, safety or employment actions.",
-    "related":["operations","measurement","cycles","research"],"view":"dynamics","demo":"Open process dynamics"
+    "id": "operations",
+    "title": "Stage · Studio · Theatre",
+    "group": "Operate",
+    "state": "Design in review",
+    "summary": "Move from direct execution to precision modulation and collective orchestration.",
+    "lead": "The three operational environments organize the tools, resources, accessibility and responsibilities around the mission, not around a permanent employee rank.",
+    "focus": "Operational readiness and accepted handoffs",
+    "features": [
+      [
+        "Stage · execute",
+        "Frontline, mobile and single-task surfaces; essential checklists, instruments and direct capture."
+      ],
+      [
+        "Studio · modulate",
+        "Specialist workstation with working files, configuration, quality checks and deep analysis."
+      ],
+      [
+        "Theatre · orchestrate",
+        "Shared overview for authorized coordination, resource allocation and reviewed release."
+      ],
+      [
+        "Four gates",
+        "Input, Process, Output and Exchange define acceptance of a work item independently of venue."
+      ]
+    ],
+    "steps": [
+      "Confirm the configured route, preconditions and actual availability.",
+      "Record the work and evidence at the appropriate venue.",
+      "Submit the output to an authorized receiver for independent acceptance.",
+      "Preserve the exchange; reopen or start a linked run when needed."
+    ],
+    "boundary": "The legacy β Orbit and ladder are demo views. The synthetic evidence lab enforces four task acceptance gates separately from Stage, Studio and Theatre. Production venue capacity, reservations, and transactional β handoffs still require integration.",
+    "related": [
+      "projects",
+      "people",
+      "cycles",
+      "measurement",
+      "standards",
+      "mission"
+    ],
+    "view": "orbit",
+    "demo": "Explore β Orbit"
   },
   {
-    "id":"value","title":"Work value & evidence registry","group":"Measure & improve","state":"Draft mode","summary":"Trace accepted work, estimated value, cost, loss and supporting evidence.",
-    "lead":"Work value should follow accepted work and its explicitly defined valuation basis, not an arbitrary numerical score.",
-    "focus":"Accepted deliverable and valuation basis",
-    "features":[["WVU","Compare a declared work-value definition and standard rate with accepted output."],["Gain, cost and loss","Keep monetary inputs, resources and uncertainty separate; avoid double credit."],["Draft registry","The demo stores draft records and previews hash-linked evidence."],["Verification","Trusted transaction, actual supporting evidence and human approval are required before official issuance."]],
-    "steps":["Define the deliverable, unit, rate basis and cost categories.","Record accepted work and actual evidence.","Compare estimated value with actual costs and known losses.","Review the draft; preserve the decision without implying certification."],
-    "boundary":"Certification issuance, voiding and sealing are disabled until a trusted backend is connected. This is not money, legal certification, or financial authorization. UGX estimates are not cash receipts.",
-    "related":["measurement","library","projects","research"],"view":"value","demo":"Open the draft Work Value ledger"
+    "id": "library",
+    "title": "Tools, files & evidence",
+    "group": "Governance & research",
+    "state": "Available demo",
+    "summary": "Associate tools, working files, source references and evidence with a work item.",
+    "lead": "Evidence should remain connected to the specific mission, task revision and decision it supports. The Desk Surface and ToolMate share that lineage.",
+    "focus": "Source, permission, revision and evidence link",
+    "features": [
+      [
+        "Document library",
+        "Find and relate references to the active task."
+      ],
+      [
+        "ToolMate instruments",
+        "Record technical work as evidence, not as a separate disconnected task."
+      ],
+      [
+        "Provenance",
+        "Preserve source, version, collection basis and reviewer."
+      ],
+      [
+        "Access control",
+        "Production evidence storage and audit visibility must follow tenant and role authorization."
+      ]
+    ],
+    "steps": [
+      "Identify the required evidence and authority to use it.",
+      "Associate a source or work file with the correct work record.",
+      "Capture its revision, timestamp and context.",
+      "Submit for appropriate human review."
+    ],
+    "boundary": "Do not place confidential hotel guests, engineering client records or secrets in the public demo. A reference or hash is not independent verification.",
+    "related": [
+      "projects",
+      "measurement",
+      "value",
+      "assistant",
+      "standards",
+      "mission"
+    ],
+    "view": "library",
+    "demo": "Open the demo library"
   },
   {
-    "id":"library","title":"Tools, files & evidence","group":"Governance & research","state":"Available demo","summary":"Associate tools, working files, source references and evidence with a work item.",
-    "lead":"Evidence should remain connected to the specific mission, task revision and decision it supports. The Desk Surface and ToolMate share that lineage.",
-    "focus":"Source, permission, revision and evidence link",
-    "features":[["Document library","Find and relate references to the active task."],["ToolMate instruments","Record technical work as evidence, not as a separate disconnected task."],["Provenance","Preserve source, version, collection basis and reviewer."],["Access control","Production evidence storage and audit visibility must follow tenant and role authorization."]],
-    "steps":["Identify the required evidence and authority to use it.","Associate a source or work file with the correct work record.","Capture its revision, timestamp and context.","Submit for appropriate human review."],
-    "boundary":"Do not place confidential hotel guests, engineering client records or secrets in the public demo. A reference or hash is not independent verification.",
-    "related":["projects","measurement","value","assistant"],"view":"library","demo":"Open the demo library"
+    "id": "measurement",
+    "title": "Measurement & 11D radar",
+    "group": "Measure & improve",
+    "state": "Available demo",
+    "summary": "Compare planned and observed work, with units, provenance and transparent missing values.",
+    "lead": "The radar is a diagnostic work field for a task, project, team, department, organization or objective, not a score of a person's worth.",
+    "focus": "Evidence-backed plan-versus-actual comparisons",
+    "features": [
+      [
+        "Objective and scope",
+        "Capture the target outcome and outstanding requirements."
+      ],
+      [
+        "Output, process, quality and time",
+        "Compare measured delivery against defined references."
+      ],
+      [
+        "Capacity, resources and coordination",
+        "Record availability and dependency or exchange measures."
+      ],
+      [
+        "Evidence and risk",
+        "Retain provenance and blockers; absence of data remains unavailable."
+      ]
+    ],
+    "steps": [
+      "Select the exact task or aggregate scope.",
+      "Choose a unit and comparable plan and observed values.",
+      "Inspect raw values, favorable direction and data coverage.",
+      "Review anomalies and attach the relevant evidence."
+    ],
+    "boundary": "The 11 dimensions are diagnostic, not validated physics or a certification signal. Do not fill missing values with fabricated zeros or rank employees using aggregate scores.",
+    "related": [
+      "dynamics",
+      "value",
+      "library",
+      "research"
+    ],
+    "view": "field",
+    "demo": "Open the 11D work field"
   },
   {
-    "id":"assistant","title":"AI assistant & guidance","group":"Governance & research","state":"Planned enterprise integration","summary":"Use contextual proposals, research drafts and traceable guidance while retaining human authority.",
-    "lead":"An assistant can help prepare work, interpret evidence and suggest a next action; it must be explicit about the source and what has actually been verified.",
-    "focus":"Read-only, scoped advice and provider truth",
-    "features":[["Context","Only authorized mission or task context should be available."],["Local guidance","Distinguish deterministic rules from an external AI provider."],["Research drafts","Verify cited sources, review assumptions and label proposed plans."],["Human control","Permission, privacy and reviewed approvals remain authoritative."]],
-    "steps":["State the exact task and the question.","Check permission and data sensitivity before choosing a provider.","Review sources, assumptions and any contradictions.","Accept or reject the proposal through the normal human workflow."],
-    "boundary":"This public guide does not connect to a live AI provider. The separate v2 server documents a local read-only assistant and optional provider; deployment and consent must be confirmed.",
-    "related":["projects","library","research","help"],"view":"guide","demo":"Open the existing guide"
+    "id": "dynamics",
+    "title": "Dynamics & regression",
+    "group": "Measure & improve",
+    "state": "Demo + research",
+    "summary": "Explore process events, handoffs, queue behavior, gauges and provisional tensor outputs.",
+    "lead": "Dynamics helps identify where work moves, stalls or diverges from a declared baseline, with observed and simulated records kept distinct.",
+    "focus": "Process-event evidence and comparable baseline",
+    "features": [
+      [
+        "Process events",
+        "Record reported or simulated events with distinct provenance."
+      ],
+      [
+        "Stage network",
+        "Inspect handoffs and pathway counts instead of inferring relationships from a radar shape."
+      ],
+      [
+        "Gauges and regression",
+        "Compare data coverage and measured progress with an explicit reference."
+      ],
+      [
+        "Oscillation and tensors",
+        "Claude's queue model and the L/G/B diagnostics are candidate analytical tools, not established universal laws."
+      ]
+    ],
+    "steps": [
+      "Select scope, evidence window and declared units.",
+      "Capture or inspect process events, distinguishing real and sample records.",
+      "Compare the current result with a prior valid state.",
+      "Review contradictions and decide whether Step 12 restructuring is needed."
+    ],
+    "boundary": "Model fits require real observations and independent testing. Provisional tensor or oscillation estimates cannot authorize operational, safety or employment actions.",
+    "related": [
+      "operations",
+      "measurement",
+      "cycles",
+      "research"
+    ],
+    "view": "dynamics",
+    "demo": "Open process dynamics"
   },
   {
-    "id":"research","title":"Katahoire research laboratory","group":"Governance & research","state":"Research · provisional","summary":"Keep reproducible numerical research and independent model tests separate from enterprise decisions.",
-    "lead":"The laboratory can improve the operating framework through falsifiable claims, reproducible references, comparison and documented failed tests.",
-    "focus":"Versioned claim, experiment and evidence",
-    "features":[["Canonical checkpoints","Step 12 Restructure, Step 16 Transition/Development, Step 36 Central Moment Summation/Gain."],["105-step reference","Claude's Python generator was numerically reproducible in local tests; a fitted target is not an empirical prediction."],["Crossbeam and Γ–Λ","Compare proposed results against the prior valid state and expose contradiction or uncertainty."],["Provenance","Separate standard mathematics, USER FRAMEWORK, interpretation, hypotheses, observations and failed/rejected claims."]],
-    "steps":["Register a testable claim with units, assumptions and version.","Run a reproducible reference calculation using an independent check.","Compare observations or simulated data with the stated baseline.","Record limitations, failures and the next valid research decision."],
-    "boundary":"Framework mappings and tensors are provisional research. Passing numerical checks does not establish statistical reliability, external accreditation or production authority.",
-    "related":["dynamics","measurement","intro","value"],"view":"ladder","demo":"Explore the 105-step ladder"
+    "id": "value",
+    "title": "Work value & evidence registry",
+    "group": "Measure & improve",
+    "state": "Draft mode",
+    "summary": "Trace accepted work, estimated value, cost, loss and supporting evidence.",
+    "lead": "Work value should follow accepted work and its explicitly defined valuation basis, not an arbitrary numerical score.",
+    "focus": "Accepted deliverable and valuation basis",
+    "features": [
+      [
+        "WVU",
+        "Compare a declared work-value definition and standard rate with accepted output."
+      ],
+      [
+        "Gain, cost and loss",
+        "Keep monetary inputs, resources and uncertainty separate; avoid double credit."
+      ],
+      [
+        "Draft registry",
+        "The demo stores draft records and previews hash-linked evidence."
+      ],
+      [
+        "Verification",
+        "Trusted transaction, actual supporting evidence and human approval are required before official issuance."
+      ]
+    ],
+    "steps": [
+      "Define the deliverable, unit, rate basis and cost categories.",
+      "Record accepted work and actual evidence.",
+      "Compare estimated value with actual costs and known losses.",
+      "Review the draft; preserve the decision without implying certification."
+    ],
+    "boundary": "Certification issuance, voiding and sealing are disabled until a trusted backend is connected. This is not money, legal certification, or financial authorization. UGX estimates are not cash receipts.",
+    "related": [
+      "measurement",
+      "library",
+      "projects",
+      "research"
+    ],
+    "view": "value",
+    "demo": "Open the draft Work Value ledger"
   },
   {
-    "id":"pilot","title":"Pilot programmes","group":"Start","state":"Proposed pilots","summary":"Use the same platform with two distinct missions: hotel operations and consulting engineering.",
-    "lead":"Start with narrow real-world workflows and compare the shared operating model against actual outcomes before scaling.",
-    "focus":"Two separately authorized organizations and workflows",
-    "features":[["Hotel Buffalo · Hoima","Proposed room turnover: capture the clean/check task, coordinate inspection and release through approved staff."],["Multikonsults · engineering","Proposed site survey to drawing review and authorized issue; record revisions and independent review."],["Pilot baseline","Agree scope, measures, roles, data consent, initial observations and success criteria."],["Enterprise foundation","Supabase backend setup, authorization, audit, resource reservations and evidence access are next implementation gates."]],
-    "steps":["Obtain organizational agreement and nominate accountable reviewers.","Use synthetic records for onboarding and test negative permission cases.","Collect approved real work evidence in separate tenants and evaluate accessibility.","Review results and decide whether to extend, restructure or stop."],
-    "boundary":"These are proposed pilots, not confirmed deployments or endorsements. No hotel guest or confidential engineering data should be entered in the public demo.",
-    "related":["organization","operations","people","measurement"],"view":"start","demo":"Explore sample organization setup"
+    "id": "assistant",
+    "title": "AI assistant & guidance",
+    "group": "Governance & research",
+    "state": "Guide adapter + planned live AI",
+    "summary": "Use contextual proposals, research drafts and traceable guidance while retaining human authority.",
+    "lead": "An assistant can help prepare work, interpret evidence and suggest a next action; it must be explicit about the source and what has actually been verified.",
+    "focus": "Read-only, scoped advice and provider truth",
+    "features": [
+      [
+        "Context",
+        "Only authorized mission or task context should be available."
+      ],
+      [
+        "Local guidance",
+        "Distinguish deterministic rules from an external AI provider."
+      ],
+      [
+        "Research drafts",
+        "Verify cited sources, review assumptions and label proposed plans."
+      ],
+      [
+        "Human control",
+        "Permission, privacy and reviewed approvals remain authoritative."
+      ]
+    ],
+    "steps": [
+      "State the exact task and the question.",
+      "Check permission and data sensitivity before choosing a provider.",
+      "Review sources, assumptions and any contradictions.",
+      "Accept or reject the proposal through the normal human workflow."
+    ],
+    "boundary": "The evidence lab has a deterministic baseline planner and an independently checked Guide adapter. No live AI provider or trained weights are deployed on public Pages; model output remains advisory.",
+    "related": [
+      "projects",
+      "library",
+      "research",
+      "help",
+      "standards",
+      "mission"
+    ],
+    "view": "guide",
+    "demo": "Open the existing guide"
   },
   {
-    "id":"help","title":"Help & experience standard","group":"Start","state":"Guide","summary":"Find the common navigation, accessibility approach, product boundaries and next steps.",
-    "lead":"Every page has a stable position in the portal, a predictable theme and a clear path back to the mission index or working demo.",
-    "focus":"Consistent and accessible navigation",
-    "features":[["Master index","Search all modules by name, concept or readiness status."],["Shared appearance","System, Enterprise Light and Deep Twilight use the same preference as the current demo."],["Accessibility","Keyboard paths, visible focus, text labels, large touch targets and responsive navigation are supported; field ergonomics require user testing."],["Data boundaries","The guide is public and read-only. Existing demo records stay in the browser; shared operational records require authorized backend deployment."]],
-    "steps":["Start at the welcome page (Alpha).","Explore the introduction or search the master index.","Enter the browser-local demo only when ready to experiment.","Return to the guide and review the next valid action (Omega / next Alpha)."],
-    "boundary":"This portal is an additive public release. No new backend or feature engine is activated by navigating a guide page.",
-    "related":["intro","pilot","operations","library"],"view":"guide","demo":"Open demo guidance"
+    "id": "research",
+    "title": "Katahoire research laboratory",
+    "group": "Governance & research",
+    "state": "Research · provisional",
+    "summary": "Keep reproducible numerical research and independent model tests separate from enterprise decisions.",
+    "lead": "The laboratory can improve the operating framework through falsifiable claims, reproducible references, comparison and documented failed tests.",
+    "focus": "Versioned claim, experiment and evidence",
+    "features": [
+      [
+        "Canonical checkpoints",
+        "Step 12 Restructure, Step 16 Transition/Development, Step 36 Central Moment Summation/Gain."
+      ],
+      [
+        "105-step reference",
+        "Claude's Python generator was numerically reproducible in local tests; a fitted target is not an empirical prediction."
+      ],
+      [
+        "Crossbeam and Γ–Λ",
+        "Compare proposed results against the prior valid state and expose contradiction or uncertainty."
+      ],
+      [
+        "Provenance",
+        "Separate standard mathematics, USER FRAMEWORK, interpretation, hypotheses, observations and failed/rejected claims."
+      ]
+    ],
+    "steps": [
+      "Register a testable claim with units, assumptions and version.",
+      "Run a reproducible reference calculation using an independent check.",
+      "Compare observations or simulated data with the stated baseline.",
+      "Record limitations, failures and the next valid research decision."
+    ],
+    "boundary": "Framework mappings and tensors are provisional research. Passing numerical checks does not establish statistical reliability, external accreditation or production authority.",
+    "related": [
+      "dynamics",
+      "measurement",
+      "intro",
+      "value"
+    ],
+    "view": "ladder",
+    "demo": "Explore the 105-step ladder"
+  },
+  {
+    "id": "pilot",
+    "title": "Pilot programmes",
+    "group": "Start",
+    "state": "Proposed pilots",
+    "summary": "Use the same platform with two distinct missions: hotel operations and consulting engineering.",
+    "lead": "Start with narrow real-world workflows and compare the shared operating model against actual outcomes before scaling.",
+    "focus": "Two separately authorized organizations and workflows",
+    "features": [
+      [
+        "Hotel Buffalo · Hoima",
+        "Proposed room turnover: capture the clean/check task, coordinate inspection and release through approved staff."
+      ],
+      [
+        "Multikonsults · engineering",
+        "Proposed site survey to drawing review and authorized issue; record revisions and independent review."
+      ],
+      [
+        "Pilot baseline",
+        "Agree scope, measures, roles, data consent, initial observations and success criteria."
+      ],
+      [
+        "Enterprise foundation",
+        "Supabase backend setup, authorization, audit, resource reservations and evidence access are next implementation gates."
+      ]
+    ],
+    "steps": [
+      "Obtain organizational agreement and nominate accountable reviewers.",
+      "Use synthetic records for onboarding and test negative permission cases.",
+      "Collect approved real work evidence in separate tenants and evaluate accessibility.",
+      "Review results and decide whether to extend, restructure or stop."
+    ],
+    "boundary": "These are proposed pilots, not confirmed deployments or endorsements. No hotel guest or confidential engineering data should be entered in the public demo.",
+    "related": [
+      "organization",
+      "operations",
+      "people",
+      "measurement"
+    ],
+    "view": "start",
+    "demo": "Explore sample organization setup"
+  },
+  {
+    "id": "help",
+    "title": "Help & experience standard",
+    "group": "Start",
+    "state": "Guide",
+    "summary": "Find the common navigation, accessibility approach, product boundaries and next steps.",
+    "lead": "Every page has a stable position in the portal, a predictable theme and a clear path back to the mission index or working demo.",
+    "focus": "Consistent and accessible navigation",
+    "features": [
+      [
+        "Master index",
+        "Search all modules by name, concept or readiness status."
+      ],
+      [
+        "Shared appearance",
+        "System, Enterprise Light and Deep Twilight use the same preference as the current demo."
+      ],
+      [
+        "Accessibility",
+        "Keyboard paths, visible focus, text labels, large touch targets and responsive navigation are supported; field ergonomics require user testing."
+      ],
+      [
+        "Data boundaries",
+        "The guide is public and read-only. Existing demo records stay in the browser; shared operational records require authorized backend deployment."
+      ]
+    ],
+    "steps": [
+      "Start at the welcome page (Alpha).",
+      "Explore the introduction or search the master index.",
+      "Enter the browser-local demo only when ready to experiment.",
+      "Return to the guide and review the next valid action (Omega / next Alpha)."
+    ],
+    "boundary": "This portal is an additive public release. No new backend or feature engine is activated by navigating a guide page.",
+    "related": [
+      "intro",
+      "pilot",
+      "operations",
+      "library"
+    ],
+    "view": "guide",
+    "demo": "Open demo guidance"
   }
 ]
