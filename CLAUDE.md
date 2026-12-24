@@ -12,11 +12,14 @@ After each update to the artifact (publish_files or publish_version), commit the
 4. Add a version note to `docs/BASE44_v2_additions.md`.
 5. Commit on `main`. Put the artifact version id in the commit message, then push: `git push -u origin main`, retrying network errors with backoff.
 
-The artifact and `main` should always hold the same copies of the files the page loads. Since v2.1 that is nine files:
-`index.html`, `ladder-core.js`, `integrity-core.js`, `dynamics-core.js`, `gux-legacy.css`, `gux-legacy.js`, `v2/web/gux.css`, `v2/web/theme.js`, `v2/web/workfield.js`.
+The artifact and `main` should always hold the same copies of the files the page loads. Since 24/12/2026 that is:
+`index.html`, `calc-core.js`, `ladder-core.js`, `integrity-core.js`, `framework-contract.js`, `dynamics-core.js`, `gux-legacy.css`, `gux-legacy.js`, `v2/web/gux.css`, `v2/web/theme.js`, `v2/web/workfield.js`,
+and for the Planner view's Guide panel `portal/guide-panel.mjs` and `guide-engine/` (`manifest.json`, `guideEngine.mjs`, `standards.mjs`, `samples.mjs`).
+The app stops working without `calc-core.js`: every value formula lives there.
 If a change on `main` adds a script or stylesheet to `index.html`, add that file to the artifact too.
 
 ## Conventions
 - Organization: Rapid Engineering Institute (REI), Kampala, Uganda. Money in UGX, dates as DD/MM/YYYY.
+- Formulas live only in `calc-core.js`. Pages call `window.WorksurfaceCalc`; `tests/calc-adoption.test.cjs` fails if a page copies a formula back in.
 - `parts/` holds earlier blocks that were spliced into `index.html`. Do not treat them as current.
 - When talking to the user, say the artifact was "updated", not "published".

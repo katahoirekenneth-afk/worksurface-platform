@@ -199,8 +199,10 @@ label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute
   </div>
 </section>
 
+<script src="../../calc-core.js"></script>
 <script>
 {
+const WC=window.WorksurfaceCalc;
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ISCO=[['1','1 Managers',4,'Skill level 3–4: tertiary, usually a degree plus management experience'],['2','2 Professionals',4,'Skill level 4: bachelor\'s degree or higher (ISCED 6–8)'],['3','3 Technicians and associate professionals',3,'Skill level 3: short-cycle tertiary, diploma (ISCED 5)'],['4','4 Clerical support workers',2,'Skill level 2: secondary education (ISCED 2–3), often with vocational training'],['5','5 Service and sales workers',2,'Skill level 2: secondary education (ISCED 2–3)'],['6','6 Skilled agricultural, forestry and fishery workers',2,'Skill level 2: secondary education with practical training'],['7','7 Craft and related trades workers',2,'Skill level 2: secondary plus apprenticeship or trade test'],['8','8 Plant and machine operators, and assemblers',2,'Skill level 2: secondary plus operator certification'],['9','9 Elementary occupations',1,'Skill level 1: primary education (ISCED 1)'],['01','0 Armed forces: commissioned officers',4,'Skill level 4: tertiary'],['02','0 Armed forces: non-commissioned officers',2,'Skill level 2: secondary'],['03','0 Armed forces: other ranks',1,'Skill level 1: primary']];
 const ISCED=[[0,'0 Early childhood or none'],[1,'1 Primary'],[2,'2 Lower secondary'],[3,'3 Upper secondary'],[4,'4 Post-secondary non-tertiary'],[5,'5 Short-cycle tertiary (diploma)'],[6,"6 Bachelor's or equivalent"],[7,"7 Master's or equivalent"],[8,'8 Doctoral']];
@@ -228,18 +230,17 @@ function reg(){const h=S.hist.filter(r=>+r.est>0&&+r.act>0);if(h.length<2)return
   const ev=h.reduce((a,r)=>a+(+r.ev||0),0),ah=h.reduce((a,r)=>a+ +r.act,0);return{k,r2:sst?Math.max(0,1-ssr/sst):null,n:h.length,lam:ah?ev/ah*100:null}}
 const aaceOf=d=>AACE.find(a=>(+d||0)<=a[1])||AACE[4];
 function compute(){const loc=Math.max(0.01,+S.locf||1),r1=+S.rates[1]||0,per=S.wt==='ops'?Math.max(1,+S.periods||1):1;let R={per,loc};
-  if(S.md==='wbs'){const G=reg(),k=S.useReg?G.k:1,rows=S.phases.map(p=>{const o=+p.o||0,m=+p.m||0,pp=+p.p||0,E=(o+4*m+pp)/6,sd=Math.max(0,(pp-o)/6),sl=slOf(p.isco),rate=+S.rates[sl]||0,H=E*k*per;return{...p,E,sd,sl,rate,H,V:H*rate*loc}});
+  if(S.md==='wbs'){const G=reg(),k=S.useReg?G.k:1,rows=S.phases.map(p=>{const o=+p.o||0,m=+p.m||0,pp=+p.p||0,E=(o+4*m+pp)/6,sd=Math.max(0,(pp-o)/6),sl=slOf(p.isco),rate=+S.rates[sl]||0,H=E*k*per;return{...p,E,sd,sl,rate,H,V:WC.principal(H,rate,1,loc)}});
     const Hb=rows.reduce((a,r)=>a+r.H,0),Pb=rows.reduce((a,r)=>a+r.V,0),lam=S.useReg&&G.lam!=null?G.lam:(+S.lam100||0),mu=lam*Hb/100,hpe=+S.hpe||0,Hr=mu*hpe,avg=Hb?Pb/Hb/loc:0;
     let cdf=0,p90=0;for(let n=0;n<200;n++){cdf+=pois(mu,n);if(cdf>=0.9){p90=n;break}}
     const sdT=Math.sqrt(rows.reduce((a,r)=>a+r.sd*r.sd,0))*k*per,H=Hb+Hr,statCt=H?(0.8416*sdT+Math.max(0,p90-mu)*hpe)/H*100:0;
     R={...R,mode:'wbs',G,k,rows,Hb,Hr,mu,p90,lam,sdT,statCt,H,Hflat:H,P:Pb+Hr*avg*loc,c:1,sup:0,gap:0,b:null,Q:rows.length,rate:avg,g:ISCO.find(x=>x[0]===S.isco)||ISCO[0]};R.sl=R.g[2];R.req=REQ[R.sl]}
   else{const g=ISCO.find(x=>x[0]===S.isco)||ISCO[0],sl=g[2],req=REQ[sl],gap=Math.max(0,req-(+S.edu)),exp=Math.max(0,+S.exp||0);
-    const c=(1+0.02*Math.min(exp,15))*(1-0.10*gap),sup=0.10*gap,b=Math.log2(Math.max(0.5,Math.min(1,(+S.lr||100)/100)));
-    const Q=Math.max(1,Math.round(+S.qty||1)),T1=Math.max(0,+S.t1||0);let sum=0;for(let n=1;n<=Math.min(Q,200000);n++)sum+=Math.pow(n,b);
-    const Hp=T1*sum,rate=+S.rates[sl]||0;R={...R,mode:'curve',g,sl,req,gap,c,sup,b,Q,Hp,H:Hp*per,Hflat:T1*Q*per,rate,P:Hp*per*rate*c*loc,lastUnit:T1*Math.pow(Q,b)}}
+    const {c,sup}=WC.skillFactor(exp,gap),b=WC.learningExponent(S.lr);
+    const Q=Math.max(1,Math.round(+S.qty||1)),T1=Math.max(0,+S.t1||0);
+    const Hp=WC.learningHours(T1,b,Q),rate=+S.rates[sl]||0;R={...R,mode:'curve',g,sl,req,gap,c,sup,b,Q,Hp,H:Hp*per,Hflat:T1*Q*per,rate,P:WC.principal(Hp*per,rate,c,loc),lastUnit:T1*Math.pow(Q,b)}}
   const ctPct=S.md==='wbs'&&S.useStat?R.statCt:(+S.ct||0);
-  R.wvu=r1>0?R.P/(r1*loc):0;R.soc=R.P*(+S.soc||0)/100;R.supC=R.P*R.sup;R.oh=R.P*(+S.oh||0)/100;R.cost=R.P+R.soc+R.supC+R.oh;
-  R.fxb=R.cost*((+S.fxs||0)/100)*(((+S.fee||0)+(+S.vol||0))/100);R.ctPct=ctPct;R.ctg=R.cost*ctPct/100;R.budget=R.cost+R.ctg+R.fxb;R.mg=R.budget*(+S.mg||0)/100;R.price=R.budget+R.mg;
+  R.wvu=WC.workValueUnits(R.P,r1,loc);R.ctPct=ctPct;Object.assign(R,WC.priceStack(R.P,R.sup,{...S,ct:ctPct}));
   R.usd=+S.usd||0;R.ppp=+S.ppp||0;R.pli=R.usd&&R.ppp?R.ppp/R.usd:null;R.cls=aaceOf(S.def);R.mult=R.P?R.price/R.P:0;return R}
 function bind(){['name','periods','exp','qty','t1','lr','locf','cur','soc','oh','ct','mg','fxs','usd','ppp','eur','fee','vol','xc','xr','stdRef','lam100','hpe','def'].forEach(k=>{const el=$(k);if(el&&document.activeElement!==el)el.value=S[k]??''});
   $('isco').value=S.isco;$('edu').value=String(S.edu);$('tpl').value=S.tpl;$('useReg').checked=!!S.useReg;$('useStat').checked=!!S.useStat;

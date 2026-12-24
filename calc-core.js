@@ -120,5 +120,40 @@
     };
   }
 
-  return Object.freeze({ VERSION, requireNumber, scoreJob, calculatePay, equityShares, taskProgress, handoff, planSummary });
+  // ---------- Pricing work (working app Value view and the Work value calculator) ----------
+  // ILO-based model: hours from a learning curve, valued at the skill level's rate, adjusted for experience and location,
+  // then a cost stack (social costs, supervision, overhead, contingency, currency buffer) and a margin.
+  // Its "WVU" is a time unit: the principal expressed in skill-level-1 hours at the location. It is NOT the payroll
+  // design's work value (calculatePay.workValue, in UGX); the two are kept under different names.
+
+  // Skill factor c = (1 + 0.02 × min(experience, 15)) × (1 − 0.10 × education gap); supervision share = 0.10 × gap.
+  function skillFactor(experienceYears, educationGap) {
+    const exp = Math.max(0, +experienceYears || 0), gap = Math.max(0, +educationGap || 0);
+    return { c: (1 + 0.02 * Math.min(exp, 15)) * (1 - 0.10 * gap), sup: 0.10 * gap };
+  }
+  // Learning-curve exponent b = log2(rate), with the learning rate in percent clamped to 50–100.
+  function learningExponent(ratePercent) {
+    return Math.log2(Math.max(0.5, Math.min(1, (+ratePercent || 100) / 100)));
+  }
+  // Hours for q units when unit n takes T1 × n^b. A part unit beyond the last whole one is counted pro rata.
+  // Sums at most 200,000 whole units; beyond that the remainder is taken at the 200,001st unit's time.
+  function learningHours(T1, b, q) {
+    q = Math.max(0, +q || 0); const k = Math.floor(Math.min(q, 200000)); let s = 0;
+    for (let n = 1; n <= k; n++) s += Math.pow(n, b);
+    return T1 * (s + (q - k) * Math.pow(k + 1, b));
+  }
+  // Principal P = hours × rate × skill factor × location factor.
+  function principal(hours, rate, c, loc) { return hours * rate * c * loc; }
+  // WVU (pricing) = P ÷ (skill-level-1 rate × location factor); 0 without a level-1 rate.
+  function workValueUnits(P, rate1, loc) { return rate1 > 0 ? P / (rate1 * loc) : 0; }
+  // Cost stack. Percentages as numbers (10 means 10%). fxBuffer = cost × FX share × (fee + volatility).
+  function priceStack(P, sup, { soc = 0, oh = 0, ct = 0, fxs = 0, fee = 0, vol = 0, mg = 0 } = {}) {
+    const pc = (v) => (+v || 0) / 100;
+    const socC = P * pc(soc), supC = P * sup, ohC = P * pc(oh), cost = P + socC + supC + ohC;
+    const fxb = cost * pc(fxs) * (pc(fee) + pc(vol)), ctg = cost * pc(ct), budget = cost + ctg + fxb, margin = budget * pc(mg);
+    return { soc: socC, supC, oh: ohC, cost, fxb, ctg, budget, mg: margin, price: budget + margin };
+  }
+
+  return Object.freeze({ VERSION, requireNumber, scoreJob, calculatePay, equityShares, taskProgress, handoff, planSummary,
+    skillFactor, learningExponent, learningHours, principal, workValueUnits, priceStack });
 });

@@ -197,8 +197,10 @@ form.rf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}form.
 </section>
 </main>
 
+<script src="../../calc-core.js"></script>
 <script>
 {
+const WC=window.WorksurfaceCalc;
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,parse=s=>{const[a,b,c]=String(s||'').split('-').map(Number);return a?new Date(a,b-1,c):null};
 const TODAY=new Date();TODAY.setHours(0,0,0,0);const off=n=>{const d=new Date(TODAY);d.setDate(d.getDate()+n);return iso(d)};
@@ -217,11 +219,8 @@ const save=()=>{try{localStorage.setItem('wsdesk-v1',JSON.stringify(st))}catch(e
 const N=()=>st.norms,fd=s=>{const d=parse(s);if(!d)return'';return N().region==='UG'?`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`:iso(d)};
 const ugx=n=>'UGX '+Math.round(+n||0).toLocaleString('en-GB'),pct=x=>Math.round(x*100)+'%';
 const sel=()=>st.tasks.find(t=>t.id===st.sel)||st.tasks[0];
-function calc(t){const prog=(+t.target)>0?Math.min(1.5,(+t.done||0)/(+t.target)):0,s=parse(t.start),d=parse(t.due);
-  let el=null;if(s&&d&&d>s)el=Math.max(0,Math.min(1,(TODAY-s)/(d-s)));
-  let pace='No dates';if(t.status==='Done')pace='Finished';else if(s&&TODAY<s)pace='Not due to start';else if(el!==null){const g=prog-el;pace=g>0.1?'Ahead':g<-0.1?'Behind':'On track'}
-  const overdue=d&&d<TODAY&&t.status!=='Done',net=(+t.value||0)-(+t.cost||0),sofar=(+t.value||0)*Math.min(1,prog)-(+t.cost||0);
-  return{prog,pace,overdue,net,sofar}}
+// Progress, pace and earned value come from the shared module (calc-core.js).
+function calc(t){const r=WC.taskProgress(t,iso(TODAY));return{prog:r.progress,pace:t.status==='Done'?'Finished':r.pace,overdue:r.overdue,net:r.net,sofar:r.netSoFar}}
 function nextStep(t){const c=calc(t),m=t.missing||[];
   if(t.status==='Done')return{text:'Write the handoff note for this task.',act:'handoff',btn:'Open handoff note'};
   if(c.prog>=1)return{text:'All the work is in. Check it and mark the task done.',act:'done',btn:'Mark done'};

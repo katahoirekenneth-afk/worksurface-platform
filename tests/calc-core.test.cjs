@@ -58,3 +58,12 @@ test('plan summary rejects impossible results',()=>{
  a.throws(()=>C.planSummary({...ok,cost:150}),/worse than the priority rule/);
  a.throws(()=>C.planSummary({errors:['loop']}),/No plan: loop/);
 });
+test('pricing: skill factor, learning curve, principal, WVU in skill-1 hours, cost stack',()=>{
+ const f=C.skillFactor(20,1);close(f.c,1.17);close(f.sup,0.1);a.deepEqual(C.skillFactor(0,0),{c:1,sup:0});
+ close(C.learningExponent(80),Math.log2(0.8));a.equal(C.learningExponent(30),-1);a.equal(C.learningExponent(undefined),0);
+ a.equal(C.learningHours(1,0,10),10);close(C.learningHours(2,-1,3),2*(1+1/2+1/3));a.equal(C.learningHours(1,0,2.5),2.5);a.equal(C.learningHours(5,0,-3),0);
+ const P=C.principal(10,3000,1.17,0.9);close(P,31590);close(C.workValueUnits(P,3000,0.9),11.7);a.equal(C.workValueUnits(P,0,1),0);
+ const s=C.priceStack(100000,0.1,{soc:10,oh:15,ct:10,fxs:20,fee:2,vol:8,mg:20});
+ close(s.soc,10000);close(s.supC,10000);close(s.oh,15000);close(s.cost,135000);close(s.fxb,2700);close(s.ctg,13500);close(s.budget,151200);close(s.mg,30240);close(s.price,181440);
+ a.equal(C.priceStack(5000,0).price,5000);
+});

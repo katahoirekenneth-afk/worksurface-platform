@@ -10,7 +10,7 @@ This plan joins the work done so far into one website with one page loop, one ro
 |---|---|---|
 | Pages 01–20 | Generated from `portal/catalog.json` and `portal/modules.json`; all checks pass | Pages are linked in a line, not a working loop |
 | Guide engine v0.3 | Added 24/12/2026 in `guide-engine/`, shown on page 09 and in the app's Planner view | Uses sample boards only; not yet fed from real tasks |
-| Calculations | `calc-core.js` added 24/12/2026 with worked-example tests | The app and demos still carry their own copies |
+| Calculations | `calc-core.js` holds every formula; the app, the Worksurface desk and the Work value calculator use it (24/12/2026) | The integration ledger and the payroll flow are not built on it yet |
 | Roles | Four different role sets (section 4) | One model with assignable duties |
 | Database | Supabase migration on branch `supabase-team-database` (owner, editor, viewer) | Must be reworked to this plan before anything is pushed to the hosted project |
 | O*NET | Hotel and engineering subsets on `main`, with attribution | Uganda tailoring; the full MySQL database stays out of the website |
@@ -173,6 +173,16 @@ Worked examples that the tests hold fixed: job score 0.83 (gain ratio 0.67, thro
 
 **Naming note.** The payroll design calls operations cost "β". The working app calls earned value "β". The code uses `operationsCost` and `earnedValue` and never the bare letter.
 
+**Two kinds of WVU.** The payroll design's work value is money: hours × market rate × difficulty × quality, in UGX (`calculatePay().workValue`). The app's Value view and the Work value calculator use a time unit: the principal P divided by (skill-level-1 rate × location factor), so 1 WVU is one skill-level-1 hour at that location (`workValueUnits`). They must not be added together. Choosing one name for each is an open decision (section 9).
+
+| Pricing name | Formula | Used by |
+|---|---|---|
+| Skill factor c | (1 + 0.02 × min(experience, 15)) × (1 − 0.10 × education gap); supervision share 0.10 × gap | App Value view, calculator |
+| Learning curve | unit n takes T1 × n^b, b = log2(learning rate, 50–100%) | App Value view, calculator |
+| Principal P | hours × rate × c × location | App Value view, calculator |
+| WVU (pricing) | P ÷ (skill-1 rate × location) | App Value view, calculator |
+| Cost stack | P + social + supervision + overhead; + contingency + currency buffer; + margin = price | App Value view, calculator |
+
 ## 7. Build order
 
 | # | Step | State |
@@ -183,7 +193,7 @@ Worked examples that the tests hold fixed: job score 0.83 (gain ratio 0.67, thro
 | 4 | Guide engine v0.3 on page 09 and in the app, with fingerprint check and tests | Done 24/12/2026 |
 | 5 | Shared calculation module with worked-example tests | Done 24/12/2026 |
 | 6 | Rework the Supabase migration to sections 4 and 5 (roles, duties, separation rules in row-level security) | Needs the owner's go-ahead |
-| 7 | Move the app, demos and integration ledger onto `calc-core.js` | Planned |
+| 7 | Move the app and the demos onto `calc-core.js` | Done 24/12/2026 for the app, the desk and the calculator; outputs checked identical before and after |
 | 8 | Feed the Guide from real tasks (Task, TaskGate, TaskWait) and write the GuideLog | Planned, after 6 |
 | 9 | Finish / Update / Replicate / Duplicate flows | Planned, after 8 |
 | 10 | Uganda tailoring of O*NET steps, reviewed by a named person | Planned |
@@ -198,6 +208,7 @@ The migration on branch `supabase-team-database` (`ws_orgs`, `ws_members` with o
 2. Which roles one person may hold together, and in which organizations (a small team may need one person to hold two roles; the separation rules still apply on each task).
 3. Who holds the export-pay duty in each pilot.
 4. Which O*NET steps are kept for Uganda, and who signs off the tailoring.
+5. What to call each kind of WVU (money in UGX, or skill-level-1 hours), so the two are never mixed on one screen.
 
 ## 10. Limits
 
