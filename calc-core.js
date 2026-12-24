@@ -1,0 +1,124 @@
+// Worksurface shared calculations v1. One place for every value formula the pages and a future server use.
+// Pure functions, no dependencies, no storage, no network. Money in UGX.
+// Sources: Work value & payroll SDD (sections 3.1, 3.2, 7.1), the working app's task meter, the GUX handoff ledger,
+// and Guide engine v0.3 results. Names keep the two "β" meanings apart: operationsCost (payroll) and earnedValue (app).
+(function(root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.WorksurfaceCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function() {
+  'use strict';
+  const VERSION = 1;
+
+  function requireNumber(name, value, { min = 0, above = false } = {}) {
+    const ok = typeof value === 'number' && Number.isFinite(value) && (above ? value > min : value >= min);
+    if (!ok) throw new Error(`${name} must be ${above ? 'above' : 'at least'} ${min}`);
+  }
+
+  // Job score (payroll SDD 3.1). Judges the job, never the worker's pay.
+  // α = revenue − operations cost; gain ratio = α ÷ operations cost; score = (gain ratio ÷ benchmark) × (throughput ÷ benchmark) × (1 − evidence gap).
+  // A job without profit gets no score ("No profit"): multiplying a negative ratio would rank slow losses above fast ones.
+  function scoreJob(job, benchmark) {
+    requireNumber('Revenue', job.revenue);
+    requireNumber('Operations cost', job.operationsCost, { above: true });
+    requireNumber('Hours', job.hours, { above: true });
+    requireNumber('Expected quantity', job.expectedQuantity, { above: true });
+    requireNumber('Claimed quantity', job.claimedQuantity, { above: true });
+    requireNumber('Proven quantity', job.provenQuantity);
+    requireNumber('Benchmark gain ratio', benchmark.gainRatio, { above: true });
+    requireNumber('Benchmark throughput', benchmark.throughput, { above: true });
+    if (job.provenQuantity > job.claimedQuantity) throw new Error('Proven quantity cannot exceed claimed quantity');
+    const netGain = job.revenue - job.operationsCost;
+    const gainRatio = netGain / job.operationsCost;
+    const throughput = job.claimedQuantity / job.hours;
+    const evidenceGap = 1 - job.provenQuantity / job.claimedQuantity;
+    const score = gainRatio > 0 ? (gainRatio / benchmark.gainRatio) * (throughput / benchmark.throughput) * (1 - evidenceGap) : null;
+    return {
+      netGain, gainRatio, throughput,
+      unitCost: job.operationsCost / job.claimedQuantity,
+      evidenceGap,
+      estimateGap: (job.expectedQuantity - job.claimedQuantity) / job.expectedQuantity,
+      score,
+      label: score === null ? 'No profit' : score.toFixed(2),
+      parityGap: score === null ? null : 1 - score,
+    };
+  }
+
+  // Pay and sweat equity (payroll SDD 3.2). Gross pay uses the rate agreed before work; difficulty and quality only affect WVU.
+  // Cash below gross pay is flagged for a wage review: unpaid wages are not assumed to become equity.
+  function calculatePay(entry, riskMultiplier) {
+    if (!['hourly', 'piece'].includes(entry.payMode)) throw new Error('Pay mode must be hourly or piece');
+    requireNumber('Approved hours', entry.approvedHours, { above: true });
+    requireNumber('Agreed rate', entry.agreedRate);
+    requireNumber('Market rate', entry.marketRate);
+    requireNumber('Difficulty', entry.difficulty, { above: true });
+    requireNumber('Quality', entry.quality);
+    requireNumber('Cash paid', entry.cashPaid);
+    requireNumber('Risk multiplier', riskMultiplier, { min: 1 });
+    if (entry.quality > 1) throw new Error('Quality cannot exceed 1');
+    if (entry.payMode === 'piece') requireNumber('Approved units', entry.approvedUnits);
+    const paidQuantity = entry.payMode === 'piece' ? entry.approvedUnits : entry.approvedHours;
+    const grossPay = Math.round(paidQuantity * entry.agreedRate);
+    const workValue = Math.round(entry.approvedHours * entry.marketRate * entry.difficulty * entry.quality);
+    return {
+      grossPay, workValue,
+      equityPoints: Math.round(Math.max(0, workValue - entry.cashPaid) * riskMultiplier),
+      needsWageReview: entry.cashPaid < grossPay,
+    };
+  }
+
+  // Equity share = a person's points ÷ everyone's points. An internal record until a signed agreement says otherwise.
+  function equityShares(pointsByPerson) {
+    const entries = Object.entries(pointsByPerson);
+    for (const [who, p] of entries) requireNumber(`Points for ${who}`, p);
+    const total = entries.reduce((s, [, p]) => s + p, 0);
+    return Object.fromEntries(entries.map(([who, p]) => [who, total > 0 ? p / total : 0]));
+  }
+
+  // Task meter (working app). progress = done ÷ target, capped at 1.5; earned value = value × min(1, progress).
+  // Pace compares progress with the share of the start-to-due window already used: more than 0.1 either side is Ahead or Behind.
+  const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+  function day(s) {
+    const m = DAY.exec(s || ''); if (!m) return null;
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return d.getUTCMonth() === +m[2] - 1 ? d.getTime() : null;
+  }
+  function taskProgress(task, today) {
+    const target = +task.target || 0, value = +task.value || 0, cost = +task.cost || 0;
+    const progress = target > 0 ? Math.min(1.5, (+task.done || 0) / target) : 0;
+    const s = day(task.start), d = day(task.due), now = day(today);
+    if (now === null) throw new Error('Today must be a date written YYYY-MM-DD');
+    const elapsed = s !== null && d !== null && d > s ? Math.max(0, Math.min(1, (now - s) / (d - s))) : null;
+    let pace = 'No dates';
+    if (task.status === 'Done') pace = 'Done';
+    else if (s !== null && now < s) pace = 'Not due to start';
+    else if (elapsed !== null) { const g = progress - elapsed; pace = g > 0.1 ? 'Ahead' : g < -0.1 ? 'Behind' : 'On track'; }
+    const earnedValue = value * Math.min(1, progress);
+    return { progress, elapsed, pace, overdue: d !== null && d < now && task.status !== 'Done',
+      earnedValue, net: value - cost, netSoFar: earnedValue - cost };
+  }
+
+  // Handoff ledger (GUX prototype). α = gain − cost − loss for one handoff; P = α per hour.
+  function handoff({ gain, cost, loss = 0, hours }) {
+    requireNumber('Gain', gain); requireNumber('Cost', cost); requireNumber('Loss', loss); requireNumber('Hours', hours, { above: true });
+    const alpha = gain - cost - loss;
+    return { alpha, perHour: alpha / hours };
+  }
+
+  // Guide plan summary. cost = priority × time blocks still open (lower is better). atLeast is the proof bound:
+  // no order can cost less. A result with atLeast above cost is rejected, as is a "proven" claim the bound does not support.
+  function planSummary(p) {
+    if (!p || p.errors) throw new Error('No plan: ' + (p?.errors || ['missing result']).join(' '));
+    requireNumber('Plan cost', p.cost); requireNumber('Priority rule cost', p.ruleCost); requireNumber('Lower bound', p.atLeast);
+    if (p.atLeast > p.cost + 1e-9) throw new Error('Lower bound is above the plan cost');
+    if (p.proven && p.atLeast < p.cost - 1e-9) throw new Error('Plan is marked proven but its bound does not reach the cost');
+    if (p.cost > p.ruleCost + 1e-9) throw new Error('Plan is worse than the priority rule');
+    return {
+      cost: p.cost, ruleCost: p.ruleCost, atLeast: p.atLeast, proven: !!p.proven, finish: p.finish,
+      savingVsRule: p.ruleCost > 0 ? 1 - p.cost / p.ruleCost : 0,
+      maxImprovement: p.cost > 0 ? 1 - p.atLeast / p.cost : 0,
+    };
+  }
+
+  return Object.freeze({ VERSION, requireNumber, scoreJob, calculatePay, equityShares, taskProgress, handoff, planSummary });
+});
