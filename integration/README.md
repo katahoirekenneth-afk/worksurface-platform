@@ -103,3 +103,13 @@ Local regression must pass; mobile/desktop CI must pass; the actual Supabase dev
 integration must pass; a domain reviewer must approve applicable standards and pilot
 templates; observed learning data must be de-identified and approved with held-out
 validation. Only then consider a controlled production trial. No automated certification.
+
+
+## WS-12 historical CSV intake (review candidate v0.2)
+
+Open `integration/index.html#historical-intake`. Review the synthetic-only historical
+log workflow, sector subset, explicit coverage mask, canonical task mapping and
+approval-bound tensor. See [full SDD review](../docs/WS12_HISTORICAL_LOG_INTAKE_REVIEW.md).
+Run `node integration/log-intake-benchmark.mjs` for a reproducible independent
+30-day synthetic fixture. Export uses separate `approvedTensor` and derived calibrations;
+no real data, no XLSX parser, no auto-updated standards or model, no exact-Q labels.

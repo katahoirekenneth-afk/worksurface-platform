@@ -205,18 +205,18 @@
     "route": "integration/index.html",
     "title": "Evidence, intake & learning",
     "group": "Governance & research",
-    "state": "Working synthetic lab",
-    "summary": "Reviewed observations, advisory plan, learning manifest",
+    "state": "Working synthetic lab · historical intake",
+    "summary": "Synthetic evidence gates, review, historical CSV intake, O*NET task matching, coverage-aware tensor and calibration candidates.",
     "intents": [
       "operate",
       "measure",
       "review",
       "research"
     ],
-    "keywords": "upload data generate intake learning evidence standards neural Guide data quality review",
-    "inputs": "Synthetic JSON and coverage, rule/workflow, task evidence",
-    "process": "Validate, replay, compare source hash, independently review; calculate known rates",
-    "outputs": "Reviewed observations, advisory plan, learning manifest",
+    "keywords": "upload data generate intake learning evidence standards neural Guide data quality review csv historical log recalibration gamma poisson beta frequency coverage backlog tensor",
+    "inputs": "Synthetic CSV or JSON, explicit complete-day coverage, rule/workflow, task evidence and O*NET duty reference",
+    "process": "Validate, match and independently review; calculate observed-rate, Gamma–Poisson, success and timing candidates with known denominators",
+    "outputs": "Reviewed synthetic observations and separate approved calibration tensor and advisory learning manifest",
     "standard": "integrity"
   },
   {
