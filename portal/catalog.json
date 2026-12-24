@@ -1,0 +1,369 @@
+[
+  {
+    "id": "home",
+    "number": "01",
+    "route": "welcome/index.html",
+    "title": "Welcome",
+    "group": "Start",
+    "state": "Guide",
+    "summary": "Entry point and next page",
+    "intents": [
+      "start",
+      "understand"
+    ],
+    "keywords": "opening overview introduction alpha",
+    "inputs": "Purpose and scope",
+    "process": "Orient using the eight-sector mission compass",
+    "outputs": "Entry point and next page",
+    "standard": "experience"
+  },
+  {
+    "id": "index",
+    "number": "02",
+    "route": "guide/index.html",
+    "title": "Master index",
+    "group": "Start",
+    "state": "Directory",
+    "summary": "Ranked links; no record mutations",
+    "intents": [
+      "start",
+      "find"
+    ],
+    "keywords": "search page number navigation index rank directory",
+    "inputs": "Search, purpose and area",
+    "process": "Weighted exact/keyword relevance, stable number as tie-break",
+    "outputs": "Ranked links; no record mutations",
+    "standard": "experience"
+  },
+  {
+    "id": "intro",
+    "number": "03",
+    "route": "guide/intro/index.html",
+    "title": "Introduction",
+    "group": "Start",
+    "state": "Guide",
+    "summary": "Understand the single mission, shared work record and Octohead interaction model.",
+    "intents": [
+      "start",
+      "understand"
+    ],
+    "keywords": "overview introduction architecture alpha omega desk surface toolmate",
+    "inputs": "Mission objective and context",
+    "process": "Frame the mission; identify evidence and role boundaries",
+    "outputs": "Mission and scope",
+    "standard": "experience"
+  },
+  {
+    "id": "mission",
+    "number": "04",
+    "route": "guide/mission/index.html",
+    "title": "Mission control & data flow",
+    "group": "Start",
+    "state": "Working synthetic spine",
+    "summary": "Follow the same mission, selected task, rules, evidence, calculations and outputs across the portal.",
+    "intents": [
+      "start",
+      "operate",
+      "measure",
+      "review"
+    ],
+    "keywords": "mission context data flow cross-page dashboard task lineage inputs calculations outputs",
+    "inputs": "Scenario, workflow, run, task, event head",
+    "process": "Replay and derive current task and workflow indicators",
+    "outputs": "Next valid action, rule/evidence lineage, export",
+    "standard": "integrity"
+  },
+  {
+    "id": "organization",
+    "number": "05",
+    "route": "guide/organization/index.html",
+    "title": "Organization & teams",
+    "group": "Operate",
+    "state": "Demo + planned pilot",
+    "summary": "Connect departments, teams, roles and project responsibilities with an organization profile.",
+    "intents": [
+      "start",
+      "plan"
+    ],
+    "keywords": "org organization departments teams roles owner profile ISIC",
+    "inputs": "Organization profile, departments, membership, service scope",
+    "process": "Assign role boundaries and organization context",
+    "outputs": "Role and responsibility map",
+    "standard": "roles"
+  },
+  {
+    "id": "standards",
+    "number": "06",
+    "route": "guide/standards/index.html",
+    "title": "Standards of operations & SOPs",
+    "group": "Governance & research",
+    "state": "Working register + review required",
+    "summary": "Find the authoritative rule edition, scope, required evidence, owner and independent reviewer for every gate.",
+    "intents": [
+      "plan",
+      "review"
+    ],
+    "keywords": "SOP standards compliance rule law ISO O*NET policy quality procedure",
+    "inputs": "Rule edition, scope, source, owner and reviewer",
+    "process": "Version and independent approval; applicable rule checks",
+    "outputs": "Approved or retired rule, blocked gates",
+    "standard": "standards"
+  },
+  {
+    "id": "projects",
+    "number": "07",
+    "route": "guide/projects/index.html",
+    "title": "Projects & task planning",
+    "group": "Operate",
+    "state": "Demo + prototype",
+    "summary": "Translate a mission into work breakdowns, dependencies, estimates and reviewed deliverables.",
+    "intents": [
+      "plan",
+      "operate"
+    ],
+    "keywords": "projects task grid planning dependency estimates deadlines schedule",
+    "inputs": "Objective, dependencies, units, targets, blocks",
+    "process": "Validate dependency DAG; compare scheduling constraints",
+    "outputs": "Advisory plan, work items and next actions",
+    "standard": "planning"
+  },
+  {
+    "id": "people",
+    "number": "08",
+    "route": "guide/people/index.html",
+    "title": "People, capacity & resources",
+    "group": "Operate",
+    "state": "Prototype in review",
+    "summary": "Plan available time, skills, tools and resource requirements for a defined work package.",
+    "intents": [
+      "plan",
+      "operate"
+    ],
+    "keywords": "capacity resource tools availability staffing teams skills shifts",
+    "inputs": "Demand, capacity, skills, time, tools and resources",
+    "process": "Compare workload with documented capacity; overload review",
+    "outputs": "Capacity gap and assignment proposal",
+    "standard": "roles"
+  },
+  {
+    "id": "cycles",
+    "number": "09",
+    "route": "guide/cycles/index.html",
+    "title": "Cycles & priorities",
+    "group": "Operate",
+    "state": "Prototype in review",
+    "summary": "Manage recurring work, due dates, dependencies and queue readiness without repeating completed records.",
+    "intents": [
+      "plan",
+      "operate"
+    ],
+    "keywords": "cycle routine priority calendar recurrence dates recurring beta",
+    "inputs": "Calendar and recurrence basis, due criteria, dependencies",
+    "process": "Create separate planned run; check blockers and uniqueness",
+    "outputs": "Next due instance or blocked state",
+    "standard": "planning"
+  },
+  {
+    "id": "operations",
+    "number": "10",
+    "route": "guide/operations/index.html",
+    "title": "Stage · Studio · Theatre",
+    "group": "Operate",
+    "state": "Design in review",
+    "summary": "Move from direct execution to precision modulation and collective orchestration.",
+    "intents": [
+      "operate",
+      "plan"
+    ],
+    "keywords": "stage studio theatre beta operations handoff execution availability gates",
+    "inputs": "Mission, rule checks, preconditions and task owner",
+    "process": "Start → submit → independently review each gate",
+    "outputs": "Accepted handoff or new rework attempt",
+    "standard": "standards"
+  },
+  {
+    "id": "library",
+    "number": "11",
+    "route": "guide/library/index.html",
+    "title": "Tools, files & evidence",
+    "group": "Governance & research",
+    "state": "Available demo",
+    "summary": "Associate tools, working files, source references and evidence with a work item.",
+    "intents": [
+      "operate",
+      "review"
+    ],
+    "keywords": "files evidence documents toolmate source upload capture library hash data",
+    "inputs": "Evidence file/reference, revision, measure and rule links",
+    "process": "Authorize, hash source and bind to task/gate",
+    "outputs": "Evidence submission or missing-evidence blocker",
+    "standard": "integrity"
+  },
+  {
+    "id": "integration",
+    "number": "12",
+    "route": "integration/index.html",
+    "title": "Evidence, intake & learning",
+    "group": "Governance & research",
+    "state": "Working synthetic lab",
+    "summary": "Reviewed observations, advisory plan, learning manifest",
+    "intents": [
+      "operate",
+      "measure",
+      "review",
+      "research"
+    ],
+    "keywords": "upload data generate intake learning evidence standards neural Guide data quality review",
+    "inputs": "Synthetic JSON and coverage, rule/workflow, task evidence",
+    "process": "Validate, replay, compare source hash, independently review; calculate known rates",
+    "outputs": "Reviewed observations, advisory plan, learning manifest",
+    "standard": "integrity"
+  },
+  {
+    "id": "measurement",
+    "number": "13",
+    "route": "guide/measurement/index.html",
+    "title": "Measurement & 11D radar",
+    "group": "Measure & improve",
+    "state": "Available demo",
+    "summary": "Compare planned and observed work, with units, provenance and transparent missing values.",
+    "intents": [
+      "measure",
+      "review"
+    ],
+    "keywords": "11D radar measure metrics dimensions performance coverage units",
+    "inputs": "Task/project/team/department/objective and measured targets",
+    "process": "Compare compatible known observations; coverage and missing axes",
+    "outputs": "Diagnostic vector and source-linked readout",
+    "standard": "measurement"
+  },
+  {
+    "id": "dynamics",
+    "number": "14",
+    "route": "guide/dynamics/index.html",
+    "title": "Dynamics & regression",
+    "group": "Measure & improve",
+    "state": "Demo + research",
+    "summary": "Explore process events, handoffs, queue behavior, gauges and provisional tensor outputs.",
+    "intents": [
+      "measure",
+      "research"
+    ],
+    "keywords": "dynamics regression tensor stage network gauges divergence balance event",
+    "inputs": "Process events, duration, coverage, baseline",
+    "process": "Network and regression; compare observed vs planned",
+    "outputs": "Diagnostic gauges and provisional tensors",
+    "standard": "measurement"
+  },
+  {
+    "id": "value",
+    "number": "15",
+    "route": "guide/value/index.html",
+    "title": "Work value & evidence registry",
+    "group": "Measure & improve",
+    "state": "Draft mode",
+    "summary": "Trace accepted work, estimated value, cost, loss and supporting evidence.",
+    "intents": [
+      "measure",
+      "review"
+    ],
+    "keywords": "WVU work value gain cost loss ledger reserve estimated output money UGX",
+    "inputs": "Accepted output, rate basis, actual gain cost loss",
+    "process": "Gain − cost − loss with explicit units; uncertified valuation",
+    "outputs": "Draft value estimate, registry evidence",
+    "standard": "valuation"
+  },
+  {
+    "id": "assistant",
+    "number": "16",
+    "route": "guide/assistant/index.html",
+    "title": "AI assistant & guidance",
+    "group": "Governance & research",
+    "state": "Guide adapter + planned live AI",
+    "summary": "Use contextual proposals, research drafts and traceable guidance while retaining human authority.",
+    "intents": [
+      "plan",
+      "research"
+    ],
+    "keywords": "AI neural network Guide DeepCubeA Korf IDA PDB assistant search planner",
+    "inputs": "Verified work snapshot, dependencies and model artifact",
+    "process": "Advisory search; independently validate feasibility and objective",
+    "outputs": "Ranked next action, not approval or training label",
+    "standard": "planning"
+  },
+  {
+    "id": "research",
+    "number": "17",
+    "route": "guide/research/index.html",
+    "title": "Katahoire research laboratory",
+    "group": "Governance & research",
+    "state": "Research · provisional",
+    "summary": "Keep reproducible numerical research and independent model tests separate from enterprise decisions.",
+    "intents": [
+      "research",
+      "review"
+    ],
+    "keywords": "research lab Katahoire zeration 105 step 12 16 36 tensor experiment",
+    "inputs": "Versioned hypothesis, baseline, real or synthetic evidence",
+    "process": "Reproduce, challenge, compare, preserve distinct claims",
+    "outputs": "Test outcome and proposed restructuring",
+    "standard": "research"
+  },
+  {
+    "id": "pilot",
+    "number": "18",
+    "route": "guide/pilot/index.html",
+    "title": "Pilot programmes",
+    "group": "Start",
+    "state": "Proposed pilots",
+    "summary": "Use the same platform with two distinct missions: hotel operations and consulting engineering.",
+    "intents": [
+      "start",
+      "plan",
+      "review"
+    ],
+    "keywords": "hotel buffalo multikonsults pilot Supabase Uganda test deploy",
+    "inputs": "Tenant, verified standards, membership, retained evidence",
+    "process": "Development tests and independent domain/security review",
+    "outputs": "Pilot readiness, not deployment claim",
+    "standard": "roles"
+  },
+  {
+    "id": "help",
+    "number": "19",
+    "route": "guide/help/index.html",
+    "title": "Help & experience standard",
+    "group": "Start",
+    "state": "Guide",
+    "summary": "Find the common navigation, accessibility approach, product boundaries and next steps.",
+    "intents": [
+      "start",
+      "understand",
+      "find"
+    ],
+    "keywords": "help accessibility keyboard mobile theme standards brand navigation",
+    "inputs": "Device, task, theme and accessibility requirement",
+    "process": "Common interaction and evidence standard",
+    "outputs": "Accessible navigation and correction path",
+    "standard": "experience"
+  },
+  {
+    "id": "app",
+    "number": "20",
+    "route": "index.html",
+    "title": "Working application",
+    "group": "Operate",
+    "state": "Legacy browser demo",
+    "summary": "Draft output and explicit cross-page snapshot",
+    "intents": [
+      "operate",
+      "measure",
+      "plan"
+    ],
+    "keywords": "legacy demo task grid editor board ladder orbit switchboard standards measure calculator",
+    "inputs": "Selected local task, estimates, rules and recorded values",
+    "process": "Existing working view calculations and local draft state",
+    "outputs": "Draft output and explicit cross-page snapshot",
+    "standard": "integrity"
+  }
+]

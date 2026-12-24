@@ -179,7 +179,7 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
     <div><h1>Worksurface platform</h1><p class="note" style="margin-top:6px">One set of tasks, seen as a grid, a board, a β process orbit and a stage ladder. The next step for each task is always suggested, in plain words.</p><p style="margin:8px 0 0"><span class="dbs" id="dbS">Saved in this browser only</span> <span class="dbs" id="orgTag" hidden></span> <button class="dbs" id="tmChip" hidden style="cursor:pointer;min-height:0"></button></p></div>
     <div style="display:flex;gap:8px"><button class="bell" id="bellBtn" aria-label="Notifications" aria-expanded="false">Notifications <b id="badge" hidden>0</b></button><button id="setBtn" aria-expanded="false">Norms</button><label class="gux-theme-label">Theme<select class="gux-theme" data-gux-theme aria-label="Theme"><option value="system">System</option><option value="light">Enterprise Light</option><option value="dark">Deep Twilight</option></select></label></div>
   </div>
-  <nav aria-label="Public portal" style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0"><a href="welcome/index.html" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">Worksurface home</a><a href="guide/index.html" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">Master index →</a></nav>
+  <nav aria-label="Public portal" style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0"><a href="welcome/index.html" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">Worksurface home</a><a href="guide/index.html" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">Master index →</a><a href="guide/mission/index.html" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">04 Mission control</a><a href="guide/standards/index.html" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">06 SOPs</a><a href="integration/index.html" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">12 Synthetic lab</a><button type="button" id="shareTaskSummary">Share local task summary</button></nav><p class="note" id="shareTaskNotice" role="status">Page 20 · Local task summary is optional and retained only in this tab; never used as verified learning evidence.</p>
   <div class="card next" id="nextBar"></div>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" data-tab="start">Start</button><button role="tab" data-tab="tasks">Tasks</button><button role="tab" data-tab="editor">Editor &amp; keyboard</button><button role="tab" data-tab="board">Board</button><button role="tab" data-tab="orbit">β Orbit</button><button role="tab" data-tab="ladder">Ladder</button><button role="tab" data-tab="switch">Switchboard</button><button role="tab" data-tab="measure">Measure</button><button role="tab" data-tab="field">11 dimensions</button><button role="tab" data-tab="value">Work value</button><button role="tab" data-tab="plan">Planner</button><button role="tab" data-tab="std">Standards</button><button role="tab" data-tab="dynamics">Dynamics</button><button role="tab" data-tab="library">Library</button><button role="tab" data-tab="sphere">Sphere</button><button role="tab" data-tab="guide">Guide</button>
@@ -2370,6 +2370,18 @@ window.WorksurfaceGux?.setup({
    return {...t,id:String(t.id),unit:unitOfT(t),projectId:project,projectName:project,teamId:team,teamName:team,departmentId:team,departmentName:team,
      objectiveId:t.goal||'',objectiveName:t.goal||'',evidenceCount:st.backing.filter(b=>b.taskId===t.id).length};
  })
+});
+$('shareTaskSummary').addEventListener('click',async()=>{
+ const t=sel();if(!t){$('shareTaskNotice').textContent='Select a task first.';return}
+ if(dbState!=='local'||DB){$('shareTaskNotice').textContent='Sharing is disabled for connected or unavailable shared databases.';return}
+ if(!confirm('Share the selected local task summary, entered value, cost and diagnostic 11D / tensor outputs with the same-tab mission guide? No documents, raw references or credentials will be copied.'))return;
+ try{const {writeLegacy}=await import('./integration/session.mjs');const n=v=>v===null||v===undefined||v===''?null:Number(v);const value=n(t.value),cost=n(t.cost);
+  const unit=t.unit||unitOfT(t),source=t.sample?'simulation':'reported',field=window.WorksurfaceField,axes=field.vector({...t,unit,evidenceCount:st.backing.filter(b=>b.taskId===t.id).length}),m=measure(t);let network=null;
+  try{network=DY.network(DY.scope(dyRead(),{orgId:dyOrg(),taskId:String(t.id),unit:unitOfT(t),source}))}catch(e){/* malformed/unavailable dynamics stays unavailable */}
+  writeLegacy(sessionStorage,{taskId:String(t.id),title:String(t.name),unit,status:t.status,step:stepOf(t),done:n(t.done),target:n(t.target),gainEstimate:value,cost,netEstimate:Number.isFinite(value)&&Number.isFinite(cost)?calc(t).net:null,sample:t.sample===true,
+    diagnostics:{fieldVersion:field.VERSION,axes,dynamicsVersion:DY.VERSION,network,source,dynamicsUnit:unitOfT(t),plannedWVU:m.plan.wvu,estimatedWVU:m.earn.wvu,plannedHours:m.plan.H}});
+  $('shareTaskNotice').textContent='Local draft snapshot shared. Open Mission control; all source tasks and evidence remain unchanged.';
+ }catch(e){$('shareTaskNotice').textContent='Snapshot unavailable: '+e.message}
 });
 renderGrid();render();
 }
