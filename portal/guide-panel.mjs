@@ -1,6 +1,7 @@
 // Worksurface Guide panel (page 09 and the working app's Planner view).
 // Loads Guide engine v0.3 only after its bytes match guide-engine/manifest.json, then plans a board.
 // Advice only: it never moves a task, approves a gate or stores anything.
+import {guardedEngine} from '../guide-engine/guard.mjs';
 const BASE = new URL('../guide-engine/', import.meta.url);
 
 async function sha256(bytes) {
@@ -9,7 +10,7 @@ async function sha256(bytes) {
 }
 
 // Fetch a file, refuse it unless its SHA-256 matches the manifest, then import it from the checked bytes.
-// Where the page's security policy blocks blob: modules (as in the Claude artifact frame), import the same-origin file just checked.
+// Fail closed if the environment prevents importing the exact checked bytes.
 async function checkedImport(name, manifest) {
   const want = manifest.files?.[name];
   if (!want) throw new Error(`${name} is not listed in the Guide manifest.`);
@@ -19,7 +20,7 @@ async function checkedImport(name, manifest) {
   if ((await sha256(bytes)) !== want) throw new Error(`${name} does not match its recorded fingerprint. The Guide is switched off until a checked copy is restored.`);
   const url = URL.createObjectURL(new Blob([bytes], { type: 'text/javascript' }));
   try { return await import(url); }
-  catch { return await import(new URL(name, BASE).href); }
+  catch { throw new Error('This environment blocks checked-byte Guide modules; open the supported Worksurface page.'); }
   finally { URL.revokeObjectURL(url); }
 }
 
@@ -30,7 +31,7 @@ export function loadGuide() {
     if (!res.ok) throw new Error('The Guide manifest could not be loaded.');
     const manifest = await res.json();
     const [engine, standards, samples] = await Promise.all(['guideEngine.mjs', 'standards.mjs', 'samples.mjs'].map((f) => checkedImport(f, manifest)));
-    return { engine, standards, samples, manifest };
+    return { engine: guardedEngine(engine), standards, samples, manifest };
   })());
 }
 
@@ -73,7 +74,7 @@ export async function mount(root) {
     h('label', { for: 'guideSource', style: 'display:grid;gap:4px;font-weight:600' }, 'Board to plan', pick),
     body,
     h('p', { class: 'muted note', style: 'margin:0' },
-      `Guide engine v${G.manifest.version}, fingerprint checked. Trained on simulated boards only, and all times are samples until a team lead confirms them. `,
+      `Guide engine v${G.manifest.version}, fingerprint checked. Trained on simulated boards only; no operational learning, and all times are samples until a team lead confirms them. `,
       'This is advice: only evidence at a gate, or the receiver’s acceptance, moves a task.'));
 
   function current() {
@@ -105,13 +106,13 @@ export async function mount(root) {
     const p = state.plan, out = [];
     out.push(h('div', {}, h('h3', {}, 'Start now'), h('ul', {}, E.guideText(c.tasks, { plan: p, format: c.fmt }).map((t) => h('li', {}, t)))));
     out.push(h('p', { 'data-guide-result': '', class: 'muted' },
-      `Cost ${p.cost} (priority × blocks still open) · priority rule ${p.ruleCost} · no order can cost less than ${p.atLeast} · ${p.proven ? 'proven best' : 'not yet proven'} · found by ${p.by}.`));
+      `Cost ${p.cost} (priority × blocks still open) · priority rule ${p.ruleCost} · engine-reported lower bound ${p.atLeast} · ${p.proven ? 'engine reports proven best' : 'not yet proven'} · found by ${p.by}.`));
     const answer = h('p', { role: 'status', 'data-guide-answer': '' });
     const sel = h('select', { id: 'guideWhatIf', style: FIELD + ';max-width:420px' }, h('option', { value: '' }, 'Choose a task'), c.tasks.map((t) => h('option', { value: t.id }, t.title)));
     const check = h('button', { type: 'button', style: BTN, on: { click: async () => {
       if (!sel.value) return; answer.textContent = 'Checking…'; await pause();
       const r = E.whatIf(c.tasks, sel.value, { maxScored: 2000, proofScored: 40000 });
-      answer.textContent = r.errors ? r.errors.join(' ') : !r.allowed ? `Not possible now. ${r.reason}` : r.extra === 0 ? 'No extra waiting found. Go ahead.'
+      answer.textContent = r.errors ? r.errors.join(' ') : !r.allowed ? `Not possible now. ${r.reason}` : r.extra === 0 ? 'No extra waiting found. Review the proposal before acting.'
         : `Allowed, but it adds about ${Math.max(1, Math.round((100 * r.extra) / r.bestCost))}% more priority-weighted waiting.`;
     } } }, 'Check');
     out.push(h('div', {}, h('h3', {}, 'What if I start another task first?'), h('label', { for: 'guideWhatIf' }, 'Task '), h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, sel, check), answer));

@@ -190,7 +190,7 @@
       ],
       [
         "Plan generator",
-        "Claude's proposed planning engine estimates effort and dependency paths; it needs resource calendar and validation hardening."
+        "Synthetic PERT critical-path and pooled-concurrency preview; no calendar or resource leveling."
       ],
       [
         "105-step ladder",
@@ -207,7 +207,7 @@
       "Review the plan with the responsible person and confirm capacity.",
       "Record actual progress and acceptance; preserve the prior version."
     ],
-    "boundary": "The current Planner is the existing demo engine. Claude's Plan Generator is a prototype awaiting integration; its estimates are not promised completion dates.",
+    "boundary": "The current planner has a separate PERT preview and Guide v0.3 advice. Estimates are not promised completion dates.",
     "related": [
       "operations",
       "people",
@@ -228,7 +228,7 @@
     "features": [
       [
         "People Needed",
-        "A proposed workload model estimates required effort and peak staffing against actual demand."
+        "Synthetic damped-backlog preview compares peak staffing against available team capacity."
       ],
       [
         "Tools and resources",
@@ -249,7 +249,7 @@
       "Compare capacity and workload, including exceptions and uncertainty.",
       "Ask a named human to review assignments and resource reservations."
     ],
-    "boundary": "Staffing estimates are advisory. No worker rankings or automated hiring, pay, discipline, or other consequential employment decisions. The People Needed calculator is not integrated into the public demo yet.",
+    "boundary": "Lab-only staffing approximation; actual shifts, qualifications, accessibility, breaks, and review remain required.",
     "related": [
       "organization",
       "operations",
@@ -283,6 +283,10 @@
       [
         "Return and learning",
         "A completed instance remains unchanged; a new run preserves the previous evidence."
+      ],
+      [
+        "Priority preview",
+        "Synthetic task-only queue with precedence and shared five-working-day capacity; no holiday or legal deadline inference."
       ]
     ],
     "steps": [
@@ -497,6 +501,10 @@
       [
         "Verification",
         "Trusted transaction, actual supporting evidence and human approval are required before official issuance."
+      ],
+      [
+        "Payroll shadow calculation",
+        "Uses shared job score and agreed gross-pay formulas; payment and equity issuance remain disabled."
       ]
     ],
     "steps": [
@@ -505,7 +513,7 @@
       "Compare estimated value with actual costs and known losses.",
       "Review the draft; preserve the decision without implying certification."
     ],
-    "boundary": "Certification issuance, voiding and sealing are disabled until a trusted backend is connected. This is not money, legal certification, or financial authorization. UGX estimates are not cash receipts.",
+    "boundary": "Synthetic payroll shadow only; no pay transfer, statutory deductions, legal equity or certification. A private backend and authorized independent review are required.",
     "related": [
       "measurement",
       "library",
@@ -547,7 +555,7 @@
       "Review sources, assumptions and any contradictions.",
       "Accept or reject the proposal through the normal human workflow."
     ],
-    "boundary": "The evidence lab has a deterministic baseline planner and an independently checked Guide adapter. No live AI provider or trained weights are deployed on public Pages; model output remains advisory.",
+    "boundary": "Guide v0.3 supplied trained weights are deployed as advisory synthetic planning on Page 09 and the working app. No live provider or organization-specific learning is enabled on public Pages.",
     "related": [
       "projects",
       "library",
