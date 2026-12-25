@@ -3,10 +3,11 @@ import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
+import {guardedEngine} from '../guide-engine/guard.mjs';
 import {demoLedger,approveDemo,attachGuide} from './scenarios.mjs';
 if(!process.argv[2])throw Error('Usage: node integration/guide-check.mjs /path/to/guideEngine.js');
 const file=resolve(process.argv[2]),bytes=await readFile(file),hash=createHash('sha256').update(bytes).digest('hex');
-const {plan}=await import(pathToFileURL(file));if(typeof plan!=='function')throw Error('Guide plan export required');
+const {plan}=guardedEngine(await import(pathToFileURL(file)));if(typeof plan!=='function')throw Error('Guide plan export required');
 for(const sector of ['hotel','engineering']){
  const d=await demoLedger(sector);await approveDemo(d);
  const result=await attachGuide(d,plan,'guide-v03',hash,'authorized-guide-artifact','User-supplied Guide v0.3');

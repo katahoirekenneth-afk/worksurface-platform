@@ -37,6 +37,15 @@ const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; ch
           }
         }
       }
+      // Exercise the new synthetic preview workflows at both widths, using the shared shell.
+      for(const [id,token] of [['people','Peak people'],['projects','Dependency-only finish'],['cycles','Priority tier'],['value','Draft gross pay']]){
+        await page.goto(base+'guide/'+id+'/index.html');
+        const tool=page.locator('[data-pilot-tool]');await tool.locator('.pilot-result').waitFor();
+        await tool.getByRole('button',{name:'Calculate sample'}).click();
+        assert.ok((await tool.locator('.pilot-result').textContent()).includes(token),id);
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+' preview overflow');
+        if(id==='value'){assert.match(await tool.locator('.pilot-result').textContent(),/Withheld/);await tool.locator('[name=cashPaid]').fill('80000');await tool.getByRole('button',{name:'Calculate sample'}).click();assert.match(await tool.locator('.pilot-result').textContent(),/DRAFT/)}
+      }
       await page.goto(base+'guide/index.html');
       assert.equal(await page.locator('[data-module]:visible').count(),catalog.length);
       await page.locator('#module-search').fill('12');assert.equal(await page.locator('[data-module]:visible').count(),1);assert.ok(await page.locator('[data-module="integration"]').isVisible());await page.locator('#module-search').fill('11D');

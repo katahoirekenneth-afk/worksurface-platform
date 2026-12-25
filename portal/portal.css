@@ -10,3 +10,17 @@
 .page-id,.rank-label{font-size:.77rem;font-weight:700;letter-spacing:.035em;color:var(--muted);font-variant-numeric:tabular-nums}.rank-label{color:var(--focus);border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:var(--accent-soft)}.index-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}.ranked-controls{grid-template-columns:repeat(3,minmax(0,1fr))}.contract-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.flow-contract .feature-card{background:var(--surface-2);padding:14px;box-shadow:none}.flow-standard{font-size:.9rem;margin-top:16px;color:var(--muted);line-height:1.7}.flow-standard a{font-weight:650;color:var(--ink);text-decoration:underline;text-underline-offset:3px}.mission-context{margin-block:0}.mission-context [data-mission-context]{display:grid;gap:10px}.mini-metrics,.metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.metric-cell{border:1px solid var(--line);background:var(--surface-2);padding:12px;border-radius:10px;display:grid;gap:5px;align-content:start;overflow-wrap:anywhere}.metric-cell small{color:var(--muted);font-size:.79rem}.metric-cell strong{font-size:1.02rem;line-height:1.3}.mission-details{display:grid;gap:14px}.legacy-snapshot{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:10px}.hashline{font-size:.8rem;overflow-wrap:anywhere;word-break:break-word}.legacy-snapshot .btn{justify-self:start}.hero+.mission-context{margin-bottom:22px}
 @media(max-width:900px){.contract-grid{grid-template-columns:1fr}.mini-metrics,.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.ranked-controls,.mini-metrics,.metric-grid{grid-template-columns:1fr}.mission-context .row-actions .btn{flex:1 1 100%}}
+
+/* Shared REI synthetic pilot calculation sections; use the existing shell and colors. */
+.pilot-form{display:grid;gap:14px;margin:16px 0}
+.pilot-fields,.pilot-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:12px}
+.pilot-fields label{display:grid;gap:6px;font-size:.88rem;font-weight:600}
+.pilot-fields input,.pilot-fields select{width:100%;min-height:48px;box-sizing:border-box;padding:8px;border:1px solid var(--line,#526174);background:var(--surface-2);color:var(--ink);border-radius:8px;font:inherit}
+.pilot-form button{justify-self:start;min-height:48px}
+.pilot-metrics{margin:12px 0}
+.pilot-metrics>div{border:1px solid var(--line,#526174);border-radius:8px;padding:12px;min-width:0}
+.pilot-metrics dt{font-size:.86rem;opacity:.87}
+.pilot-metrics dd{margin:5px 0 0;font-weight:700;overflow-wrap:anywhere}
+.pilot-scroll{overflow-x:auto}
+.pilot-scroll table{width:100%;text-align:left;border-collapse:collapse}
+.pilot-scroll th,.pilot-scroll td{padding:8px;border-bottom:1px solid var(--line,#526174);vertical-align:top}
