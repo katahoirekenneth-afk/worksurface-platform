@@ -9,14 +9,20 @@ export function payrollPreview(calc,job,benchmark,entry,riskMultiplier){
  if(entry.agreedRate<=0||entry.marketRate<=0||entry.difficulty<=0||entry.difficulty>10||riskMultiplier<1||riskMultiplier>10)throw Error('Use positive rates, difficulty and multiplier within the demo bounds');
  if(entry.payMode==='piece'&&entry.approvedUnits>job.provenQuantity)throw Error('Approved units cannot exceed proven units in this sample');
  if(entry.approvedHours>job.hours)throw Error('Approved hours cannot exceed the recorded job hours in this sample');
- const score=calc.scoreJob(job,benchmark),pay=calc.calculatePay(entry,riskMultiplier);
- if(!Number.isSafeInteger(pay.grossPay)||!Number.isSafeInteger(pay.workValue)||!Number.isSafeInteger(pay.equityPoints))throw Error('Calculation exceeds safe whole-UGX demo range');
- return {version:VERSION,provenance:'SYNTHETIC',status:'SHADOW_ONLY',job:score,grossPayUGX:pay.grossPay,workValueUGX:pay.workValue,
- cashComparisonUGX:Math.max(0,pay.grossPay-entry.cashPaid),needsWageReview:pay.needsWageReview,
- // No value must be treated as equity if wages are in question.
- indicativePoints:pay.needsWageReview?null:pay.equityPoints,
- neverPayment:true,reason:pay.needsWageReview?'HOLD — reconcile agreed gross compensation against payroll records before considering any separate equity proposal.':'DRAFT — hypothetical points only, no shares or entitlement.'};
+ return {...payrollShadow(calc,entry,riskMultiplier),job:calc.scoreJob(job,benchmark)};
 }
+// Shared display boundary: never transmit raw points when compensation is in dispute.
+export function payrollShadow(calc,entry,riskMultiplier){
+ for(const [k,v] of Object.entries({...entry,riskMultiplier}))if(k!=='payMode')num(v,k,0,1e9);
+ if(entry.agreedRate<=0||entry.marketRate<=0||entry.difficulty<=0||entry.difficulty>10||riskMultiplier<1||riskMultiplier>10)throw Error('Use positive rates, difficulty and multiplier within the demo bounds');
+ const pay=calc.calculatePay(entry,riskMultiplier);
+ if(!Number.isSafeInteger(pay.grossPay)||!Number.isSafeInteger(pay.workValue)||!Number.isSafeInteger(pay.equityPoints))throw Error('Calculation exceeds safe whole-UGX demo range');
+ return {version:VERSION,provenance:'SYNTHETIC',status:'SHADOW_ONLY',grossPayUGX:pay.grossPay,workValueUGX:pay.workValue,
+ cashComparisonUGX:Math.max(0,pay.grossPay-entry.cashPaid),needsWageReview:pay.needsWageReview,
+ indicativePoints:pay.needsWageReview?null:pay.equityPoints,neverPayment:true,
+ reason:pay.needsWageReview?'HOLD — reconcile agreed gross compensation against payroll records before considering any separate equity proposal.':'DRAFT — hypothetical points only, no shares or entitlement.'};
+}
+
 export const staffingSamples={
  hotel:{open:18,target:12,inflow:2,cycle:8,people:6,damping:.15,response:'corrects',arrivals:5,stdHours:.75,shift:1,unit:'hour',item:'rooms'},
  engineering:{open:30,target:20,inflow:1,cycle:10,people:5,damping:1.4,response:'corrects',arrivals:3,stdHours:8,shift:8,unit:'day',item:'drawings'}

@@ -16,4 +16,6 @@ jobs:
           python-version: '3.12'
       - run: pip install -r streamlit_app/requirements.txt
       - name: App and bridge tests (worked examples through the real app)
-        run: python -m unittest discover -s streamlit_app/tests -v
+        run: |
+          python -c "import streamlit"
+          python -m unittest discover -s streamlit_app/tests -v
