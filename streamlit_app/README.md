@@ -1,5 +1,7 @@
 # Worksurface on Streamlit
 
+Live: https://worksurface-platform.streamlit.app/ (deployed from `main`, file `streamlit_app/app.py`; it updates when `main` changes).
+
 Three tabs: **Guide planner** (order of work across departments, what-if, department load), **Job score & pay** (job score, gross pay, work value, equity points, wage review) and **Work pricing** (learning curve, skill factor, cost stack, price).
 
 Every number comes from the repository's JavaScript, not a Python copy:
