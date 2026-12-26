@@ -23,7 +23,7 @@ The [research laboratory](lab/README.md) adds a dependency-free Python reference
 
 ## Streamlit app
 
-[`streamlit_app/`](streamlit_app/README.md) offers the Guide planner (Guide v0.3), the job score and pay calculators, and work pricing as a Streamlit app, live at https://worksurface-platform.streamlit.app/. It runs the repository's own `calc-core.js` and the fingerprint-checked Guide engine through a small Node bridge, so its numbers always match the web app. Run it with `pip install -r streamlit_app/requirements.txt` then `streamlit run streamlit_app/app.py`.
+[`streamlit_app/`](streamlit_app/README.md) offers the numbered Worksurface Studio (REI-WS-DNS 01–20), staffing and PERT forecasts, cycle priorities, synthetic historical intake and tensor recalibration, 11D diagnostics, shadow payroll and pricing, guarded Guide v0.3 and training diagnostics. Its shared JavaScript engines preserve parity with the web app. The public demo at https://worksurface-platform.streamlit.app/ tracks `main`. Private pilot access requires the separate Supabase migration and verified tenant-isolation tests; real intake remains locked. Run with `pip install -r streamlit_app/requirements.txt` then `streamlit run streamlit_app/app.py`.
 
 ## Licence
 

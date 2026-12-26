@@ -15,9 +15,34 @@ import { dirname, join } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const C = require(join(root, 'calc-core.js'));
-const CALC = new Set(['scoreJob', 'calculatePay', 'equityShares', 'taskProgress', 'handoff', 'planSummary',
+const CALC = new Set(['scoreJob', 'taskProgress', 'handoff', 'planSummary',
   'skillFactor', 'learningExponent', 'learningHours', 'principal', 'workValueUnits', 'priceStack']);
 
+import { payrollShadow, staffing, staffingSamples, projectPreview, cyclePriority } from '../portal/pilot-core.mjs';
+import { projects } from '../portal/pilot-samples.mjs';
+import { parseCSV, detectMapping, prepareDraft, approveDraft, recalibrate } from '../integration/logforms.mjs';
+const F = require(join(root, 'v2/web/workfield.js'));
+const pack = () => JSON.parse(readFileSync(join(root, 'integration/onet-sector-pack.json'), 'utf8'));
+const readJSON = name => JSON.parse(readFileSync(join(root,name),'utf8'));
+function intakeSample(sector) {
+  if(!['hotel','engineering'].includes(sector))throw Error('Unknown sample sector');
+  const names=sector==='hotel'?['Check in guests','Clean rooms and change linen','Take reservations by phone']:['Load calculations for slab','Prepare electrical layout drawings','Site inspection'];
+  const rows=['Date,Activity,Qty,Minutes,Accepted units,Timed units,Entry ID'];
+  for(let i=1;i<=6;i++)for(let j=0;j<3;j++){
+    const count=(sector==='hotel'?[12,18,6]:[3,2,1])[j]+(i%3===0?1:0);
+    if(i===3&&j===1)continue; // missing coverage, not zero
+    rows.push(['2026-12-0'+i,names[j],count,count*(j+1)*5,count-(i===2?1:0),count,'test-'+i+'-'+j].join(','));
+  }
+  return rows.join('\n');
+}
+function workfieldSample(sector){
+  if(!projects[sector])throw Error('Unknown sample sector');
+  return projects[sector].map((t,i)=>({id:t.id,name:t.name,projectId:sector+'-sample',projectName:sector+' sample project',
+    teamId:t.space,teamName:t.space+' illustrative team',departmentId:t.space,departmentName:t.space+' illustrative department',
+    objectiveId:'sample-release',objectiveName:'Sample release readiness',target:10,done:i<3?10:i<6?5:0,unit:'sample units',
+    start:'2026-12-01',due:'2026-12-31',missing:i===6?['sample blocker']:[],status:i===6?'Blocked':i<3?'Done':'In progress',
+    evidenceCount:i<3?1:0,sample:true,version:1}));
+}
 let guide = null;
 async function loadGuide() {
   if (guide) return guide;
@@ -40,6 +65,36 @@ async function handle(q) {
     case 'calc':
       if (!CALC.has(q.fn)) throw new Error(`Unknown calculation: ${q.fn}`);
       return { result: C[q.fn](...(q.args ?? [])) };
+    case 'rank': return {rows:require(join(root,'portal/catalog-core.js')).rank(readJSON('portal/catalog.json'),{query:q.query,intent:q.intent,group:q.group})};
+    case 'catalog': return {register:readJSON('portal/page-register.json'),catalog:readJSON('portal/catalog.json')};
+    case 'payrollShadow': return payrollShadow(C,q.entry,q.risk);
+    case 'pilotSamples': return {staffing:staffingSamples,projects};
+    case 'staffing': return staffing(q.input);
+    case 'project': return projectPreview(q.tasks,q.available);
+    case 'cycle': return cyclePriority(q.items,q.today,q.capacity);
+    case 'fieldChoices': return {choices:F.choices(workfieldSample(q.sector),q.scope)};
+    case 'workfield': return {version:F.VERSION,rows:F.aggregate(F.fields(workfieldSample(q.sector),q.scope,q.id),q.asOf)};
+    case 'intakeSample': return {csv:intakeSample(q.sector)};
+    case 'intakeMap': {
+      const csv=parseCSV(q.csv);
+      const mapping=detectMapping(csv.headers);
+      return {headers:csv.headers.map((h,i)=>mapping.excluded.includes(i)?null:h),mapping};
+    }
+    case 'intakePrepare': {
+      const p=pack(),d=await prepareDraft(q.csv,q.options,p);
+      return {...d,groups:d.groups.map(({rows,...g})=>g),steps:p.sectors[d.sector].map(({stepId,text,role})=>({stepId,text,role}))};
+    }
+    case 'intakeApprove': {
+      const p=pack(),d=await prepareDraft(q.csv,q.options,p);
+      if(d.draftHash!==q.hash)throw Error('Input changed after review; rebuild summary.');
+      const approved=await approveDraft(d,q.decisions,p);
+      return {approved,calibrations:await recalibrate(approved)};
+    }
+    case 'diagnostics': {
+      const {manifest,E,samples}=await loadGuide();
+      const p=E.plan(samples.hotel,{maxScored:2000});
+      return {manifest,benchmark:C.planSummary(p),realTraining:false,exactQLabels:0};
+    }
     case 'templates': {
       const { S, samples, manifest } = await loadGuide();
       return { version: manifest.version, hotel: samples.hotel, rules: S.RULES,
