@@ -1,0 +1,6 @@
+[theme]
+# Dark orange accent: passes 4.5:1 contrast with white text (the brand #ff4f00 does not).
+primaryColor = "#b33a00"
+
+[browser]
+gatherUsageStats = false

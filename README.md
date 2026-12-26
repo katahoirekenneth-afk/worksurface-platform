@@ -21,6 +21,14 @@ The additive [v2 enterprise application](v2/README.md) includes the Octohead wor
 
 The [research laboratory](lab/README.md) adds a dependency-free Python reference, separate JavaScript adapter, versioned claim registry, numerical stress tests, and identical-prompt ChatGPT/Claude evaluation. Run `python lab/run.py validate --out lab/runs/local-001` (Python 3.12 + Node 24). The [initial baseline](lab/baseline/REPORT.md) preserves acknowledged precision failures, not certified passes. No actual provider trials are claimed.
 
+## Streamlit app
+
+[`streamlit_app/`](streamlit_app/README.md) offers the Guide planner (Guide v0.3), the job score and pay calculators, and work pricing as a Streamlit app. It runs the repository's own `calc-core.js` and the fingerprint-checked Guide engine through a small Node bridge, so its numbers always match the web app. Run it with `pip install -r streamlit_app/requirements.txt` then `streamlit run streamlit_app/app.py`.
+
+## Licence
+
+MIT (see [LICENSE](LICENSE)). The O*NET subset keeps its CC BY 4.0 licence, and the Guide engine's DeepCubeA notice is kept: see [NOTICE.md](NOTICE.md).
+
 ## What it does
 - **Start:** organization setup. It matches the sector (ISIC Rev.4), size and location to:
   - teams and departments, with core finance, HR and management modules;

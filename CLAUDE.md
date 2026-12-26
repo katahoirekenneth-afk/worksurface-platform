@@ -21,5 +21,7 @@ If a change on `main` adds a script or stylesheet to `index.html`, add that file
 ## Conventions
 - Organization: Rapid Engineering Institute (REI), Kampala, Uganda. Money in UGX, dates as DD/MM/YYYY.
 - Formulas live only in `calc-core.js`. Pages call `window.WorksurfaceCalc`; `tests/calc-adoption.test.cjs` fails if a page copies a formula back in.
+- The Streamlit app (`streamlit_app/`) gets every number through `streamlit_app/bridge.mjs` from `calc-core.js` and the guarded Guide engine. Do not port formulas to Python.
+- Licence: MIT (`LICENSE`); O*NET data stays CC BY 4.0 (`NOTICE.md`).
 - `parts/` holds earlier blocks that were spliced into `index.html`. Do not treat them as current.
 - When talking to the user, say the artifact was "updated", not "published".
