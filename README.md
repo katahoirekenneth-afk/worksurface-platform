@@ -25,6 +25,10 @@ The [research laboratory](lab/README.md) adds a dependency-free Python reference
 
 [`streamlit_app/`](streamlit_app/README.md) offers the numbered Worksurface Studio (REI-WS-DNS 01–20), staffing and PERT forecasts, cycle priorities, synthetic historical intake and tensor recalibration, 11D diagnostics, shadow payroll and pricing, guarded Guide v0.3 and training diagnostics. Its shared JavaScript engines preserve parity with the web app. The public demo at https://worksurface-platform.streamlit.app/ tracks `main`. Private pilot access requires the separate Supabase migration and verified tenant-isolation tests; real intake remains locked. Run with `pip install -r streamlit_app/requirements.txt` then `streamlit run streamlit_app/app.py`.
 
+## File guide (private file analysis)
+
+[`analyzer/`](analyzer/README.md) reads files on your own computer with a private Qwen 3.5 model through Ollama, stores summaries and quoted facts in SQLite there, links files to projects and tasks, and suggests form entries. Files are never uploaded or changed. Connect it from portal page 11, the app's Library view, or Studio page 11 run locally.
+
 ## Licence
 
 MIT (see [LICENSE](LICENSE)). The O*NET subset keeps its CC BY 4.0 licence, and the Guide engine's DeepCubeA notice is kept: see [NOTICE.md](NOTICE.md).

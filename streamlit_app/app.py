@@ -232,6 +232,7 @@ def render_pricing():
 # ---- Private access boundary precedes all Studio rendering. ----
 from private_access import AccessError, PrivateAccess, PrivateConfig  # noqa: E402
 import studio as S  # noqa: E402
+import file_guide as FG  # noqa: E402
 
 
 def reset_session(keep=()):
@@ -348,6 +349,8 @@ try:
         S.staffing()
     elif page == "09":
         S.cycles()
+    elif page == "11":
+        FG.render()
     elif page == "12":
         S.intake(private=bool(private))
     elif page == "13":

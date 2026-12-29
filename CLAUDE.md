@@ -14,6 +14,7 @@ After each update to the artifact (publish_files or publish_version), commit the
 
 The artifact and `main` should always hold the same copies of the files the page loads. Since 24/12/2026 that is:
 `index.html`, `calc-core.js`, `ladder-core.js`, `integrity-core.js`, `framework-contract.js`, `dynamics-core.js`, `gux-legacy.css`, `gux-legacy.js`, `v2/web/gux.css`, `v2/web/theme.js`, `v2/web/workfield.js`,
+for the Library view's File guide panel `portal/file-guide-panel.mjs`,
 and for the Planner view's Guide panel `portal/guide-panel.mjs` and `guide-engine/` (`manifest.json`, `guideEngine.mjs`, `standards.mjs`, `samples.mjs`).
 The app stops working without `calc-core.js`: every value formula lives there.
 If a change on `main` adds a script or stylesheet to `index.html`, add that file to the artifact too.
@@ -22,6 +23,7 @@ If a change on `main` adds a script or stylesheet to `index.html`, add that file
 - Organization: Rapid Engineering Institute (REI), Kampala, Uganda. Money in UGX, dates as DD/MM/YYYY.
 - Formulas live only in `calc-core.js`. Pages call `window.WorksurfaceCalc`; `tests/calc-adoption.test.cjs` fails if a page copies a formula back in.
 - The Streamlit app (`streamlit_app/`) gets every number through `streamlit_app/bridge.mjs` from `calc-core.js` and the guarded Guide engine. Do not port formulas to Python.
+- `analyzer/` is the File Analyzer that runs on the user's own computer (Qwen through Ollama). Pages talk to it only through `portal/file-guide-panel.mjs` (browser) or `streamlit_app/file_guide.py` (loopback only), and must show file content as text, never HTML or Markdown.
 - Licence: MIT (`LICENSE`); O*NET data stays CC BY 4.0 (`NOTICE.md`).
 - `parts/` holds earlier blocks that were spliced into `index.html`. Do not treat them as current.
 - When talking to the user, say the artifact was "updated", not "published".

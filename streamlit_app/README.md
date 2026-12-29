@@ -6,6 +6,8 @@ Live public demo: https://worksurface-platform.streamlit.app/ (tracks `main`, en
 
 The Streamlit sidebar and ranked master index use the canonical REI-WS-DNS 1.0 page register (01–20) and the original shared ranking engine. Other registered pages link to the web portal. The dark theme, mission H, Alpha/Omega and checkpoints are descriptive, not state transitions.
 
+Page 11 (Tools, files & evidence) connects to the File guide (`analyzer/`) when Studio runs on the same computer: it calls `127.0.0.1` from Python and refuses any other host. On the public site it explains this instead, because Streamlit's server holds none of your files.
+
 | Page | Studio function |
 |---|---|
 | 02 | Ranked master index, direct navigation and web links |

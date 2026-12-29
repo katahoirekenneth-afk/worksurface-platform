@@ -1,0 +1,91 @@
+"""Run: python3 test_worksurface.py   Uses a stand-in for Ollama, so no model is needed."""
+import json, os, re, tempfile, threading, unittest, urllib.request, urllib.error, zipfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+T = tempfile.TemporaryDirectory(); os.environ["WS_HOME"] = T.name + "/home"
+import worksurface_analyzer as W
+import zlib
+CALLS = {"chat": 0}; BAD_FIRST = {"on": False}
+class Fake(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_POST(self):
+        b = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if self.path == "/api/embed":
+            def e(t):
+                v = [0.0] * 512
+                for w in W.words(t.split(": ", 1)[1]): v[zlib.crc32(w.encode()) % 512] += 1
+                return v
+            r = {"embeddings": [e(t) for t in b["input"]]}
+        else:
+            CALLS["chat"] += 1; u = b["messages"][1]["content"]; body = u.split("<file>")[1].split("</file>")[0]
+            facts = [{"label": m[1], "value": m[2].strip(), "quote": m[0]} for m in re.finditer(r"(?m)^(\w+): (.+)$", body)]
+            facts.append({"label": "budget", "value": "INVENTED 999", "quote": "INVENTED 999"})
+            c = "<think>hm</think>Sure! ```json\n" + json.dumps({"doc_type": "note", "summary": body.strip()[:300], "topics": [], "facts": facts}) + "\n```"
+            if BAD_FIRST["on"]: BAD_FIRST["on"] = False; c = "Here is your summary"
+            r = {"message": {"content": c}}
+        d = json.dumps(r).encode(); self.send_response(200); self.send_header("Content-Length", str(len(d))); self.end_headers(); self.wfile.write(d)
+def start(h):
+    s = ThreadingHTTPServer(("127.0.0.1", 0), h); threading.Thread(target=s.serve_forever, daemon=True).start(); return s, f"http://127.0.0.1:{s.server_port}"
+class All(unittest.TestCase):
+    def test_flow(self):
+        _, W.CFG["ollama"] = start(Fake); W.CFG["threshold"] = 0.3; q = lambda *a: None
+        root = Path(T.name) / "docs"; root.mkdir()
+        hotel = root / "hotel.md"; hotel.write_text("hotel rooms guests Hoima buffalo\nclient: Buffalo Hotel\nbudget: 40m UGX\n")
+        (root / "bridge.txt").write_text("bridge steel concrete beams\nclient: Roads Office\n")
+        (root / "empty.txt").write_text(" "); (root / "passwords.txt").write_text("client: leak")
+        with zipfile.ZipFile(root / "d.docx", "w") as z:
+            z.writestr("word/document.xml", '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:r><w:t>steel notes</w:t></w:r></w:p></w:document>')
+        pid = W.add_project("Hotel", "hotel rooms guests Hoima buffalo"); BAD_FIRST["on"] = True
+        r = W.scan(root, q); self.assertEqual((r["analysed"], r["errors"]), (3, 1))       # retry worked, empty file reported
+        o = {Path(x["path"]).name: x for x in W.orbit_list(pid)}
+        self.assertEqual((o["hotel.md"]["orbit"], o["bridge.txt"]["orbit"]), ("beta", "outside"))
+        self.assertNotIn("passwords.txt", o)
+        s = W.suggest(pid, "client")["options"]; self.assertEqual(s[0]["value"], "Buffalo Hotel")
+        self.assertFalse(any(x["value"] in ("Roads Office", "INVENTED 999") for x in W.suggest(pid, "budget", limit=20)["options"]))
+        n = CALLS["chat"]; self.assertEqual(W.scan(root, q)["unchanged"], 3); self.assertEqual(CALLS["chat"], n)
+        W.set_orbit(o["hotel.md"]["file_id"], pid, "rejected")
+        hotel.write_text("hotel rooms guests Hoima buffalo\nclient: New Client\n"); W.scan(root, q)
+        self.assertEqual({Path(x["path"]).name: x["orbit"] for x in W.orbit_list(pid)}["hotel.md"], "rejected")
+        self.assertEqual(W.suggest(pid, "client")["options"], [])
+        W.set_orbit(o["hotel.md"]["file_id"], pid, "confirmed"); self.assertEqual(W.suggest(pid, "client")["options"][0]["value"], "New Client")
+        # API
+        srv, url = start(W.make_handler("tok", {"https://ok.example"}, [str(root)]))
+        def call(p, tok="tok", body=None, origin="https://ok.example"):
+            rq = urllib.request.Request(url + p, None if body is None else json.dumps(body).encode(), {"Authorization": "Bearer " + tok, "Origin": origin})
+            try:
+                with urllib.request.urlopen(rq) as f: return f.status, json.load(f), f.headers
+            except urllib.error.HTTPError as e: return e.code, json.load(e), e.headers
+        self.assertEqual(call("/status", "bad")[0], 401); self.assertEqual(call("/nope")[0], 404)
+        self.assertEqual(call("/suggest?project=1")[0], 400)
+        c, d, h = call(f"/suggest?project={pid}&field=client"); self.assertEqual((c, d["options"][0]["value"]), (200, "New Client"))
+        self.assertEqual(h["Access-Control-Allow-Origin"], "https://ok.example")
+        self.assertIsNone(call("/status", origin="https://evil.example")[2]["Access-Control-Allow-Origin"])
+        self.assertEqual(call("/orbit", body={"file_id": 1, "project_id": 99, "orbit": "beta"})[0], 400)
+        # offline: keyword suggestions still work, and files are not marked broken
+        good = W.CFG["ollama"]; W.CFG["ollama"] = "http://127.0.0.1:9"
+        s = W.suggest(pid, "client"); self.assertEqual((s["mode"], s["options"][0]["value"]), ("keyword", "New Client"))
+        hotel.write_text("changed")
+        with self.assertRaises(W.ModelOffline): W.scan(root, q)
+        self.assertEqual(W.status()["files"]["error"], 1); W.CFG["ollama"] = good
+        hotel.unlink(); self.assertEqual(W.scan(root, q)["missing"], 1); self.assertEqual(W.suggest(pid, "client")["options"], [])
+        # long file is split and coverage reported
+        (root / "long.txt").write_text("steel beam data. " * 4000); W.scan(root, q)
+        self.assertLess([x for x in W.orbit_list(pid) if x["path"].endswith("long.txt")][0]["coverage"], 1)
+class Browser(unittest.TestCase):
+    """Added for the Worksurface portal: a public page asks the browser before it calls this computer."""
+    def test_preflight_and_bad_length(self):
+        import http.client
+        _, url = start(W.make_handler("tok", {"https://katahoirekenneth-afk.github.io"}, []))
+        host, port = url[7:].split(":")
+        c = http.client.HTTPConnection(host, int(port), timeout=5)
+        c.request("OPTIONS", "/status", headers={"Origin": "https://katahoirekenneth-afk.github.io",
+            "Access-Control-Request-Method": "GET", "Access-Control-Request-Private-Network": "true"})
+        r = c.getresponse(); r.read()
+        self.assertEqual(r.getheader("Access-Control-Allow-Private-Network"), "true")
+        self.assertEqual(r.getheader("Access-Control-Allow-Origin"), "https://katahoirekenneth-afk.github.io")
+        c.request("OPTIONS", "/status", headers={"Origin": "https://evil.example", "Access-Control-Request-Private-Network": "true"})
+        r = c.getresponse(); r.read()
+        self.assertIsNone(r.getheader("Access-Control-Allow-Private-Network"))
+        c.request("POST", "/orbit", body=b"", headers={"Authorization": "Bearer tok", "Content-Length": "-5"})
+        r = c.getresponse(); self.assertEqual(r.status, 400); r.read()
+if __name__ == "__main__": unittest.main()

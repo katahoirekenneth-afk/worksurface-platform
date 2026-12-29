@@ -19,3 +19,16 @@ jobs:
         run: |
           python -c "import streamlit"
           python -m unittest discover -s streamlit_app/tests -v
+  analyzer:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.9', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: File Analyzer tests (stand-in for Ollama, no model)
+        working-directory: analyzer
+        run: python test_worksurface.py -v
