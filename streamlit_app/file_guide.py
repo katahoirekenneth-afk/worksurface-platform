@@ -15,7 +15,7 @@ import streamlit as st
 
 DEFAULT = "http://127.0.0.1:8765"
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
-ORBIT = {"beta": "Candidate", "confirmed": "Confirmed", "rejected": "Rejected", "outside": "Outside"}
+ORBIT = {"candidate": "Candidate", "beta": "Candidate", "confirmed": "Confirmed", "rejected": "Rejected", "outside": "Outside"}
 
 
 class FileGuideError(RuntimeError):
@@ -127,8 +127,8 @@ def connected(api) -> None:
                     + (f" · read {round(r['coverage'] * 100)}%" if (r.get("coverage") or 1) < 1 else ""))
             st.text(r.get("summary") or "")
             b = st.columns(3)
-            for col, (orbit, text) in zip(b, [("confirmed", "Confirm"), ("rejected", "Reject"), ("beta", "Undo")]):
-                show = r["orbit"] in ("confirmed", "rejected") if orbit == "beta" else r["orbit"] != orbit
+            for col, (orbit, text) in zip(b, [("confirmed", "Confirm"), ("rejected", "Reject"), ("candidate", "Undo")]):
+                show = r["orbit"] in ("confirmed", "rejected") if orbit == "candidate" else r["orbit"] != orbit
                 if show and col.button(text, key=f"fg-{orbit}-{pid}-{r['file_id']}"):
                     api("/orbit", {"file_id": r["file_id"], "project_id": pid, "orbit": orbit})
                     st.rerun()

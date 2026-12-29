@@ -2,7 +2,7 @@
 """Worksurface File Analyzer: private, local, powered by Qwen 3.5 through Ollama.
 
 Reads files in folders you choose, summarises them, stores the results in SQLite,
-links them to projects/tasks ("beta orbit"), and serves fill-in suggestions to the
+links them to projects/tasks (a "candidate file" matches a project), and serves fill-in suggestions to the
 worksurface over a small HTTP API. Your original files are never changed.
 
 Python 3.9+. No required packages. Optional: pypdf (PDF), openpyxl (Excel).
@@ -19,7 +19,7 @@ CFG = {
     "ollama": os.environ.get("WS_OLLAMA", "http://127.0.0.1:11434"),
     "model": os.environ.get("WS_MODEL", "qwen3.5:4b"),
     "embed": os.environ.get("WS_EMBED", "nomic-embed-text"),
-    "threshold": float(os.environ.get("WS_THRESHOLD", "0.60")),  # beta-orbit cut-off
+    "threshold": float(os.environ.get("WS_THRESHOLD", "0.60")),  # candidate-file cut-off
     "chunk": 6000,                                               # characters per model call
     "max_chunks": int(os.environ.get("WS_MAX_CHUNKS", "6")),
     "max_bytes": 25_000_000,
@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS facts(
 CREATE TABLE IF NOT EXISTS links(
   file_id INTEGER REFERENCES files(id) ON DELETE CASCADE,
   project_id INTEGER REFERENCES projects(id) ON DELETE CASCADE,
-  score REAL NOT NULL, orbit TEXT NOT NULL CHECK(orbit IN('beta','confirmed','rejected','outside')),
+  score REAL NOT NULL, orbit TEXT NOT NULL CHECK(orbit IN('candidate','confirmed','rejected','outside')),
   PRIMARY KEY(file_id, project_id));
 CREATE TABLE IF NOT EXISTS history(
   id INTEGER PRIMARY KEY, at REAL NOT NULL, action TEXT NOT NULL, detail TEXT NOT NULL);
@@ -60,10 +60,33 @@ def db():
     c.row_factory = sqlite3.Row
     c.execute("PRAGMA foreign_keys=ON"); c.execute("PRAGMA journal_mode=WAL")
     c.executescript(SCHEMA)
+    migrate(c)
     try:
         with c: yield c          # commits on success, rolls back on error
     finally:
         c.close()
+
+SCHEMA_VERSION = 1   # 1: the "beta" orbit was renamed "candidate" (29/12/2026)
+
+def migrate(c):
+    """Bring an older database up to date. A backup copy is saved first; history is left as it was written."""
+    if c.execute("PRAGMA user_version").fetchone()[0] >= SCHEMA_VERSION: return
+    sql = c.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='links'").fetchone()[0]
+    if "'beta'" in sql:
+        with contextlib.closing(sqlite3.connect(HOME / f"backup-before-candidate-rename-{time.strftime('%Y%m%d-%H%M%S')}.db")) as o:
+            c.backup(o)
+        c.execute("PRAGMA foreign_keys=OFF")
+        try:
+            with c:
+                c.execute("ALTER TABLE links RENAME TO links_old")
+                c.executescript(SCHEMA)
+                c.execute("""INSERT INTO links(file_id,project_id,score,orbit) SELECT file_id,project_id,score,
+                  CASE orbit WHEN 'beta' THEN 'candidate' ELSE orbit END FROM links_old""")
+                c.execute("DROP TABLE links_old")
+                log(c, "migrated", "orbit 'beta' renamed 'candidate'")
+        finally:
+            c.execute("PRAGMA foreign_keys=ON")
+    c.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
 
 def log(c, action, detail):
     c.execute("INSERT INTO history(at,action,detail) VALUES(?,?,?)", (time.time(), action, detail))
@@ -180,7 +203,7 @@ def analyse(name, text):
     a["coverage"] = round(len(used) / len(parts), 3)
     return a
 
-# ---------------------------------------------------------------- beta orbit
+# ---------------------------------------------------------------- candidate files
 def cos(a, b):
     if not a or not b or len(a) != len(b): return 0.0
     d = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b))
@@ -196,7 +219,7 @@ def relink(c):
             s = cos(fv, pv)
             c.execute("""INSERT INTO links VALUES(?,?,?,?) ON CONFLICT(file_id,project_id) DO UPDATE SET
               score=excluded.score, orbit=CASE WHEN orbit IN('confirmed','rejected') THEN orbit ELSE excluded.orbit END""",
-              (f["id"], pid, s, "beta" if s >= CFG["threshold"] else "outside"))
+              (f["id"], pid, s, "candidate" if s >= CFG["threshold"] else "outside"))
 
 def add_project(name, description="", kind="project"):
     name = name.strip()
@@ -210,7 +233,8 @@ def add_project(name, description="", kind="project"):
         return c.execute("SELECT id FROM projects WHERE name=?", (name,)).fetchone()[0]
 
 def set_orbit(file_id, project_id, orbit):
-    if orbit not in ("confirmed", "rejected", "beta"): raise ValueError("orbit must be confirmed, rejected or beta")
+    if orbit == "beta": orbit = "candidate"     # older clients; remove once none send it
+    if orbit not in ("confirmed", "rejected", "candidate"): raise ValueError("orbit must be confirmed, rejected or candidate")
     with db() as c:
         n = c.execute("UPDATE links SET orbit=? WHERE file_id=? AND project_id=?", (orbit, file_id, project_id)).rowcount
         if not n: raise ValueError("no such file/project pair")
@@ -285,14 +309,14 @@ def scan(folder, say=print):
 words = lambda s: {w for w in re.findall(r"\w+", s.lower()) if len(w) > 2}
 
 def suggest(project_id, field, typed="", limit=5):
-    """Options for one form field, drawn only from beta/confirmed files, each with its source."""
+    """Options for one form field, drawn only from candidate/confirmed files, each with its source."""
     q = f"{field}: {typed}" if typed else field
     try: qv, mode = embed([q], query=True, timeout=10)[0], "semantic"
     except ModelError: qv, mode = None, "keyword"      # still works if Ollama is off
     out, fw = {}, words(field)
     with db() as c:
         rows = c.execute("""SELECT x.*, f.path, f.embed_model, l.orbit, l.file_id fid FROM facts x JOIN files f ON f.id=x.file_id
-          JOIN links l ON l.file_id=f.id WHERE l.project_id=? AND l.orbit IN('beta','confirmed') AND f.status='ok'""", (project_id,)).fetchall()
+          JOIN links l ON l.file_id=f.id WHERE l.project_id=? AND l.orbit IN('candidate','confirmed') AND f.status='ok'""", (project_id,)).fetchall()
     for r in rows:
         if typed and typed.lower() not in r["value"].lower(): continue
         lw = words(r["label"]); lex = len(fw & lw) / len(fw | lw) if fw | lw else 0

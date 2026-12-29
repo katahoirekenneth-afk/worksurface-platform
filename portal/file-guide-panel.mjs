@@ -6,7 +6,7 @@
 
 const KEY = 'ws-file-guide';
 const DEFAULT_URL = 'http://127.0.0.1:8765';
-const ORBIT = { beta: 'Candidate', confirmed: 'Confirmed', rejected: 'Rejected', outside: 'Outside' };
+const ORBIT = { candidate: 'Candidate', beta: 'Candidate', confirmed: 'Confirmed', rejected: 'Rejected', outside: 'Outside' };
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -168,7 +168,7 @@ export async function mount(root) {
       h('div', {},
         r.orbit !== 'confirmed' && decide(r, 'confirmed', 'Confirm'),
         r.orbit !== 'rejected' && decide(r, 'rejected', 'Reject'),
-        (r.orbit === 'confirmed' || r.orbit === 'rejected') && decide(r, 'beta', 'Undo'))))));
+        (r.orbit === 'confirmed' || r.orbit === 'rejected') && decide(r, 'candidate', 'Undo'))))));
   }
 
   async function suggest() {

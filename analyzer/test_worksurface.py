@@ -38,7 +38,7 @@ class All(unittest.TestCase):
         pid = W.add_project("Hotel", "hotel rooms guests Hoima buffalo"); BAD_FIRST["on"] = True
         r = W.scan(root, q); self.assertEqual((r["analysed"], r["errors"]), (3, 1))       # retry worked, empty file reported
         o = {Path(x["path"]).name: x for x in W.orbit_list(pid)}
-        self.assertEqual((o["hotel.md"]["orbit"], o["bridge.txt"]["orbit"]), ("beta", "outside"))
+        self.assertEqual((o["hotel.md"]["orbit"], o["bridge.txt"]["orbit"]), ("candidate", "outside"))
         self.assertNotIn("passwords.txt", o)
         s = W.suggest(pid, "client")["options"]; self.assertEqual(s[0]["value"], "Buffalo Hotel")
         self.assertFalse(any(x["value"] in ("Roads Office", "INVENTED 999") for x in W.suggest(pid, "budget", limit=20)["options"]))
@@ -60,7 +60,7 @@ class All(unittest.TestCase):
         c, d, h = call(f"/suggest?project={pid}&field=client"); self.assertEqual((c, d["options"][0]["value"]), (200, "New Client"))
         self.assertEqual(h["Access-Control-Allow-Origin"], "https://ok.example")
         self.assertIsNone(call("/status", origin="https://evil.example")[2]["Access-Control-Allow-Origin"])
-        self.assertEqual(call("/orbit", body={"file_id": 1, "project_id": 99, "orbit": "beta"})[0], 400)
+        self.assertEqual(call("/orbit", body={"file_id": 1, "project_id": 99, "orbit": "candidate"})[0], 400)
         # offline: keyword suggestions still work, and files are not marked broken
         good = W.CFG["ollama"]; W.CFG["ollama"] = "http://127.0.0.1:9"
         s = W.suggest(pid, "client"); self.assertEqual((s["mode"], s["options"][0]["value"]), ("keyword", "New Client"))
@@ -88,4 +88,31 @@ class Browser(unittest.TestCase):
         self.assertIsNone(r.getheader("Access-Control-Allow-Private-Network"))
         c.request("POST", "/orbit", body=b"", headers={"Authorization": "Bearer tok", "Content-Length": "-5"})
         r = c.getresponse(); self.assertEqual(r.status, 400); r.read()
+class Rename(unittest.TestCase):
+    """29/12/2026: an older database with "beta" links is converted to "candidate", with a backup first."""
+    def test_old_database_is_converted(self):
+        import sqlite3
+        old = W.HOME; W.HOME = Path(T.name) / "old-home"; W.HOME.mkdir()
+        try:
+            o = sqlite3.connect(W.HOME / "worksurface.db")
+            o.executescript(W.SCHEMA.replace("'candidate'", "'beta'"))
+            o.execute("INSERT INTO projects(id,name) VALUES(1,'P')")
+            o.executemany("INSERT INTO files(id,path,status) VALUES(?,?,'ok')", [(1, "/a"), (2, "/b"), (3, "/c")])
+            o.executemany("INSERT INTO links VALUES(?,1,?,?)", [(1, 0.9, "beta"), (2, 0.8, "confirmed"), (3, 0.1, "outside")])
+            o.execute("INSERT INTO history(at,action,detail) VALUES(0,'beta','file 1 project 1')"); o.commit(); o.close()
+            with W.db() as c:
+                self.assertEqual([r[0] for r in c.execute("SELECT orbit FROM links ORDER BY file_id")], ["candidate", "confirmed", "outside"])
+                self.assertNotIn("'beta'", c.execute("SELECT sql FROM sqlite_master WHERE name='links'").fetchone()[0])
+                self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], W.SCHEMA_VERSION)
+                self.assertEqual(c.execute("SELECT COUNT(*) FROM history WHERE action='beta'").fetchone()[0], 1)  # history kept as written
+            backups = list(W.HOME.glob("backup-before-candidate-rename-*.db"))
+            self.assertEqual(len(backups), 1)
+            b = sqlite3.connect(backups[0]); self.assertEqual(b.execute("SELECT orbit FROM links WHERE file_id=1").fetchone()[0], "beta"); b.close()
+            W.set_orbit(2, 1, "beta")              # an older client's word still works, stored as candidate
+            with W.db() as c: self.assertEqual(c.execute("SELECT orbit FROM links WHERE file_id=2").fetchone()[0], "candidate")
+            with W.db() as c: pass                 # second open: nothing to do, no second backup
+            self.assertEqual(len(list(W.HOME.glob("backup-before-candidate-rename-*.db"))), 1)
+        finally:
+            W.HOME = old
+
 if __name__ == "__main__": unittest.main()

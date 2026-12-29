@@ -34,7 +34,7 @@ For tasks, add `--kind task` to `add-project`. A clear, specific description giv
 
 | Orbit | Meaning | Used for suggestions |
 |---|---|---|
-| beta | Matches the project at or above the threshold | Yes |
+| candidate | A candidate file: matches the project at or above the threshold | Yes |
 | confirmed | You approved it | Yes, ranked higher |
 | rejected | You refused it; later scans keep it that way | No |
 | outside | Below the threshold | No |
@@ -74,7 +74,7 @@ The panel shows each suggestion with its file and quote, and offers **Copy**. It
 | `GET /projects`, `POST /projects` `{name, description, kind}` | List or add |
 | `POST /scan` | Update from the folders named in `serve` |
 | `GET /orbit?project=1` | Files linked to a project |
-| `POST /orbit` `{file_id, project_id, orbit}` | Confirm, reject or reset to beta |
+| `POST /orbit` `{file_id, project_id, orbit}` | Confirm, reject or reset to candidate (`beta` is still accepted from older clients) |
 | `GET /suggest?project=1&field=client&typed=Buf` | Options for a form field |
 
 ## Lite custom model
@@ -97,7 +97,9 @@ Compare with the 4B results on the same files. The analyzer sends its own instru
 
 ## Words used here
 
-"Beta orbit" in this tool means a file is a *candidate* for a project. It is not the β (process, earned value) used in `calc-core.js` and the Modelfile. The Worksurface panels therefore say **Candidate**.
+A **candidate file** matches a project closely enough for its facts to be offered. Until 29/12/2026 this was called the "beta orbit"; it was renamed so it no longer clashes with β (process, earned value) in `calc-core.js` and the Modelfile.
+
+The first time the new version opens an older database, it saves a copy as `backup-before-candidate-rename-<date>.db` in `~/.worksurface`, then changes every `beta` link to `candidate`. Confirmed, rejected and outside links are unchanged, and the history keeps its old entries as they were written. The API still accepts `beta` from older clients and stores it as `candidate`.
 
 ## Tests
 

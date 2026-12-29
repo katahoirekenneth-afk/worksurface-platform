@@ -59,7 +59,7 @@ class FileGuide(unittest.TestCase):
         self.assertTrue(any(t.startswith("hotel-brief.md · Rejected") for t in self.texts(at)))
         at.button(key="fg-suggest").click().run()
         self.assertNotIn("Buffalo Hotel", self.texts(at))
-        at.button(key=f"fg-beta-{self.info['project']}-{file_id}").click().run()
+        at.button(key=f"fg-candidate-{self.info['project']}-{file_id}").click().run()
         self.assertTrue(any(t.startswith("hotel-brief.md · Candidate") for t in self.texts(at)))
 
     def test_unreachable_and_remote_refused(self):

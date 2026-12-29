@@ -23,7 +23,7 @@ Reviewed: `worksurface_analyzer.py` (two versions; the newer one, with `num_pred
 - Tests: `analyzer/test_worksurface.py` in CI on Python 3.9 and 3.12; `tests/browser-file-guide.cjs` (portal page and app, 1280 and 400 px, wrong token, decisions, suggestions, copy, unreachable help, an HTML sample that must stay text); `streamlit_app/tests/test_file_guide.py`. All use `analyzer/demo_fixture.py`, a stand-in with no model and no real files.
 
 ## Open points for the owner
-- **Naming.** "Beta orbit" here means *candidate file*. In `calc-core.js` and the Modelfile, β means process / earned value. The panels say "Candidate" to avoid the clash; rename in the analyzer too if you agree (it would need a database migration).
+- **Naming (done 29/12/2026).** "Beta orbit" is renamed **candidate file** throughout the analyzer, so β keeps one meaning (process / earned value). Older databases convert on first open, after a backup copy is saved; `beta` is still accepted from older clients.
 - **Secret filter is by name only.** A file called `notes.txt` that holds passwords is still read and summarised into the local database. Keep private folders out of `serve`.
 - **Long files.** Only about the first 34,500 characters are read (`coverage` shows it). Facts after that are missed.
 - **The Claude artifact cannot reach your computer.** Its preview blocks calls to 127.0.0.1, so in the artifact the panel only shows the set-up help. Use the GitHub Pages site or Studio run locally.
