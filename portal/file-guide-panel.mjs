@@ -53,8 +53,16 @@ export function client(base, token) {
   };
 }
 
+const LIVE = 'https://katahoirekenneth-afk.github.io/worksurface-platform/guide/library/#file-guide';
+// Previews such as the Claude artifact may not call your computer at all: send people to the live site instead.
+const supported = () => /(^|\.)github\.io$/.test(location.hostname) || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+
 function unreachableHelp(base) {
   const origin = location.origin && location.origin !== 'null' ? location.origin : null;
+  if (!supported()) return h('div', { role: 'alert' },
+    h('p', {}, `Could not reach the File guide at ${base}. This preview is not allowed to call your computer.`),
+    h('p', {}, 'Open the File guide on the live Worksurface site, in Chrome, Edge or Firefox on the computer that holds your files: ',
+      h('a', { href: LIVE, target: '_blank', rel: 'noopener' }, 'File guide on the live site'), '.'));
   return h('div', { role: 'alert' },
     h('p', {}, `Could not reach the File guide at ${base}.`),
     origin

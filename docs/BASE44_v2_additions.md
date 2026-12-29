@@ -584,3 +584,10 @@ Add a static welcome page, searchable master index, fourteen feature guides and 
 - Planner view: Guide engine v0.3 card ("Order of work across departments"). Each Guide file is checked against `guide-engine/manifest.json` before it runs.
 - Outside the public site the portal links open the public Worksurface site, and the same-tab "Share local task summary" button is hidden (the artifact frame blocks `confirm()` and has no Mission control page).
 - Checked in the artifact viewer: no page errors; the hotel board plans at cost 147, priority rule 149, proven best; the Tasks view shows values.
+
+### 29/12/2026 — Artifact 1798573136-9eb6: File guide, pilot links and Guide safeguards
+- The artifact now serves 18 files: `guide-engine/guard.mjs` and `portal/file-guide-panel.mjs` are added; `index.html` and `portal/guide-panel.mjs` are updated to match `main`.
+- Library view: File guide card, for the File Analyzer that runs on the owner's computer. The artifact preview cannot call that computer, so after Connect it points to the File guide on the live site.
+- Portal links to 07 Project plan, 08 Peak staffing, 09 Priority queue and 15 Payroll shadow (from merge #11); they open the public site.
+- Guide: boards are checked by `guard.mjs` before planning, and results say "engine-reported lower bound" and "engine reports proven best".
+- Checked in the artifact viewer: no page errors; the hotel board plans at cost 147, priority rule 149, engine reports proven best; the Library view shows the File guide card.
