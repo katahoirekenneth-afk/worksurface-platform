@@ -46,6 +46,27 @@ export WS_THRESHOLD=0.68
 python3 worksurface_analyzer.py relink
 ```
 
+## Automatic analysis
+
+While `serve` runs, files are read and summarised as soon as they arrive. Nobody has to press anything:
+
+- **Uploaded files.** A file added in the File guide panel, the app's Library ("Add local files") or Studio page 11 is copied to `~/.worksurface/inbox` and analysed at once. Uploads never overwrite: a second `notes.md` becomes `notes-1.md`. Only readable types are accepted, files whose names suggest passwords or keys are refused, and the limit is 25 MB.
+- **Watched folders.** The folders named after `serve` are checked every 30 seconds. Only new or changed files are read; an unchanged file is not even opened again.
+- **Failed files** (for example a scanned PDF without text) are not retried every 30 seconds. They are tried again when the file changes, or when someone presses **Update from folders**.
+- **If Ollama is closed**, the panel shows the problem, nothing is marked broken, and the work resumes on the next check once Ollama is open again.
+
+Options: `--every 60` checks folders every 60 seconds, and `--every 0` reads only uploads and **Update** presses. `--inbox <folder>` keeps uploads elsewhere. `--no-upload` refuses uploads and reads only the named folders.
+
+## Sensitive text
+
+Each file is checked on arrival for private keys, password or secret lines (`password: …`, `api_key = …`), access tokens and Ugandan national ID numbers. That text:
+
+- is replaced by `[hidden]` before Qwen reads the file, so the model never sees it;
+- is never stored in the database, either as a fact or in the summary;
+- marks the file **Sensitive**. Its facts are offered only after a person confirms the file for the project.
+
+This is a pattern check. It catches common forms but not every secret, so still keep private folders out of `serve`.
+
 ## Connect the worksurface
 
 The File guide panel is already built into Worksurface. It is on portal page 11 (Tools, files & evidence), in the working app's Library view, and on page 11 of Streamlit Studio when Studio runs on your own computer.
@@ -72,7 +93,8 @@ The panel shows each suggestion with its file and quote, and offers **Copy**. It
 |---|---|
 | `GET /status` | Counts, errors, whether a scan is running |
 | `GET /projects`, `POST /projects` `{name, description, kind}` | List or add |
-| `POST /scan` | Update from the folders named in `serve` |
+| `POST /scan` | Check the folders named in `serve` now (also retries failed files) |
+| `POST /upload` (raw file bytes; name in the `X-Filename` header, URL-encoded) | Keep a copy in the inbox and analyse it at once |
 | `GET /orbit?project=1` | Files linked to a project |
 | `POST /orbit` `{file_id, project_id, orbit}` | Confirm, reject or reset to candidate (`beta` is still accepted from older clients) |
 | `GET /suggest?project=1&field=client&typed=Buf` | Options for a form field |
@@ -115,6 +137,6 @@ Everything is in `~/.worksurface/worksurface.db` (SQLite): `projects`, `files`, 
 - Long files: only about the first 34,000 characters are read. `coverage` shows the share read; raise `WS_MAX_CHUNKS` for more.
 - Scanned PDFs need OCR first. Images are not read.
 - Each fact must have a quote found in the file, but its label or the summary can still be wrong.
-- Files whose names suggest passwords, tokens or keys are skipped. That is a name check only, so keep private folders out of the scan.
+- Files whose names suggest passwords, tokens or keys are skipped, and common secrets inside files are hidden (see Sensitive text). Neither check is complete, so keep private folders out of the scan.
 - `--host 0.0.0.0` lets other devices connect, but traffic is unencrypted and everyone with the token has full access. It is not a multi-user system.
 - With 16 GB of memory you can try `export WS_MODEL=qwen3.5:9b`.

@@ -34,7 +34,7 @@ const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; ch
       await fg.getByText('The token was refused').waitFor();
       // The right token connects and lists the linked files.
       await fg.locator('[name=fg-token]').fill(info.token);await fg.getByRole('button',{name:'Connect'}).click();
-      await fg.getByText('3 files read').waitFor();
+      await fg.locator('[data-fg-status]',{hasText:/files read/}).waitFor();
       const row=n=>fg.locator('li[data-file]',{hasText:n});
       await fg.locator('[name=fg-project]').selectOption({label:'Buffalo Hotel (project)'});
       await row('hotel-brief.md').getByText('Candidate').waitFor();
@@ -44,12 +44,16 @@ const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; ch
       assert.match(await row('hotel-notes.md').textContent(),/<img src=x onerror/);
       assert.equal(await fg.locator('img').count(),0);
       await noOverflow('orbit');
+      // A file holding a password is flagged, the password is not shown, and its facts are held back.
+      assert.match(await row('hotel-wifi.md').locator('[data-fg-sensitive]').textContent(),/password or secret/);
+      assert.ok(!(await row('hotel-wifi.md').textContent()).includes('not-a-real-one'));
       // Suggestions carry their source and quote; unrelated files offer nothing.
       await fg.locator('[name=fg-field]').fill('client');await fg.getByRole('button',{name:'Suggest'}).click();
       const sug=fg.locator('ol li');await sug.first().waitFor();
       const all=await sug.allTextContents();
       assert.ok(all.some(t=>t.includes('Buffalo Hotel')&&t.includes('from hotel-brief.md')&&t.includes('client: Buffalo Hotel')),all.join('|'));
       assert.ok(!all.some(t=>t.includes('Roads Office')));
+      assert.ok(!all.some(t=>t.includes('Buffalo Hotel Wifi')),'sensitive file held back');
       assert.equal(await fg.locator('img').count(),0);
       await sug.filter({hasText:'Buffalo Hotel'}).getByRole('button',{name:'Copy'}).click();
       assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'Buffalo Hotel');
@@ -60,13 +64,19 @@ const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; ch
       assert.ok(!(await fg.locator('ol').textContent().catch(()=>'')).includes('Buffalo Hotel'));
       await row('hotel-brief.md').getByRole('button',{name:'Undo'}).click();
       await row('hotel-brief.md').getByText('Candidate').waitFor();
+      // A file added here is analysed automatically: no button to press, the list updates by itself.
+      await fg.locator('[name=fg-files]').setInputFiles({name:'arrival-'+width+'.md',mimeType:'text/markdown',buffer:Buffer.from('hotel rooms guests Hoima buffalo\nclient: Arrival Client '+width+'\n')});
+      await fg.locator('[data-fg-uploads]').getByText('received as arrival-'+width+'.md').waitFor();
+      await row('arrival-'+width+'.md').getByText('Candidate').waitFor({timeout:20000});
+      assert.match(await row('arrival-'+width+'.md').textContent(),/Arrival Client/);
+      await noOverflow('upload');
       // Add a task; then a reload reconnects from this tab's memory.
       await fg.getByText('Add a project or task').click();
       await fg.locator('[name=fg-pname]').fill('Bridge works '+width);await fg.locator('[name=fg-pdesc]').fill('bridge steel concrete beams');
       await fg.locator('[name=fg-pkind]').selectOption('task');await fg.getByRole('button',{name:'Add',exact:true}).click();
       await fg.locator('[name=fg-project]').filter({hasText:'Bridge works '+width+' (task)'}).waitFor();
       await row('bridge.txt').getByText('Candidate').waitFor();
-      await page.reload();await fg.getByText('3 files read').waitFor();
+      await page.reload();await fg.locator('[data-fg-status]',{hasText:/files read/}).waitFor();
       await fg.getByRole('button',{name:'Forget token'}).click();
       assert.equal(await page.evaluate(()=>sessionStorage.getItem('ws-file-guide')),null);
       // Unreachable: the panel says how to start the File guide for this page's own address.
@@ -81,11 +91,16 @@ const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; ch
       const app=page.locator('#fileGuide [data-file-guide]');
       await app.locator('[name=fg-url]').fill(info.url);await app.locator('[name=fg-token]').fill(info.token);
       await app.getByRole('button',{name:'Connect'}).click();
-      await app.getByText('3 files read').waitFor();
+      await app.locator('[data-fg-status]',{hasText:/files read/}).waitFor();
+      await app.locator('[name=fg-project]').selectOption({label:'Buffalo Hotel (project)'});
+      // The Library's own "Add local files" also sends the file to the File guide, which reads it at once.
+      await page.locator('#libFiles').setInputFiles({name:'library-'+width+'.md',mimeType:'text/markdown',buffer:Buffer.from('hotel rooms guests buffalo\nclient: Library Client '+width+'\n')});
+      await app.locator('li[data-file]',{hasText:'library-'+width+'.md'}).getByText('Candidate').waitFor({timeout:20000});
+      assert.match(await page.locator('#libList').textContent(),new RegExp('library-'+width));   // still listed in the Library too
       await noOverflow('app library');
       assert.equal(await page.evaluate(()=>window.__xss),undefined);
       assert.deepEqual(errors,[]);
-      if(process.env.FILE_GUIDE_SCREENSHOTS){await page.goto(base+'guide/library/index.html');await page.locator('#file-guide').scrollIntoViewIfNeeded();await page.locator('[data-file-guide]').locator('[name=fg-url]').fill(info.url);await page.locator('[name=fg-token]').fill(info.token);await page.getByRole('button',{name:'Connect'}).click();await page.getByText('3 files read').waitFor();await page.locator('#file-guide').screenshot({path:path.join(process.env.FILE_GUIDE_SCREENSHOTS,'file-guide-'+width+'.png')})}
+      if(process.env.FILE_GUIDE_SCREENSHOTS){await page.goto(base+'guide/library/index.html');await page.locator('#file-guide').scrollIntoViewIfNeeded();await page.locator('[data-file-guide]').locator('[name=fg-url]').fill(info.url);await page.locator('[name=fg-token]').fill(info.token);await page.getByRole('button',{name:'Connect'}).click();await page.locator('[data-fg-status]',{hasText:/files read/}).waitFor();await page.locator('#file-guide').screenshot({path:path.join(process.env.FILE_GUIDE_SCREENSHOTS,'file-guide-'+width+'.png')})}
       await ctx.close();
     }
     console.log('File guide browser test passed at 1280 and 400 px.');

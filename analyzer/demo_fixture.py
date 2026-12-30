@@ -2,6 +2,7 @@
 
 python3 analyzer/demo_fixture.py [--origin URL ...]
 Prints one JSON line {"url", "token", "project"} and serves on 127.0.0.1 until stopped.
+Uploads go to a temporary inbox and are analysed automatically, as with `serve`.
 No model and no real files are used. One sample deliberately holds HTML, to prove pages show it as text.
 """
 import argparse, json, os, re, sys, tempfile, threading, zlib
@@ -42,10 +43,14 @@ def main():
     (docs / "hotel-brief.md").write_text("hotel rooms guests Hoima buffalo\nclient: Buffalo Hotel\nbudget: UGX 40,000,000\ndeadline: 31/03/2027\n")
     (docs / "hotel-notes.md").write_text("hotel rooms guests buffalo kitchen\nclient: <img src=x onerror=\"window.__xss=1\">\n")
     (docs / "bridge.txt").write_text("bridge steel concrete beams\nclient: Roads Office\n")
+    (docs / "hotel-wifi.md").write_text("hotel rooms guests buffalo wifi\nclient: Buffalo Hotel Wifi\npassword: not-a-real-one\n")
     pid = W.add_project("Buffalo Hotel", "hotel rooms guests Hoima buffalo")
     W.scan(docs, lambda *x: None)
     tok = "fixture-token-not-secret"
-    s = ThreadingHTTPServer(("127.0.0.1", 0), W.make_handler(tok, set(a.origin), [str(docs)]))
+    inbox = Path(TMP) / "inbox"
+    W.STATE.update(auto=2, uploads=True)
+    worker = W.Worker([docs, inbox], every=2, say=lambda *x: None).start()
+    s = ThreadingHTTPServer(("127.0.0.1", 0), W.make_handler(tok, set(a.origin), [str(docs), str(inbox)], worker, inbox))
     print(json.dumps({"url": f"http://127.0.0.1:{s.server_port}", "token": tok, "project": pid}), flush=True)
     try: s.serve_forever()
     except KeyboardInterrupt: pass

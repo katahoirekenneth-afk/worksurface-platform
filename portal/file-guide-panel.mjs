@@ -3,6 +3,8 @@
 // Files never leave that computer: this page asks it for summaries, linked files and suggested entries.
 // Everything it shows is file content, so it is always set as text, never as HTML.
 // Suggestions are offered, never filled in: the user reads the source and quote, then copies a value.
+// Files added here (or through the app's Library "Add local files") are sent to the File guide, which analyses
+// them at once; the panel follows the work until it is done.
 
 const KEY = 'ws-file-guide';
 const DEFAULT_URL = 'http://127.0.0.1:8765';
@@ -35,10 +37,13 @@ export function cleanBase(value) {
 }
 
 export function client(base, token) {
-  return async function call(path, body) {
+  return async function call(path, body, file) {
     let r;
     try {
-      r = await fetch(base + path, {
+      r = await fetch(base + path, file ? {
+        method: 'POST', cache: 'no-store', credentials: 'omit', body: file,
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/octet-stream', 'X-Filename': encodeURIComponent(file.name) },
+      } : {
         method: body ? 'POST' : 'GET', cache: 'no-store', credentials: 'omit',
         headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
         body: body ? JSON.stringify(body) : undefined,
@@ -84,7 +89,7 @@ export async function mount(root) {
     label('File guide address', url), label('Access token', tok),
     h('div', {}, h('button', { type: 'submit', class: 'btn primary', style: BTN }, 'Connect'), ' ', h('button', { type: 'button', class: 'btn', style: BTN, on: { click: forget } }, 'Forget token')));
   root.replaceChildren(
-    h('p', { class: 'muted' }, 'Reads files on your own computer with a private Qwen model (through Ollama), keeps summaries there, and suggests form entries with their source. Your files are not uploaded and never changed. Suggestions are advice: you choose what to copy.'),
+    h('p', { class: 'muted' }, 'Reads and summarises files on your own computer with a private Qwen model (through Ollama), automatically as they arrive. Files you add here go only to that computer, never to a website or cloud, and originals are never changed. Text such as passwords is hidden from the model. Suggestions are advice: you choose what to copy.'),
     form, h('p', { class: 'muted', style: 'font-size:14px' }, 'The token stays in this browser tab only and is sent only to the address above.'), msg, body);
 
   let call = null, projects = [], pid = null, current = DEFAULT_URL;
@@ -102,7 +107,9 @@ export async function mount(root) {
     } catch (e) { body.hidden = true; fail(e, base); }
   }
 
-  const statusLine = h('p', {});
+  const statusLine = h('p', { 'data-fg-status': '' });
+  const files = h('input', { type: 'file', multiple: true, name: 'fg-files', style: 'font-size:16px;max-width:100%', on: { change: () => { send([...files.files]); files.value = ''; } } });
+  const upBox = h('div', { 'aria-live': 'polite', 'data-fg-uploads': '' });
   const scanBtn = h('button', { type: 'button', class: 'btn', style: BTN, on: { click: scan } }, 'Update from folders');
   const pick = h('select', { name: 'fg-project', style: FIELD, on: { change: () => { pid = Number(pick.value); showOrbit(); } } });
   const orbitBox = h('div', {});
@@ -114,6 +121,7 @@ export async function mount(root) {
   const pKind = h('select', { name: 'fg-pkind', style: FIELD }, h('option', { value: 'project' }, 'Project'), h('option', { value: 'task' }, 'Task'));
   body.append(
     h('div', { style: 'display:flex;flex-wrap:wrap;gap:10px;align-items:center' }, statusLine, scanBtn),
+    h('div', { style: 'margin:6px 0 12px' }, label('Add files for analysis (a copy is kept on that computer and read at once)', files), upBox),
     h('div', { style: GRID }, label('Project or task', pick)),
     h('details', { style: 'margin:10px 0' }, h('summary', {}, 'Add a project or task'),
       h('form', { style: GRID + ';margin-top:8px', on: { submit: (e) => { e.preventDefault(); addProject(); } } },
@@ -128,11 +136,18 @@ export async function mount(root) {
       h('div', {}, h('button', { type: 'submit', class: 'btn primary', style: BTN }, 'Suggest'))),
     sugBox);
 
-  async function refresh() {
+  async function refresh(quiet = false) {
     const s = await call('/status');
-    const files = s.files || {}, n = (k) => files[k] || 0;
-    statusLine.textContent = `${n('ok')} files read · ${n('error')} could not be read · ${n('missing')} missing · model ${s.model}${s.scanning ? ' · updating now…' : ''}`;
+    const counts = s.files || {}, n = (k) => counts[k] || 0;
+    statusLine.textContent = `${n('ok')} files read · ${n('error')} could not be read · ${n('missing')} missing`
+      + (s.sensitive ? ` · ${s.sensitive} sensitive` : '') + ` · model ${s.model}`
+      + (s.analysing ? ` · analysing ${s.analysing}…` : s.scanning ? ' · checking files…' : '')
+      + (s.auto ? ` · new files are read automatically (every ${s.auto} s)` : '');
+    if (s.problem) statusLine.append(h('span', { role: 'alert', style: 'display:block' }, s.problem));
     scanBtn.disabled = !!s.scanning;
+    files.disabled = s.uploads === false;
+    if (s.uploads === false) upBox.replaceChildren(h('p', { class: 'muted' }, 'Uploads are switched off on that computer: put files in a watched folder instead.'));
+    if (quiet) { await showOrbit(); return s; }
     projects = await call('/projects');
     pick.replaceChildren(...projects.map((p) => h('option', { value: p.id }, `${p.name} (${p.kind})`)));
     if (!projects.some((p) => p.id === pid)) pid = projects[0]?.id ?? null;
@@ -140,7 +155,46 @@ export async function mount(root) {
     body.hidden = false;
     msg.replaceChildren(projects.length ? 'Connected.' : 'Connected. Add a project or task to start sorting files.');
     await showOrbit();
+    if (s.scanning) follow();
+    return s;
   }
+
+  // Follow the automatic analysis until the File guide is idle again.
+  let following = null;
+  function follow() {
+    if (following) return;
+    let ticks = 0;
+    following = setInterval(async () => {
+      ticks += 1;
+      try {
+        const s = await refresh(true);
+        if (!s.scanning && ticks > 1) { clearInterval(following); following = null; }
+      } catch { clearInterval(following); following = null; }
+    }, 2000);
+  }
+
+  async function send(list) {
+    if (!list.length) return;
+    if (!call) return upBox.replaceChildren(h('p', { role: 'alert' }, 'Connect the File guide first; then files you add are analysed automatically.'));
+    const out = h('ul', { style: 'padding-left:1.2em;margin:6px 0' });
+    upBox.replaceChildren(out);
+    for (const f of list) {
+      const li = h('li', {}, `${f.name}: sending…`); out.append(li);
+      try { const r = await call('/upload', null, f); li.textContent = `${f.name}: received as ${r.saved}; analysing automatically.`; }
+      catch (e) { li.textContent = `${f.name}: not sent. ${e.unreachable ? `The File guide at ${current} cannot be reached from this page.` : e.message}`; if (e.unreachable) fail(e); }
+    }
+    follow();
+  }
+
+  // In the working app, files added with the Library's "Add local files" also go to the File guide.
+  // Captured before the app's own handler clears the picker.
+  document.addEventListener('change', (e) => {
+    if (e.target?.id !== 'libFiles' || !root.closest('#fileGuide')) return;
+    const list = [...(e.target.files || [])];
+    if (!list.length) return;
+    if (call) send(list);
+    else upBox.replaceChildren(h('p', { class: 'muted' }, 'Added to the Library only. Connect the File guide below to have Qwen read and summarise files you add.'));
+  }, true);
 
   async function scan() {
     try { await call('/scan', {}); msg.replaceChildren('Updating from the folders named when the File guide started. Each new or changed file takes a while on a laptop; press Refresh later.'); }
@@ -165,13 +219,15 @@ export async function mount(root) {
   async function showOrbit() {
     if (pid == null) return orbitBox.replaceChildren(h('p', { class: 'muted' }, 'No project yet.'));
     const rows = await call(`/orbit?project=${encodeURIComponent(pid)}`);
-    if (!rows.length) return orbitBox.replaceChildren(h('p', { class: 'muted' }, 'No files read yet. Press "Update from folders".'));
+    if (!rows.length) return orbitBox.replaceChildren(h('p', { class: 'muted' }, 'No files read yet. Add files above, or put them in a watched folder: they are read automatically.'));
     const decide = (r, orbit, text) => h('button', { type: 'button', class: 'btn', style: SMALL, on: { click: () => setOrbit(r.file_id, orbit) } }, text);
     orbitBox.replaceChildren(h('ul', { style: 'list-style:none;padding:0;margin:0' }, ...rows.map((r) => h('li', { 'data-file': r.file_id, style: 'padding:10px 0;border-bottom:1px solid rgba(127,127,127,.35)' },
       h('div', { style: 'display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline' },
         h('strong', { title: r.path, style: 'overflow-wrap:anywhere' }, fileName(r.path)),
         h('span', {}, ORBIT[r.orbit] || r.orbit),
         h('span', { class: 'muted', style: 'font-size:14px' }, `match ${Number(r.score).toFixed(2)}${r.doc_type ? ' · ' + r.doc_type : ''}${r.coverage < 1 ? ` · read ${Math.round(r.coverage * 100)}%` : ''}`)),
+      r.sensitive?.length ? h('p', { 'data-fg-sensitive': '', style: 'margin:4px 0;font-size:14px;font-weight:600' },
+        `Sensitive: ${r.sensitive.join(', ')}. That text was hidden from the model and is not stored; this file's facts are offered only after you Confirm it.`) : null,
       h('p', { style: 'margin:4px 0;overflow-wrap:anywhere' }, r.summary || ''),
       h('div', {},
         r.orbit !== 'confirmed' && decide(r, 'confirmed', 'Confirm'),

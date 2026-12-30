@@ -591,3 +591,7 @@ Add a static welcome page, searchable master index, fourteen feature guides and 
 - Portal links to 07 Project plan, 08 Peak staffing, 09 Priority queue and 15 Payroll shadow (from merge #11); they open the public site.
 - Guide: boards are checked by `guard.mjs` before planning, and results say "engine-reported lower bound" and "engine reports proven best".
 - Checked in the artifact viewer: no page errors; the hotel board plans at cost 147, priority rule 149, engine reports proven best; the Library view shows the File guide card.
+
+### 30/12/2026 — Artifact 1798595641-c891: File guide analyses files as they arrive
+- `portal/file-guide-panel.mjs` updated to match `main`: an "Add files for analysis" picker, files added with the Library's "Add local files" also sent to the File guide when it is connected, a live "analysing …" line, and a Sensitive mark on files whose passwords or keys were hidden.
+- The artifact preview still cannot call the owner's computer, so uploads from the artifact point to the File guide on the live site.

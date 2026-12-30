@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Worksurface File Analyzer: private, local, powered by Qwen 3.5 through Ollama.
 
-Reads files in folders you choose, summarises them, stores the results in SQLite,
+Reads files in folders you choose, and files uploaded from the worksurface, as soon as they arrive.
+Summarises them, stores the results in SQLite,
 links them to projects/tasks (a "candidate file" matches a project), and serves fill-in suggestions to the
 worksurface over a small HTTP API. Your original files are never changed.
 
@@ -12,7 +13,7 @@ import sqlite3, sys, threading, time, urllib.error, urllib.request, zipfile
 import xml.etree.ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 HOME = Path(os.environ.get("WS_HOME", Path.home() / ".worksurface"))
 CFG = {
@@ -31,6 +32,24 @@ SUPPORTED = TEXT | {".pdf", ".docx", ".xlsx"}
 SKIP_DIRS = {"node_modules", "__pycache__", "venv", "dist", "build", "Library"}
 SECRET = re.compile(r"(credential|secret|password|passwd|private[_-]?key|id_rsa|token)", re.I)
 SCAN_LOCK = threading.Lock()
+STATE = {"current": None, "auto": None, "uploads": False, "problem": None}   # shown by /status
+
+# Text that must never reach the model, the database or a suggestion. A file that holds any of it is flagged
+# "sensitive": its facts are offered only after a person confirms the file for a project.
+SENSITIVE = [
+    ("private key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)")),
+    ("password or secret", re.compile(r"(?i)\b(?:password|passwd|passcode|secret|api[_ -]?key|access[_ -]?token|client[_ -]?secret)\b\s*[:=]\s*\S+")),
+    ("access token", re.compile(r"\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{10,}\b|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{30,}\b"
+                                r"|\bxox[abp]-[A-Za-z0-9-]{10,}|\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}")),
+    ("national ID number", re.compile(r"\bC[MF][A-Z0-9]{12}\b")),
+]
+
+def sensitive(text):
+    return [name for name, rx in SENSITIVE if rx.search(text)]
+
+def redact(text):
+    for _, rx in SENSITIVE: text = rx.sub("[hidden]", text)
+    return text
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS projects(
@@ -39,7 +58,7 @@ CREATE TABLE IF NOT EXISTS projects(
 CREATE TABLE IF NOT EXISTS files(
   id INTEGER PRIMARY KEY, path TEXT UNIQUE NOT NULL, sha256 TEXT, size INTEGER,
   status TEXT NOT NULL, doc_type TEXT, summary TEXT, topics TEXT, coverage REAL,
-  embedding TEXT, embed_model TEXT, error TEXT, updated REAL);
+  embedding TEXT, embed_model TEXT, error TEXT, updated REAL, mtime REAL, sensitive TEXT);
 CREATE TABLE IF NOT EXISTS facts(
   id INTEGER PRIMARY KEY, file_id INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,
   label TEXT NOT NULL, value TEXT NOT NULL, quote TEXT NOT NULL, embedding TEXT);
@@ -66,7 +85,7 @@ def db():
     finally:
         c.close()
 
-SCHEMA_VERSION = 1   # 1: the "beta" orbit was renamed "candidate" (29/12/2026)
+SCHEMA_VERSION = 2   # 1: the "beta" orbit was renamed "candidate" (29/12/2026); 2: files.mtime and files.sensitive (30/12/2026)
 
 def migrate(c):
     """Bring an older database up to date. A backup copy is saved first; history is left as it was written."""
@@ -86,6 +105,10 @@ def migrate(c):
                 log(c, "migrated", "orbit 'beta' renamed 'candidate'")
         finally:
             c.execute("PRAGMA foreign_keys=ON")
+    have = {r[1] for r in c.execute("PRAGMA table_info(files)")}
+    with c:
+        for col in ("mtime REAL", "sensitive TEXT"):
+            if col.split()[0] not in have: c.execute(f"ALTER TABLE files ADD COLUMN {col}")
     c.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
 
 def log(c, action, detail):
@@ -190,6 +213,7 @@ def grounded(facts, text):
 
 def analyse(name, text):
     if not text.strip(): raise ValueError("no readable text (a scanned PDF needs OCR first)")
+    flags, text = sensitive(text), redact(text)       # the model only ever sees "[hidden]"
     n, step = CFG["chunk"], CFG["chunk"] - 300
     parts = [text[i:i + n] for i in range(0, max(1, len(text) - 300), step)]
     used = parts[:CFG["max_chunks"]]
@@ -198,8 +222,10 @@ def analyse(name, text):
     if len(res) > 1:
         joined = "\n".join(r["summary"] for r in res)
         a = ask(f"File name: {name}\nCombine these part summaries. Return an empty facts list.\n<file>\n{joined}\n</file>")
-    a["facts"] = grounded([f for r in res for f in r["facts"]], text)
-    a["topics"] = list(dict.fromkeys(t for r in res for t in r["topics"]))[:12]
+    a["facts"] = [f for f in grounded([f for r in res for f in r["facts"]], text)
+                  if "[hidden]" not in f["quote"] and not sensitive(f["quote"] + " " + f["value"])]
+    a["topics"] = [redact(t) for t in dict.fromkeys(t for r in res for t in r["topics"])][:12]
+    a["summary"], a["sensitive"] = redact(a["summary"]), flags
     a["coverage"] = round(len(used) / len(parts), 3)
     return a
 
@@ -249,28 +275,32 @@ def walk(root):
             if n.startswith(".") or p.is_symlink() or p.suffix.lower() not in SUPPORTED or SECRET.search(n): continue
             yield p
 
-def save_result(path, sha, size, a, vecs):
+def save_result(path, sha, size, a, vecs, mtime=None):
     with db() as c:
-        c.execute("""INSERT INTO files(path,sha256,size,status,doc_type,summary,topics,coverage,embedding,embed_model,error,updated)
-          VALUES(?,?,?,'ok',?,?,?,?,?,?,NULL,?) ON CONFLICT(path) DO UPDATE SET sha256=excluded.sha256,size=excluded.size,
+        c.execute("""INSERT INTO files(path,sha256,size,status,doc_type,summary,topics,coverage,embedding,embed_model,error,updated,mtime,sensitive)
+          VALUES(?,?,?,'ok',?,?,?,?,?,?,NULL,?,?,?) ON CONFLICT(path) DO UPDATE SET sha256=excluded.sha256,size=excluded.size,
           status='ok',doc_type=excluded.doc_type,summary=excluded.summary,topics=excluded.topics,coverage=excluded.coverage,
-          embedding=excluded.embedding,embed_model=excluded.embed_model,error=NULL,updated=excluded.updated""",
+          embedding=excluded.embedding,embed_model=excluded.embed_model,error=NULL,updated=excluded.updated,
+          mtime=excluded.mtime,sensitive=excluded.sensitive""",
           (path, sha, size, a["doc_type"], a["summary"], json.dumps(a["topics"]), a["coverage"],
-           json.dumps(vecs[0]), CFG["embed"], time.time()))
+           json.dumps(vecs[0]), CFG["embed"], time.time(), mtime, json.dumps(a.get("sensitive") or [])))
         fid = c.execute("SELECT id FROM files WHERE path=?", (path,)).fetchone()[0]
         c.execute("DELETE FROM facts WHERE file_id=?", (fid,))
         c.executemany("INSERT INTO facts(file_id,label,value,quote,embedding) VALUES(?,?,?,?,?)",
             [(fid, f["label"], f["value"], f["quote"], json.dumps(v)) for f, v in zip(a["facts"], vecs[1:])])
         relink(c); log(c, "analysed", path)
 
-def save_error(path, sha, size, msg):
+def save_error(path, sha, size, msg, mtime=None):
     with db() as c:
-        c.execute("""INSERT INTO files(path,sha256,size,status,error,updated) VALUES(?,?,?,'error',?,?)
-          ON CONFLICT(path) DO UPDATE SET sha256=excluded.sha256,status='error',error=excluded.error,updated=excluded.updated""",
-          (path, sha, size, msg[:500], time.time()))
+        c.execute("""INSERT INTO files(path,sha256,size,status,error,updated,mtime) VALUES(?,?,?,'error',?,?,?)
+          ON CONFLICT(path) DO UPDATE SET sha256=excluded.sha256,size=excluded.size,status='error',error=excluded.error,
+          updated=excluded.updated,mtime=excluded.mtime""",
+          (path, sha, size, msg[:500], time.time(), mtime))
         log(c, "error", f"{path}: {msg[:200]}")
 
-def scan(folder, say=print):
+def scan(folder, say=print, retry_errors=True):
+    """Read new and changed files. A file whose size and time are unchanged is not even re-read.
+    With retry_errors=False (automatic runs), a file that failed is tried again only once it changes."""
     root = Path(folder).expanduser().resolve()
     if not root.is_dir(): raise ValueError(f"Folder not found: {root}")
     if not SCAN_LOCK.acquire(blocking=False): raise ValueError("A scan is already running")
@@ -278,24 +308,30 @@ def scan(folder, say=print):
     try:
         seen = set()
         for p in walk(root):
-            path = str(p); seen.add(path); sha, size = None, 0
+            path = str(p); seen.add(path); sha, size, mtime = None, 0, None
             try:
-                size = p.stat().st_size
+                st = p.stat(); size, mtime = st.st_size, st.st_mtime
+                with db() as c: old = c.execute("SELECT * FROM files WHERE path=?", (path,)).fetchone()
+                same = old and old["size"] == size and old["mtime"] == mtime
+                if same and old["status"] == "error" and not retry_errors:
+                    continue                    # failed before and unchanged: wait for a change or a manual Update
                 if size > CFG["max_bytes"]: raise ValueError("file is larger than 25 MB")
-                sha = hashlib.sha256(p.read_bytes()).hexdigest()
-                with db() as c:
-                    old = c.execute("SELECT * FROM files WHERE path=?", (path,)).fetchone()
-                    if old and old["sha256"] == sha and old["embed_model"] == CFG["embed"] and old["status"] in ("ok", "missing"):
-                        c.execute("UPDATE files SET status='ok' WHERE id=?", (old["id"],))
-                        n["unchanged"] += 1; continue
-                say(f"Analysing {p.name} ...")
+                if not (same and old["embed_model"] == CFG["embed"] and old["status"] in ("ok", "missing")):
+                    sha = hashlib.sha256(p.read_bytes()).hexdigest()
+                else: sha = old["sha256"]
+                if old and old["sha256"] == sha and old["embed_model"] == CFG["embed"] and old["status"] in ("ok", "missing"):
+                    with db() as c: c.execute("UPDATE files SET status='ok', mtime=? WHERE id=?", (mtime, old["id"]))
+                    n["unchanged"] += 1; continue
+                say(f"Analysing {p.name} ..."); STATE["current"] = p.name
                 a = analyse(p.name, read_text(p))
                 vecs = embed([f"{p.stem}. {a['summary']} {' '.join(a['topics'])}"] +
                              [f"{f['label']}: {f['value']}" for f in a["facts"]])
-                save_result(path, sha, size, a, vecs); n["analysed"] += 1
+                save_result(path, sha, size, a, vecs, mtime); n["analysed"] += 1
+                if a["sensitive"]: say(f"  sensitive ({', '.join(a['sensitive'])}): hidden, and held back until confirmed")
             except ModelOffline: raise          # stop; do not mark every file as broken
             except Exception as e:              # one bad file must not stop the scan
-                save_error(path, sha, size, str(e)); n["errors"] += 1; say(f"  skipped: {e}")
+                save_error(path, sha, size, str(e), mtime); n["errors"] += 1; say(f"  skipped: {e}")
+            finally: STATE["current"] = None
         with db() as c:
             for f in c.execute("SELECT id,path FROM files WHERE status!='missing'").fetchall():
                 if Path(f["path"]).is_relative_to(root) and f["path"] not in seen:
@@ -316,7 +352,8 @@ def suggest(project_id, field, typed="", limit=5):
     out, fw = {}, words(field)
     with db() as c:
         rows = c.execute("""SELECT x.*, f.path, f.embed_model, l.orbit, l.file_id fid FROM facts x JOIN files f ON f.id=x.file_id
-          JOIN links l ON l.file_id=f.id WHERE l.project_id=? AND l.orbit IN('candidate','confirmed') AND f.status='ok'""", (project_id,)).fetchall()
+          JOIN links l ON l.file_id=f.id WHERE l.project_id=? AND l.orbit IN('candidate','confirmed') AND f.status='ok'
+          AND (COALESCE(f.sensitive,'[]')='[]' OR l.orbit='confirmed')""", (project_id,)).fetchall()
     for r in rows:
         if typed and typed.lower() not in r["value"].lower(): continue
         lw = words(r["label"]); lex = len(fw & lw) / len(fw | lw) if fw | lw else 0
@@ -331,7 +368,7 @@ def suggest(project_id, field, typed="", limit=5):
 
 def orbit_list(project_id):
     with db() as c:
-        return [dict(r) for r in c.execute("""SELECT f.id file_id,f.path,f.doc_type,f.summary,f.coverage,ROUND(l.score,3) score,l.orbit
+        return [dict(r, sensitive=json.loads(r["sensitive"] or "[]")) for r in c.execute("""SELECT f.id file_id,f.path,f.doc_type,f.summary,f.coverage,ROUND(l.score,3) score,l.orbit,f.sensitive
           FROM links l JOIN files f ON f.id=l.file_id WHERE l.project_id=? AND f.status='ok' ORDER BY l.score DESC""", (project_id,))]
 
 # ---------------------------------------------------------------- network service
@@ -343,7 +380,45 @@ def token():
         with os.fdopen(fd, "w") as f: f.write(secrets.token_urlsafe(32))
     return p.read_text().strip()
 
-def make_handler(tok, origins, roots):
+def save_upload(inbox, name, data):
+    """Keep an uploaded copy in the inbox. Never overwrites; refuses unreadable types and secret-looking names."""
+    name = re.sub(r"[^\w.\- ]", "_", Path(str(name).replace("\\", "/")).name).strip(" .")[:120]
+    if not name or Path(name).suffix.lower() not in SUPPORTED:
+        raise ValueError("Only these file types can be analysed: " + ", ".join(sorted(SUPPORTED)))
+    if SECRET.search(name): raise ValueError("The file name suggests passwords or keys, so it was not accepted.")
+    if len(data) > CFG["max_bytes"]: raise ValueError("file is larger than 25 MB")
+    inbox = Path(inbox); inbox.mkdir(parents=True, exist_ok=True, mode=0o700)
+    stem, ext = Path(name).stem, Path(name).suffix
+    for i in range(1000):
+        p = inbox / (name if i == 0 else f"{stem}-{i}{ext}")
+        try: fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError: continue
+        with os.fdopen(fd, "wb") as f: f.write(data)
+        with db() as c: log(c, "uploaded", str(p))
+        return p
+    raise ValueError("Too many files with that name in the inbox")
+
+class Worker:
+    """Analyses new and changed files by itself: every `every` seconds, and at once when a file is uploaded."""
+    def __init__(self, roots, every=30, say=print):
+        self.roots, self.every, self.say = [str(r) for r in roots], every, say
+        self.kick, self.retry = threading.Event(), False
+    def start(self):
+        threading.Thread(target=self.run, daemon=True).start(); return self
+    def request(self, retry_errors=False):
+        self.retry = self.retry or retry_errors; self.kick.set()
+    def run(self):
+        while True:
+            self.kick.clear(); self.once()
+            self.kick.wait(self.every if self.every > 0 else None)
+    def once(self):
+        retry, self.retry = self.retry, False
+        for r in self.roots:
+            try: scan(r, self.say, retry_errors=retry); STATE["problem"] = None
+            except ModelOffline as e: STATE["problem"] = str(e); return     # try again on the next round
+            except ValueError as e: STATE["problem"] = str(e)
+
+def make_handler(tok, origins, roots, worker=None, inbox=None):
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a): pass
         def reply(self, code, data=None):
@@ -352,7 +427,7 @@ def make_handler(tok, origins, roots):
             o = self.headers.get("Origin")
             if o in origins:
                 for k, v in (("Access-Control-Allow-Origin", o), ("Vary", "Origin"),
-                             ("Access-Control-Allow-Headers", "Authorization, Content-Type"),
+                             ("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Filename"),
                              ("Access-Control-Allow-Methods", "GET, POST, OPTIONS"),
                              ("Access-Control-Max-Age", "600")): self.send_header(k, v)
                 if self.headers.get("Access-Control-Request-Private-Network") == "true":
@@ -370,6 +445,14 @@ def make_handler(tok, origins, roots):
                 if m == "POST":
                     size = int(self.headers.get("Content-Length") or 0)
                     if size < 0: raise ValueError("bad Content-Length")
+                    if u.path == "/upload":      # raw file bytes; the name travels in X-Filename
+                        if inbox is None: return self.reply(403, {"error": "uploads are switched off on this computer"})
+                        if size > CFG["max_bytes"]: return self.reply(413, {"error": "file is larger than 25 MB"})
+                        data = self.rfile.read(size)
+                        if len(data) != size: raise ValueError("upload was cut off")
+                        p = save_upload(inbox, unquote(self.headers.get("X-Filename", "")), data)
+                        if worker: worker.request()
+                        return self.reply(201, {"saved": p.name, "queued": worker is not None})
                     if size > 100_000: return self.reply(413, {"error": "request too large"})
                     body = json.loads(self.rfile.read(size) or b"{}")
                     if not isinstance(body, dict): raise ValueError("body must be a JSON object")
@@ -385,6 +468,7 @@ def make_handler(tok, origins, roots):
                 if r == ("GET", "/suggest"):
                     return self.reply(200, suggest(int(q["project"]), q["field"], q.get("typed", ""), min(20, max(1, int(q.get("limit", 5))))))
                 if r == ("POST", "/scan"):      # only folders named when the service was started
+                    if worker: worker.request(retry_errors=True); return self.reply(202, {"started": len(worker.roots)})
                     if SCAN_LOCK.locked(): return self.reply(409, {"error": "scan already running"})
                     def job():
                         for x in roots:
@@ -406,6 +490,8 @@ def status():
                 "links": dict(c.execute("SELECT orbit,COUNT(*) FROM links GROUP BY orbit").fetchall()),
                 "projects": c.execute("SELECT COUNT(*) FROM projects").fetchone()[0],
                 "scanning": SCAN_LOCK.locked(), "model": CFG["model"], "threshold": CFG["threshold"],
+                "analysing": STATE["current"], "auto": STATE["auto"], "uploads": STATE["uploads"], "problem": STATE["problem"],
+                "sensitive": c.execute("SELECT COUNT(*) FROM files WHERE status='ok' AND COALESCE(sensitive,'[]')!='[]'").fetchone()[0],
                 "errors": [dict(r) for r in c.execute("SELECT path,error FROM files WHERE status='error' LIMIT 20")]}
 
 def pid_of(name):
@@ -423,6 +509,10 @@ def main():
     s.add_parser("status"); s.add_parser("token"); s.add_parser("backup"); s.add_parser("relink")
     p = s.add_parser("serve"); p.add_argument("folders", nargs="*"); p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8765); p.add_argument("--origin", action="append", default=[])
+    p.add_argument("--every", type=int, default=int(os.environ.get("WS_WATCH", "30")),
+                   help="seconds between automatic checks of the folders (0: only when a file is uploaded or Update is pressed)")
+    p.add_argument("--inbox", default=str(HOME / "inbox"), help="where uploaded copies are kept")
+    p.add_argument("--no-upload", action="store_true", help="refuse uploads; read only the folders named here")
     a = ap.parse_args(); show = lambda x: print(json.dumps(x, indent=2, ensure_ascii=False))
     try:
         if a.cmd == "add-project": print("Project id", add_project(a.name, a.description, a.kind))
@@ -443,8 +533,15 @@ def main():
             tok = token()
             if a.host not in ("127.0.0.1", "localhost"):
                 print("Warning: visible to your network, and traffic is not encrypted. Use trusted Wi-Fi only.")
+            inbox = None if a.no_upload else Path(a.inbox).expanduser()
+            if inbox: inbox.mkdir(parents=True, exist_ok=True, mode=0o700)
+            roots = [str(Path(f).expanduser()) for f in a.folders] + ([str(inbox)] if inbox else [])
+            STATE.update(auto=a.every if a.every > 0 else None, uploads=inbox is not None)
+            worker = Worker(roots, a.every).start()
             print(f"Running at http://{a.host}:{a.port}  (Ctrl+C to stop)")
-            ThreadingHTTPServer((a.host, a.port), make_handler(tok, set(a.origin), a.folders)).serve_forever()
+            print(f"New and changed files are analysed automatically" + (f", checked every {a.every} s" if a.every > 0 else " when uploaded or on Update"))
+            if inbox: print(f"Uploads are kept in {inbox}")
+            ThreadingHTTPServer((a.host, a.port), make_handler(tok, set(a.origin), roots, worker, inbox)).serve_forever()
     except KeyboardInterrupt: print("\nStopped")
     except (ValueError, ModelError) as e: sys.exit(f"Error: {e}")
 

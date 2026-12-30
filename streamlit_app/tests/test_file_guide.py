@@ -44,7 +44,9 @@ class FileGuide(unittest.TestCase):
         self.assertIn("token was refused", at.error[0].value)
         at.text_input(key="fg-token").input(self.info["token"]); at.button(key="fg-connect").click().run()
         self.assertFalse(at.exception)
-        self.assertIn("3 files read", at.success[0].value)
+        self.assertRegex(at.success[0].value, r"\d+ files read .* 1 sensitive .* read automatically")
+        self.assertTrue(any(t.startswith("Sensitive: password or secret") for t in self.texts(at)))
+        self.assertFalse(any("not-a-real-one" in t for t in self.texts(at)))
         rows = self.texts(at)
         self.assertTrue(any(t.startswith("hotel-brief.md · Candidate") for t in rows), rows)
         self.assertTrue(any(t.startswith("bridge.txt · Outside") for t in rows), rows)
@@ -54,6 +56,7 @@ class FileGuide(unittest.TestCase):
         self.assertIn("Buffalo Hotel", out)
         self.assertTrue(any(t.startswith("client · from hotel-brief.md") for t in out), out)
         self.assertNotIn("Roads Office", out)
+        self.assertNotIn("Buffalo Hotel Wifi", out)   # sensitive file held back until confirmed
         file_id = next(r["file_id"] for r in FG.call(self.info["url"], self.info["token"], f"/orbit?project={self.info['project']}") if r["path"].endswith("hotel-brief.md"))
         at.button(key=f"fg-rejected-{self.info['project']}-{file_id}").click().run()
         self.assertTrue(any(t.startswith("hotel-brief.md · Rejected") for t in self.texts(at)))
@@ -61,6 +64,22 @@ class FileGuide(unittest.TestCase):
         self.assertNotIn("Buffalo Hotel", self.texts(at))
         at.button(key=f"fg-candidate-{self.info['project']}-{file_id}").click().run()
         self.assertTrue(any(t.startswith("hotel-brief.md · Candidate") for t in self.texts(at)))
+
+    def test_upload_is_analysed_automatically(self):
+        import time
+        at = self.app()
+        at.text_input(key="fg-url").input(self.info["url"]); at.text_input(key="fg-token").input(self.info["token"])
+        at.button(key="fg-connect").click().run()
+        r = FG.call(self.info["url"], self.info["token"], "/upload", file=("studio upload.md", b"hotel rooms guests Hoima buffalo\nclient: Studio Client\n"))
+        self.assertEqual(r["saved"], "studio upload.md")
+        for _ in range(100):
+            rows = FG.call(self.info["url"], self.info["token"], f"/orbit?project={self.info['project']}")
+            if any(x["path"].endswith("studio upload.md") for x in rows): break
+            time.sleep(0.1)
+        at.button(key="fg-refresh").click().run()
+        self.assertTrue(any(t.startswith("studio upload.md · Candidate") for t in self.texts(at)), self.texts(at))
+        with self.assertRaises(FG.FileGuideError):
+            FG.call(self.info["url"], self.info["token"], "/upload", file=("tool.exe", b"x"))
 
     def test_unreachable_and_remote_refused(self):
         at = self.app()

@@ -33,9 +33,13 @@ def base_url(text: str) -> str:
     return f"{u.scheme}://{u.netloc}"
 
 
-def call(base: str, token: str, path: str, body: dict | None = None, timeout: float = 30):
-    req = urllib.request.Request(base + path, None if body is None else json.dumps(body).encode(),
-                                 {"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+def call(base: str, token: str, path: str, body: dict | None = None, timeout: float = 30, file: tuple | None = None):
+    if file:   # (name, bytes): sent to the File guide's inbox, which analyses it at once
+        req = urllib.request.Request(base + path, file[1], {"Authorization": f"Bearer {token}", "Content-Type": "application/octet-stream",
+                                                             "X-Filename": urllib.parse.quote(file[0])})
+    else:
+        req = urllib.request.Request(base + path, None if body is None else json.dumps(body).encode(),
+                                     {"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.load(r)
@@ -54,7 +58,8 @@ def call(base: str, token: str, path: str, body: dict | None = None, timeout: fl
 def render() -> None:
     st.subheader("File guide · your files, read on this computer")
     st.write("Reads files on your own computer with a private Qwen model (through Ollama), keeps summaries there, "
-             "and suggests form entries with the file and quote they came from. Files are not uploaded and never changed. "
+             "and suggests form entries with the file and quote they came from. Files are read automatically as they arrive, "
+             "stay on this computer and are never changed. "
              "You choose every entry.")
     st.info("This works when Studio runs on the same computer as the File guide "
             "(`streamlit run streamlit_app/app.py`). On the public Streamlit site, \"this computer\" is Streamlit's "
@@ -78,7 +83,7 @@ def render() -> None:
     fg = st.session_state.get("fg")
     if not fg:
         return
-    api = lambda path, body=None: call(fg["base"], fg["token"], path, body)  # noqa: E731
+    api = lambda path, body=None, file=None: call(fg["base"], fg["token"], path, body, file=file)  # noqa: E731
     try:
         connected(api)
     except FileGuideError as e:
@@ -88,11 +93,32 @@ def render() -> None:
 def connected(api) -> None:
     s = api("/status")
     f = s.get("files", {})
-    st.success(f"{f.get('ok', 0)} files read · {f.get('error', 0)} could not be read · {f.get('missing', 0)} missing · model {s.get('model')}"
-               + (" · updating now…" if s.get("scanning") else ""))
-    if st.button("Update from folders", key="fg-scan", disabled=bool(s.get("scanning"))):
+    st.success(f"{f.get('ok', 0)} files read · {f.get('error', 0)} could not be read · {f.get('missing', 0)} missing"
+               + (f" · {s['sensitive']} sensitive" if s.get("sensitive") else "") + f" · model {s.get('model')}"
+               + (f" · analysing {s['analysing']}…" if s.get("analysing") else " · checking files…" if s.get("scanning") else "")
+               + (f" · new files are read automatically (every {s['auto']} s)" if s.get("auto") else ""))
+    if s.get("problem"):
+        st.error(s["problem"])
+    c1, c2 = st.columns(2)
+    if c1.button("Update from folders", key="fg-scan", disabled=bool(s.get("scanning"))):
         api("/scan", {})
-        st.info("Updating from the folders named when the File guide started. Each new or changed file takes a while; refresh later.")
+        st.info("Checking the folders named when the File guide started. Each new or changed file takes a while; press Refresh.")
+    c2.button("Refresh", key="fg-refresh")
+    if s.get("uploads") is False:
+        st.caption("Uploads are switched off on this computer: put files in a watched folder instead.")
+    else:
+        sent = st.session_state.setdefault("fg-sent", set())
+        for up in st.file_uploader("Add files for analysis (a copy goes to the File guide's inbox on this computer and is read at once)",
+                                   accept_multiple_files=True, key="fg-files") or []:
+            mark = (up.name, up.size, up.file_id)
+            if mark in sent:
+                continue
+            try:
+                r = api("/upload", file=(up.name, up.getvalue()))
+                sent.add(mark)
+                st.text(f"{up.name}: received as {r['saved']}; analysing automatically. Press Refresh to see it.")
+            except FileGuideError as e:
+                st.error(f"{up.name}: not sent. {e}")
     projects = api("/projects")
     with st.expander("Add a project or task"):
         name = st.text_input("Name", key="fg-pname")
@@ -125,6 +151,9 @@ def connected(api) -> None:
             name = r["path"].replace("\\", "/").rsplit("/", 1)[-1]
             st.text(f"{name} · {ORBIT.get(r['orbit'], r['orbit'])} · match {r['score']:.2f}"
                     + (f" · read {round(r['coverage'] * 100)}%" if (r.get("coverage") or 1) < 1 else ""))
+            if r.get("sensitive"):
+                st.text(f"Sensitive: {', '.join(r['sensitive'])}. That text was hidden from the model and is not stored; "
+                        "this file's facts are offered only after you Confirm it.")
             st.text(r.get("summary") or "")
             b = st.columns(3)
             for col, (orbit, text) in zip(b, [("confirmed", "Confirm"), ("rejected", "Reject"), ("candidate", "Undo")]):

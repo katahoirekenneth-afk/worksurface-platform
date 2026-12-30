@@ -115,4 +115,89 @@ class Rename(unittest.TestCase):
         finally:
             W.HOME = old
 
+class Automatic(unittest.TestCase):
+    """30/12/2026: files are analysed as soon as they arrive (upload or folder), and sensitive text is hidden."""
+    def setUp(self):
+        import sqlite3
+        self.old = W.HOME; W.HOME = Path(tempfile.mkdtemp(dir=T.name)); _, W.CFG["ollama"] = start(Fake); W.CFG["threshold"] = 0.3
+        self.pid = W.add_project("Hotel", "hotel rooms guests Hoima buffalo")
+    def tearDown(self): W.HOME = self.old
+    def wait(self, cond, secs=10):
+        import time
+        end = time.time() + secs
+        while time.time() < end:
+            if cond(): return True
+            time.sleep(0.05)
+        self.fail("timed out")
+
+    def test_upload_is_analysed_at_once(self):
+        import http.client
+        inbox, folder = W.HOME / "inbox", W.HOME / "watched"; folder.mkdir()
+        wk = W.Worker([folder, inbox], every=0, say=lambda *a: None).start()
+        _, url = start(W.make_handler("tok", set(), [str(folder), str(inbox)], wk, inbox))
+        host, port = url[7:].split(":")
+        def up(name, data):
+            c = http.client.HTTPConnection(host, int(port), timeout=5)
+            c.request("POST", "/upload", body=data, headers={"Authorization": "Bearer tok", "X-Filename": name, "Content-Type": "application/octet-stream"})
+            r = c.getresponse(); return r.status, json.loads(r.read())
+        self.assertEqual(up("notes.exe", b"x")[0], 400)
+        self.assertEqual(up("my%20passwords.txt", b"client: x")[0], 400)
+        W.CFG["max_bytes"], big = 10, W.CFG["max_bytes"]
+        try: self.assertEqual(up("big.txt", b"hotel" * 10)[0], 413)
+        finally: W.CFG["max_bytes"] = big
+        code, d = up("..%2F..%2Fhotel%20brief.md", b"hotel rooms guests Hoima buffalo\nclient: Buffalo Hotel\n")
+        self.assertEqual((code, d["saved"], d["queued"]), (201, "hotel brief.md", True))   # path parts dropped
+        self.assertEqual(up("hotel brief.md", b"hotel rooms guests\nclient: Second Copy\n")[1]["saved"], "hotel brief-1.md")  # never overwrites
+        self.assertTrue((inbox / "hotel brief.md").exists() and not (W.HOME.parent / "hotel brief.md").exists())
+        self.wait(lambda: sum(x["path"].endswith(("hotel brief.md", "hotel brief-1.md")) for x in W.orbit_list(self.pid)) == 2)
+        self.assertEqual({o["value"] for o in W.suggest(self.pid, "client")["options"]}, {"Buffalo Hotel", "Second Copy"})
+        (folder / "late.md").write_text("hotel rooms guests buffalo\nclient: Folder Client\n")   # a file dropped in a folder
+        wk.request()
+        self.wait(lambda: any(x["path"].endswith("late.md") for x in W.orbit_list(self.pid)))
+        self.assertFalse(W.status()["scanning"])
+
+    def test_sensitive_text_is_hidden_and_held_back(self):
+        root = W.HOME / "s"; root.mkdir()
+        (root / "hotel-access.md").write_text("hotel rooms guests Hoima buffalo\nclient: Buffalo Hotel\npassword: hunter2\n"
+                                             "api_key = sk_live_ABCDEFGHIJKLMNOP\nmanager: CM12345678ABCD\n")
+        seen = []
+        orig = W.ask
+        W.ask = lambda u: (seen.append(u), orig(u))[1]
+        try: W.scan(root, lambda *a: None)
+        finally: W.ask = orig
+        self.assertTrue(seen and not any(x in u for u in seen for x in ("hunter2", "sk_live_", "CM12345678ABCD")))  # never sent to the model
+        f = W.orbit_list(self.pid)[0]
+        self.assertEqual(f["sensitive"], ["password or secret", "access token", "national ID number"])
+        self.assertNotIn("hunter2", f["summary"])
+        with W.db() as c:
+            stored = " ".join(r[0] + r[1] for r in c.execute("SELECT value, quote FROM facts"))
+        self.assertNotIn("hunter2", stored); self.assertNotIn("CM12345678ABCD", stored)
+        self.assertEqual(W.suggest(self.pid, "client")["options"], [])          # held back while only a candidate
+        W.set_orbit(f["file_id"], self.pid, "confirmed")
+        self.assertEqual(W.suggest(self.pid, "client")["options"][0]["value"], "Buffalo Hotel")
+        self.assertEqual(W.status()["sensitive"], 1)
+
+    def test_failed_file_waits_for_a_change(self):
+        root = W.HOME / "e"; root.mkdir(); (root / "empty.txt").write_text(" ")
+        W.scan(root, lambda *a: None, retry_errors=False)
+        with W.db() as c: first = c.execute("SELECT updated FROM files").fetchone()[0]
+        W.scan(root, lambda *a: None, retry_errors=False)
+        with W.db() as c: self.assertEqual(c.execute("SELECT updated FROM files").fetchone()[0], first)   # not tried again
+        W.scan(root, lambda *a: None)                                            # a manual Update tries again
+        with W.db() as c: self.assertGreater(c.execute("SELECT updated FROM files").fetchone()[0], first)
+
+    def test_version_1_database_gains_columns(self):
+        import sqlite3
+        home = W.HOME; W.HOME = Path(tempfile.mkdtemp(dir=T.name))
+        try:
+            o = sqlite3.connect(W.HOME / "worksurface.db")
+            o.executescript(W.SCHEMA.replace(", mtime REAL, sensitive TEXT", "")); o.execute("PRAGMA user_version=1")
+            o.execute("INSERT INTO files(path,status) VALUES('/a','ok')"); o.commit(); o.close()
+            with W.db() as c:
+                self.assertTrue({"mtime", "sensitive"} <= {r[1] for r in c.execute("PRAGMA table_info(files)")})
+                self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 2)
+                self.assertEqual(c.execute("SELECT COUNT(*) FROM files").fetchone()[0], 1)
+            self.assertEqual(list(W.HOME.glob("backup-before-candidate-rename-*.db")), [])   # nothing to rename here
+        finally: W.HOME = home
+
 if __name__ == "__main__": unittest.main()

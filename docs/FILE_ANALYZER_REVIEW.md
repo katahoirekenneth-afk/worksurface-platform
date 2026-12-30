@@ -24,7 +24,8 @@ Reviewed: `worksurface_analyzer.py` (two versions; the newer one, with `num_pred
 
 ## Open points for the owner
 - **Naming (done 29/12/2026).** "Beta orbit" is renamed **candidate file** throughout the analyzer, so β keeps one meaning (process / earned value). Older databases convert on first open, after a backup copy is saved; `beta` is still accepted from older clients.
-- **Secret filter is by name only.** A file called `notes.txt` that holds passwords is still read and summarised into the local database. Keep private folders out of `serve`.
+- **Automatic analysis (added 30/12/2026).** Uploads from the panel, the app's Library and Studio go to an inbox on the owner's computer and are analysed at once; watched folders are checked every 30 seconds. Files containing passwords, keys, tokens or national ID numbers are flagged Sensitive: that text is hidden from the model and never stored, and their facts wait for a person's confirmation. Database version 2 adds `files.mtime` and `files.sensitive` (added in place on first open).
+- **Secret filter (now also by content, 30/12/2026).** The content check is pattern-based: common passwords, keys, tokens and national ID numbers are hidden, but an unusual format can still slip through. Keep private folders out of `serve`.
 - **Long files.** Only about the first 34,500 characters are read (`coverage` shows it). Facts after that are missed.
 - **The Claude artifact cannot reach your computer.** Its preview blocks calls to 127.0.0.1, so in the artifact the panel only shows the set-up help. Use the GitHub Pages site or Studio run locally.
 - **Modelfile.** It is for chatting with the assistant (`ollama run worksurface-lite`). The analyzer sends its own instructions, so the Modelfile does not change file analysis.
