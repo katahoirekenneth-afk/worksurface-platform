@@ -242,7 +242,57 @@
     return { ...operatorStatement('lifting_check', load, L.rwl), rwl: L.rwl, multipliers: L.multipliers, missing: [] };
   }
 
+  // coτ: the open task that has waited longest against its own allowed time (SDD: use the oldest, not an average).
+  // tasks: [{ id, name, open, since (ms), allowedHours }]. Returns the worst one with its operator statement.
+  function oldestWait(tasks, now) {
+    let worst = null;
+    for (const t of tasks || []) {
+      if (!t || !t.open || !(t.allowedHours > 0) || !Number.isFinite(t.since)) continue;
+      const age = Math.max(0, (now - t.since) / 3600000), ratio = age / t.allowedHours;
+      if (!worst || ratio > worst.ratio) worst = { id: t.id, name: t.name, ageHours: age, allowedHours: t.allowedHours, ratio };
+    }
+    if (!worst) return { key: 'co_tau_wait', statement: 'Not enough data', theta: null, task: null };
+    return { ...operatorStatement('co_tau_wait', worst.ageHours, worst.allowedHours), task: worst };
+  }
+  // coλ: accepted hand-offs per day, counted only on days closed with a coverage marker (fully recorded days).
+  // events: one task's Dynamics events from one source. A hand-off back to an earlier stage is a return, not accepted.
+  function handoffFlow(events) {
+    const days = new Map();
+    for (const e of events || []) {
+      if (!e || typeof e.day !== 'string') continue;
+      if (!days.has(e.day)) days.set(e.day, { covered: false, accepted: 0, returned: 0 });
+      const d = days.get(e.day);
+      if (e.kind === 'coverage') d.covered = true;
+      else if (e.kind === 'handoff') { if (e.to > e.from) d.accepted++; else d.returned++; }
+    }
+    const covered = [...days.values()].filter(d => d.covered);
+    const accepted = covered.reduce((a, d) => a + d.accepted, 0), returned = covered.reduce((a, d) => a + d.returned, 0);
+    return { coveredDays: covered.length, uncoveredDays: days.size - covered.length, accepted, returned,
+      perDay: covered.length ? accepted / covered.length : null };
+  }
+
+  // Workload lift: the work done, in work value units (WVU) and in body energy (kJ). Two different measures.
+  // WVU = hours × (skill-level rate ÷ level-1 rate) × skill factor c × quality grade. 1 WVU = one hour of
+  // skill level 1 work accepted in full, so a senior engineer's accepted hour carries more WVU than a beginner's.
+  // Energy (ISO 8996 classification by kind of activity, standard person 1.8 m²) = W/m² × 1.8 × seconds.
+  // A desk hour uses about the same energy for a senior and a junior, so energy says nothing about quality or value:
+  // kJ per WVU is shown per task as an intensity, never as a fixed conversion.
+  // Class values: ISO 8996 Annex A, as cited in ISO 7243; to be confirmed against the purchased standard.
+  const WORK_ENERGY_CLASSES = Object.freeze({ resting: 65, low: 100, moderate: 165, high: 230, very_high: 290 });
+  const STANDARD_BODY_AREA = 1.8;
+  function workloadLift({ hours, rate, rate1, c = 1, quality = 1, energyClass = 'low' } = {}) {
+    requireNumber('Hours', hours); requireNumber('Skill-level rate', rate, { above: true });
+    requireNumber('Level 1 rate', rate1, { above: true }); requireNumber('Skill factor', c, { above: true });
+    requireNumber('Quality grade', quality); if (quality > 1) throw new Error('Quality grade must be at most 1');
+    const wm2 = WORK_ENERGY_CLASSES[energyClass];
+    if (!Object.prototype.hasOwnProperty.call(WORK_ENERGY_CLASSES, energyClass)) throw new Error('Unknown activity class: ' + energyClass);
+    const wvu = workValueUnits(principal(hours, rate, c, 1), rate1, 1) * quality;
+    const watts = wm2 * STANDARD_BODY_AREA, kJ = watts * hours * 3.6;
+    return { wvu, kJ, watts, kJPerWvu: wvu > 0 ? kJ / wvu : null };
+  }
+
   return Object.freeze({ VERSION, requireNumber, scoreJob, calculatePay, equityShares, taskProgress, handoff, planSummary,
     skillFactor, learningExponent, learningHours, principal, workValueUnits, priceStack,
-    OPERATORS, OPERATOR_TEXT, operatorStatement, standardMinutes, FM_TABLE, liftingLimit, liftingCheck });
+    OPERATORS, OPERATOR_TEXT, operatorStatement, standardMinutes, FM_TABLE, liftingLimit, liftingCheck,
+    oldestWait, handoffFlow, WORK_ENERGY_CLASSES, STANDARD_BODY_AREA, workloadLift });
 });

@@ -606,3 +606,8 @@ Add a static welcome page, searchable master index, fourteen feature guides and 
 ### 30/12/2026 — Artifact 1798601658-f62e: lifting check in the Measure view
 - `calc-core.js`: `liftingLimit` and `liftingCheck` (revised NIOSH equation; multipliers checked against the CCOHS tables).
 - Measure: "Lifting check" card before the coρ/coπ card, with exclusions, the factors that lower the limit most, labelled sample figures, and an Unsafe line at the top of the coρ/coπ card when the lift is over the limit.
+
+### 30/12/2026 — Artifact 1798611656-6cc5: coτ, coλ and workload lift in the Measure view
+- "Waiting and flow (coτ, coλ)": oldest open task against its allowed hours (task and organization), and forward hand-offs per closed day from the Dynamics log against a target.
+- "Workload lift: work units and energy": WVU from skill level, experience, education and quality grade, beside ISO 8996 energy (kJ) and kJ per WVU per profile. The NIOSH card is now "Physical lifting check (safety)".
+- `calc-core.js`: `oldestWait`, `handoffFlow`, `workloadLift`, `WORK_ENERGY_CLASSES`.

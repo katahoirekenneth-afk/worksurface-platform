@@ -411,8 +411,8 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
       <p class="note" style="margin-top:8px">Benchmarks are ILOSTAT national means for Uganda; see Standards for sources.</p>
     </div>
   </div>
-  <div class="card" id="liftCard" style="margin-top:16px"><h2 id="liftH">Lifting check</h2>
-    <p class="note">For a two-handed lift by someone standing. Compares the load with the recommended weight limit from the revised NIOSH lifting equation (23 kg under ideal conditions, reduced for reach, height, travel, twisting, how often and grip; ISO 11228-1:2021 is the international reference). It is a safety check on the task, separate from workload, and is shown before the other statements.</p>
+  <div class="card" id="liftCard" style="margin-top:16px"><h2 id="liftH">Physical lifting check (safety)</h2>
+    <p class="note">For carrying real loads (kg) on site or in stores. The workload you lift at a desk or anywhere else is measured in Workload lift below. For a two-handed lift by someone standing. Compares the load with the recommended weight limit from the revised NIOSH lifting equation (23 kg under ideal conditions, reduced for reach, height, travel, twisting, how often and grip; ISO 11228-1:2021 is the international reference). It is a safety check on the task, separate from workload, and is shown before the other statements.</p>
     <p id="liftSample" class="note" style="margin-top:6px;color:var(--warn)" hidden></p>
     <form class="rf" onsubmit="return false" style="margin-top:8px">
       <label>Load, kg<input data-lift="load" type="number" min="0" step="any" placeholder="e.g. 50"></label>
@@ -445,6 +445,26 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
     <div class="ed" id="coOut" style="margin-top:8px"></div>
     <p class="note" id="coLaw" style="margin-top:8px;color:var(--bad)" hidden></p>
     <div class="tools" style="margin-top:8px"><button id="coSampleBtn">Load sample figures (hotel rooms)</button><button id="coOwn">Mark as our own measurements</button><button id="coClear">Clear</button></div>
+  </div>
+  <div class="card" id="twCard" style="margin-top:16px"><h2 id="twH">Waiting and flow (coτ, coλ)</h2>
+    <p class="note">coτ asks whether anything is waiting too long: each open task's time since it was opened or last handed over, against the time allowed for its type. The organization's statement uses the open task that is furthest past its allowance. coλ asks whether work is moving: hand-offs forward to the next stage per day, counted only on days closed with a coverage marker in Dynamics, against your target. Hand-offs back to an earlier stage are returns and are not counted.</p>
+    <form class="rf" onsubmit="return false" style="margin-top:8px">
+      <label>Allowed hours for this type of task<input data-tw="allowed" type="number" min="0" step="any" placeholder="e.g. 24"></label>
+      <label>Waiting since (opened or last handed over)<input data-tw="since" type="datetime-local"></label>
+      <label>Target hand-offs per day<input data-tw="target" type="number" min="0" step="any" placeholder="e.g. 12"></label>
+    </form>
+    <p class="note" id="twSince" style="margin-top:6px"></p>
+    <div class="ed" id="twOut" style="margin-top:8px"></div>
+    <p class="note" id="twOrg" style="margin-top:8px"></p>
+    <p class="note" id="twFlow" style="margin-top:4px"></p>
+  </div>
+  <div class="card" id="wlCard" style="margin-top:16px"><h2 id="wlH">Workload lift: work units and energy</h2>
+    <p class="note">The workload lifted, measured two ways. <b>Work units (WVU)</b> = hours × the skill level's rate ÷ the level 1 rate × the experience and education factor × the quality grade, so an accepted hour from a lead engineer carries more units than a beginner's. 1 WVU is one hour of skill level 1 work accepted in full (ILO/ISCO-08 skill levels, ILOSTAT rates set in Measure). <b>Energy (kJ)</b> = the ISO 8996 activity class × 1.8 m² × time, the body's effort. A desk hour costs about the same energy whoever does it, so energy shows effort, not quality: kJ per work unit is shown for each profile, not as a fixed conversion. Profiles describe roles, never named people, and the figures never set pay.</p>
+    <p id="wlSample" class="note" style="margin-top:6px;color:var(--warn)" hidden></p>
+    <form class="rf" onsubmit="return false" style="margin-top:8px"><label class="full">Kind of activity (ISO 8996)<select data-wl="cls"><option value="resting">Resting: sitting at ease (65 W/m²)</option><option value="low">Low: desk work, writing, typing, drawing, light hand work (100 W/m²)</option><option value="moderate">Moderate: sustained hand and arm work, walking 3.5–5.5 km/h (165 W/m²)</option><option value="high">High: intense arm and trunk work, carrying heavy material (230 W/m²)</option><option value="very_high">Very high: very intense activity at fast pace (290 W/m²)</option></select></label></form>
+    <div class="scroll" style="margin-top:8px"><table class="vt" id="wlTab"></table></div>
+    <p class="note" id="wlNote" style="margin-top:6px"></p>
+    <div class="tools" style="margin-top:8px"><button id="wlAdd">Add a profile</button><button id="wlSampleBtn">Load sample (lead vs beginner engineer, 2 desk hours)</button><button id="wlOwn">Mark as our own measurements</button><button id="wlClear">Clear</button></div>
   </div>
   <div class="card" style="margin-top:16px"><h2 id="rgH">Progress regression</h2>
     <p class="note">Tests the task's output per period against two models: a steady rate (flat Poisson) and a learning or adoption curve (sech bell). The likelihood-ratio test picks one, flags unusual periods and sets next period's target band. It needs at least 8 periods.</p>
@@ -1557,7 +1577,7 @@ function renderMeasure(){const C=calcCfg(),cur=C.cur||'UGX',O=agg(st.tasks);tmRe
   // people: holders' certificates too
   const H={};st.wvu.filter(live).forEach(c=>{const k=String(c.holder).trim();H[k]=(H[k]||0)+(+c.wvu||0)});
   $('msPpl').textContent=(MSC==='ppl'?'Each task\'s work value is shared equally among the people on it (accountable and responsible). Position rank comes from the role in the Start roster. ':'')+(Object.keys(H).length?'Certified work value by holder: '+Object.entries(H).map(([k,v])=>`${k} ${nf(v,1)} WVU`).join(' · ')+'.':'No certificates yet: certified value appears here per holder once tasks close at step 105.');
-  renderTaskCalc();renderOrgRates();renderStdCalc();renderLift();renderCo();renderRegress()}
+  renderTaskCalc();renderOrgRates();renderStdCalc();renderLift();renderCo();renderTw();renderWl();renderRegress()}
 const fmtC=(n,c)=>(c?c+' ':'')+Math.round(+n||0).toLocaleString('en-GB');
 function renderTaskCalc(){const t=sel();if(!t){$('mcH').textContent='Task calculator';return}const p=prof(t),C=calcCfg(),cur=C.cur||'UGX',m=measure(t),R=m.plan,E=m.earn;
   $('mcH').textContent='Task calculator · '+t.name;
@@ -1731,7 +1751,7 @@ function liftResult(t){const L=t.lift||{},ex=(L.ex||[]).filter(k=>LIFT_EX[k]);
   if(ex.length)return{L,ex,statement:'Not covered by this check'};
   const num=k=>typeof L[k]==='number'?L[k]:undefined;
   return{L,ex,...WC.liftingCheck(num('load'),{h:num('h'),v:num('v'),d:num('d'),a:num('a'),f:num('f'),duration:L.duration,coupling:L.coupling})}}
-function renderLift(){const t=sel();if(!t)return;const R=liftResult(t),L=R.L;$('liftH').textContent='Lifting check · '+t.name;
+function renderLift(){const t=sel();if(!t)return;const R=liftResult(t),L=R.L;$('liftH').textContent='Physical lifting check (safety) · '+t.name;
   document.querySelectorAll('[data-lift]').forEach(el=>{if(document.activeElement!==el)el.value=L[el.dataset.lift]??''});
   document.querySelectorAll('[data-liftx]').forEach(el=>el.checked=R.ex.includes(el.dataset.liftx));
   $('liftSample').hidden=!L.sample;$('liftSample').textContent=L.sample?'Sample figures from the SDD example (50 kg cement bag, ideal posture). Replace them with this task\'s own measurements.':'';$('liftOwn').hidden=!L.sample;
@@ -1750,6 +1770,61 @@ document.addEventListener('change',e=>{const t=sel();if(!t)return;const el=e.tar
 $('liftSampleBtn').addEventListener('click',()=>{const t=sel();if(!t)return;t.lift={...LIFT_SAMPLE,sample:true};logL(t,'Lifting check sample figures loaded (SDD 50 kg cement bag)');render()});
 $('liftOwn').addEventListener('click',()=>{const t=sel();if(!t||!t.lift)return;t.lift={...t.lift};delete t.lift.sample;logL(t,'Lifting check figures marked as own measurements');render()});
 $('liftClear').addEventListener('click',()=>{const t=sel();if(!t)return;delete t.lift;logL(t,'Lifting check cleared');render()});
+
+// ---------- coτ and coλ (SDD build step 4) ----------
+const kampalaMs=day=>Date.parse(day+'T00:00:00+03:00');
+function twEvents(t){try{return dyRead().filter(e=>e.orgId===dyOrg()&&e.taskId===String(t.id)&&e.source===(t.sample?'simulation':'reported'))}catch(e){return[]}}
+function twSince(t){const w=t.coWait||{};if(w.since&&Number.isFinite(Date.parse(w.since+'+03:00')))return{ms:Date.parse(w.since+'+03:00'),from:'entered'};
+  const ho=twEvents(t).filter(e=>e.kind==='handoff').map(e=>e.recordedAt?Date.parse(e.recordedAt):kampalaMs(e.day)).filter(Number.isFinite);
+  if(ho.length)return{ms:Math.max(...ho),from:'last hand-off recorded in Dynamics'};
+  return t.start&&Number.isFinite(kampalaMs(t.start))?{ms:kampalaMs(t.start),from:'task start date'}:null}
+function twBlock(key,title,r,why){const op=WC.OPERATORS[key],ok=r.statement===op.ok,nd=r.statement==='Not enough data',col=nd?'var(--mute)':ok?'var(--ok)':'var(--bad)',tx=WC.OPERATOR_TEXT[r.statement];
+  return`<div class="cert" data-tw-op="${key}" style="border-left-color:${col}"><div class="ch"><b>${esc(op.symbol)} · ${esc(title)}</b></div><p data-tw-statement style="font-size:20px;font-weight:600;margin:6px 0;color:${col}">${esc(r.statement)}</p><p class="note">${nd?esc(why):ok?'No action needed.':`${esc(tx[0])}. Next step: ${esc(tx[1])}.`}</p></div>`}
+function renderTw(){const t=sel();if(!t)return;$('twH').textContent='Waiting and flow (coτ, coλ) · '+t.name;const w=t.coWait||{},f=t.coFlow||{},now=Date.now();
+  document.querySelectorAll('[data-tw]').forEach(el=>{if(document.activeElement===el)return;const k=el.dataset.tw;el.value=(k==='target'?f.target:w[k])??''});
+  const sn=twSince(t),open=t.status!=='Done';
+  const mine=!open?{statement:'On time'}:WC.oldestWait([{id:t.id,name:t.name,open,since:sn?sn.ms:NaN,allowedHours:+w.allowed||0}],now);
+  $('twSince').textContent=!open?'This task is done, so nothing is waiting.':sn?`Waiting ${nf(Math.max(0,(now-sn.ms)/36e5),1)} h, since ${new Date(sn.ms).toLocaleString('en-GB',{timeZone:'Africa/Kampala',dateStyle:'short',timeStyle:'short'})} (${sn.from})${w.allowed>0?`, against ${nf(+w.allowed,1)} h allowed`:''}.`:'Enter when the task was opened or last handed over.';
+  const fl=WC.handoffFlow(twEvents(t)),lam=fl.perDay==null||!(+f.target>0)?{statement:'Not enough data'}:WC.operatorStatement('co_lambda_flow',fl.perDay,+f.target);
+  $('twOut').innerHTML=twBlock('co_tau_wait','Is this task waiting too long?',mine,!(w.allowed>0)?'Enter the allowed hours for this type of task.':'Enter when the task was opened or last handed over.')
+    +twBlock('co_lambda_flow','Is work moving between stages?',lam,fl.coveredDays?'Enter the target hand-offs per day.':`Record hand-offs in Dynamics and close each fully recorded day with a coverage marker${fl.uncoveredDays?` (${fl.uncoveredDays} day${fl.uncoveredDays>1?'s':''} recorded but not closed)`:''}.`);
+  const all=WC.oldestWait(st.tasks.map(x=>{const s2=twSince(x);return{id:x.id,name:x.name,open:x.status!=='Done',since:s2?s2.ms:NaN,allowedHours:+(x.coWait||{}).allowed||0}}),now);
+  $('twOrg').textContent=all.task?`Organization (coτ): ${all.statement}. The open task furthest past its allowance is "${all.task.name}": ${nf(all.task.ageHours,1)} h against ${nf(all.task.allowedHours,1)} h allowed.`:'Organization (coτ): Not enough data. Set allowed hours on open tasks.';
+  $('twFlow').textContent=fl.coveredDays?`Flow (coλ): ${fl.accepted} hand-offs forward on ${fl.coveredDays} closed day${fl.coveredDays>1?'s':''}, ${nf(fl.perDay,1)} a day${fl.returned?`; ${fl.returned} sent back`:''}${t.sample?'. Sample task: simulation records.':'.'}`:''}
+document.addEventListener('change',e=>{const el=e.target.closest&&e.target.closest('[data-tw]');if(!el)return;const t=sel();if(!t)return;const k=el.dataset.tw,raw=el.value.trim();
+  if(k==='target'){const f={...(t.coFlow||{})};if(raw===''||!Number.isFinite(+raw))delete f.target;else f.target=+raw;t.coFlow=f}
+  else{const w={...(t.coWait||{})};if(raw==='')delete w[k];else w[k]=k==='since'?raw:+raw;if(k==='allowed'&&!Number.isFinite(w.allowed))delete w.allowed;t.coWait=w}
+  logL(t,`Waiting and flow: ${k} ${raw===''?'cleared':'set to '+raw}`);render()});
+
+// ---------- Workload lift: work units (WVU) and energy (kJ) ----------
+const WL_PROFILES=['Lead or head','Senior','Skilled','Practised','Junior or beginner'];
+const WL_SAMPLE={cls:'low',sample:true,rows:[{label:'Lead or head',sl:4,exp:25,gap:0,grade:'A',hours:2},{label:'Junior or beginner',sl:4,exp:0,gap:1,grade:'B',hours:2}]};
+function wlRow(r){const C=calcCfg(),rate=+C.rates[r.sl]||0,rate1=+C.rates[1]||0,g=GRADES.find(x=>x[0]===r.grade)||GRADES[0];
+  try{return WC.workloadLift({hours:+r.hours,rate,rate1,c:WC.skillFactor(+r.exp||0,+r.gap||0).c,quality:g[1],energyClass:(sel().wl||{}).cls||'low'})}catch(e){return{error:e.message}}}
+function renderWl(){const t=sel();if(!t)return;const W=t.wl||{cls:'low',rows:[]},rows=W.rows||[];$('wlH').textContent='Workload lift: work units and energy · '+t.name;
+  const cl=document.querySelector('[data-wl=cls]');if(document.activeElement!==cl)cl.value=W.cls||'low';
+  $('wlSample').hidden=!W.sample;$('wlSample').textContent=W.sample?'Sample: a lead and a beginner engineer, each 2 hours at a desk. Replace with this task\'s own profiles and hours.':'';$('wlOwn').hidden=!W.sample;
+  const opt=(v,list)=>list.map(([k,l])=>`<option value="${esc(String(k))}"${String(k)===String(v)?' selected':''}>${esc(l)}</option>`).join('');
+  let tw=0,tk=0;const body=rows.map((r,i)=>{const R=wlRow(r);if(!R.error){tw+=R.wvu;tk+=R.kJ}
+    return`<tr><td><select data-wlr="${i}" data-k="label" aria-label="Profile">${opt(r.label,WL_PROFILES.map(x=>[x,x]))}</select></td>
+      <td><select data-wlr="${i}" data-k="sl" aria-label="Skill level">${opt(r.sl,[[1,'1 elementary'],[2,'2 clerical, trades'],[3,'3 technician'],[4,'4 professional']])}</select></td>
+      <td><input data-wlr="${i}" data-k="exp" type="number" min="0" max="50" step="0.5" value="${+r.exp||0}" aria-label="Years of experience" style="width:5em"></td>
+      <td><select data-wlr="${i}" data-k="gap" aria-label="Education below requirement">${opt(r.gap||0,[[0,'Meets it'],[1,'1 level below'],[2,'2 levels below']])}</select></td>
+      <td><select data-wlr="${i}" data-k="grade" aria-label="Quality grade">${opt(r.grade||'A',GRADES.map(g=>[g[0],g[2]]))}</select></td>
+      <td><input data-wlr="${i}" data-k="hours" type="number" min="0" step="any" value="${r.hours??''}" aria-label="Hours" style="width:5em"></td>
+      <td class="r" data-wl-wvu>${R.error?'—':nf(R.wvu,2)}</td><td class="r" data-wl-kj>${R.error?'—':nf(R.kJ,0)}</td><td class="r">${R.error||R.kJPerWvu==null?'—':nf(R.kJPerWvu,0)}</td>
+      <td><button data-wldel="${i}" aria-label="Remove profile">Remove</button></td></tr>`}).join('');
+  $('wlTab').innerHTML='<thead><tr><th>Profile</th><th>Skill level (ISCO-08)</th><th>Years</th><th>Education</th><th>Quality</th><th>Hours</th><th>Work units (WVU)</th><th>Energy (kJ)</th><th>kJ per WVU</th><th></th></tr></thead><tbody>'+(body||'<tr><td colspan="10" class="note">Add a profile, or load the sample.</td></tr>')+'</tbody>'+(rows.length>1?`<tfoot><tr><td colspan="6"><b>Total workload lifted</b></td><td class="r"><b>${nf(tw,2)}</b></td><td class="r"><b>${nf(tk,0)}</b></td><td></td><td></td></tr></tfoot>`:'');
+  const C=calcCfg();$('wlNote').textContent=(+C.rates[1]>0?'':'Set the skill level hourly rates in Measure first. ')+'Experience adds 2% a year up to 30%; each education level below the requirement takes 10% off; quality grades A 1.00, B 0.90, C 0.75 as in Work value. Energy class values follow ISO 8996 Annex A as cited in ISO 7243 and are still to be confirmed against the purchased standard.'}
+function wlSet(t,f){const W={cls:'low',rows:[],...(t.wl||{})};W.rows=(W.rows||[]).map(r=>({...r}));f(W);t.wl=W;render()}
+document.addEventListener('change',e=>{const t=sel();if(!t)return;const c=e.target.closest&&e.target.closest('[data-wl],[data-wlr]');if(!c)return;
+  if(c.dataset.wl){wlSet(t,W=>{W.cls=c.value});logL(t,'Workload lift: activity class set to '+c.value);return}
+  const i=+c.dataset.wlr,k=c.dataset.k,v=['sl','exp','gap','hours'].includes(k)?(c.value===''?null:+c.value):c.value;wlSet(t,W=>{if(W.rows[i])W.rows[i][k]=v});logL(t,`Workload lift: ${k} set to ${c.value}`)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wldel]');if(!b)return;const t=sel();if(!t)return;wlSet(t,W=>{W.rows.splice(+b.dataset.wldel,1)});logL(t,'Workload lift: profile removed')});
+$('wlAdd').addEventListener('click',()=>{const t=sel();if(!t)return;wlSet(t,W=>{W.rows.push({label:'Skilled',sl:+wvCalc(t,1).sl||2,exp:0,gap:0,grade:'A',hours:1})});logL(t,'Workload lift: profile added')});
+$('wlSampleBtn').addEventListener('click',()=>{const t=sel();if(!t)return;t.wl=JSON.parse(JSON.stringify(WL_SAMPLE));logL(t,'Workload lift: sample loaded (lead vs beginner engineer)');render()});
+$('wlOwn').addEventListener('click',()=>{const t=sel();if(!t||!t.wl)return;wlSet(t,W=>{delete W.sample});logL(t,'Workload lift: marked as own measurements')});
+$('wlClear').addEventListener('click',()=>{const t=sel();if(!t)return;delete t.wl;logL(t,'Workload lift cleared');render()});
 
 // ---------- Regression card ----------
 let RGcache={};

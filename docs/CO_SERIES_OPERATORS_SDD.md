@@ -214,12 +214,15 @@ Start with coρ and coπ, because people-needed calculations come first and both
 1. Add the function and its tests to `calc-core.js`, and register the names. **Done 30/12/2026.**
 2. Add coρ and coπ to the Measure view with sample data clearly labelled. **Done 30/12/2026.**
 3. Add the lifting check for the engineering firm's sites and the hotel's stores. **Done 30/12/2026.**
-4. Add coτ and coλ from the handoff and task records.
+4. Add coτ and coλ from the handoff and task records. **Done 30/12/2026.**
 5. Add coσ once a task type has 50 measurements, and coϒ once output values are being accepted with evidence.
 6. Run a pilot in both organizations, then review every limit against the results.
 
 ## Open decisions
 
+- [ ] Workload lift: keep the physical NIOSH check beside it (recommended for the engineering sites and hotel stores), or remove it?
+- [ ] Capacity factors: should coρ count capacity in work units (a lead's hour counts as more capacity than a beginner's) or keep hours? Hours keep the legal 8-hour limit simple; work units match the workload lift.
+- [ ] Workload lift: confirm the ISO 8996 class values against the purchased standard, and whether O*NET work-context data (physical activity level, time sitting) should set each task's default activity class.
 - [ ] Lifting check: the SDD has no statement for a lift the equation does not cover. The app shows "Not covered by this check" and asks for a safety officer. Approve or change that wording.
 - [ ] coρ wording: keep "Not worth it", or use "Not worth it as planned"? A profitable project that is short of staff would show "Not worth it" beside "Paying back".
 - [ ] Approve or change the proposed statements for the other five operators.
@@ -255,7 +258,18 @@ Start with coρ and coπ, because people-needed calculations come first and both
 - when the lift is Unsafe, the coρ/coπ card opens with an Unsafe line, so Unsafe always comes first;
 - sample figures (50 kg bag, ideal posture) are labelled until marked as own measurements; Studio can call `liftingCheck` through the bridge.
 
-**Not done yet** (later build steps): the `operator_measurements` table, and reading coτ and coλ from task records.
+**Step 4 is done** (30/12/2026). Measure has a "Waiting and flow (coτ, coλ)" card:
+- coτ: `oldestWait` in `calc-core.js`. Each open task's wait runs from when it was opened or last handed over (entered by the user, else the last hand-off in the Dynamics log, else the task's start date) against the allowed hours set for its type. The organization line names the open task furthest past its allowance, so one forgotten task cannot hide in an average. Done tasks are not waiting.
+- coλ: `handoffFlow` in `calc-core.js`. It counts forward hand-offs (to a later stage) per day from the Dynamics event log, only on days closed with a coverage marker. Hand-offs back to an earlier stage are counted as returns, not accepted. The target hand-offs per day is entered per task. Sample tasks read simulation records; real tasks read reported records only.
+
+**Addition requested by the owner (30/12/2026): workload lift.** The owner asked that "lifting" also mean the workload a person lifts, desk work included, with seniority and quality counted, in a work unit with an energy equivalent. Measure now has a "Workload lift: work units and energy" card (`workloadLift` in `calc-core.js`):
+- work units (WVU) = hours × (skill-level rate ÷ level-1 rate) × skill factor (experience +2% a year up to 30%, −10% per education level below the ISCO-08 requirement) × quality grade (A 1.00, B 0.90, C 0.75). These are the platform's existing WVU rules, so 1 WVU is still one hour of skill level 1 work accepted in full. Two desk hours from a lead engineer (level 4, 25 years, grade A) are worth more units than the same hours from a beginner (level 4, no experience, one education level below, grade B).
+- energy (kJ) = ISO 8996 activity class (resting 65, low 100, moderate 165, high 230, very high 290 W/m²) × 1.8 m² standard person × time. Two desk hours are about 1,296 kJ for anyone. The class values are from ISO 8996 Annex A as cited in ISO 7243; the free sample of ISO 8996:1990 confirms the five classes but not the values, so they must be checked against the purchased standard.
+- the two are shown side by side with kJ per WVU for each profile. There is no fixed conversion from work units to joules: energy measures the body's effort and is the same for a senior and a junior at a desk, while work units measure skilled, accepted output.
+- profiles name roles (Lead or head, Senior, Skilled, Practised, Junior or beginner), never people, and the figures never set pay.
+- the physical NIOSH check is kept as "Physical lifting check (safety)" for real loads in kg.
+
+**Not done yet** (later build steps): the `operator_measurements` table; capacity in work units for coρ (open decision below).
 
 **Notes for the owner:**
 - The coσ row says "Added to file upload worksurface analyzer for consistency test". The analyzer does not compute coσ yet: it needs a decision on which measurements in an uploaded file count (for example a CSV column of task times with its USL and LSL). It is listed as a question in `docs/QWEN_HOSTING_PLAN.md`.

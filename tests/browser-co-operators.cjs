@@ -45,6 +45,34 @@ const files=new Map([['/','index.html'],['/framework-contract.js','framework-con
    await page.locator('[data-liftx=carry]').check();assert.equal(await ls(),'Not covered by this check');assert.match(await lc(),/Ask a safety officer/);
    await page.locator('[data-liftx=carry]').uncheck();await set('h',25);
    await page.locator('[data-lift=coupling]').selectOption('poor');assert.match(await lc(),/limit for this lift: 20\.7 kg/);
+   // coτ and coλ from the task and the Dynamics hand-off log.
+   const tws=k=>page.locator(`[data-tw-op=${k}] [data-tw-statement]`).textContent();
+   assert.equal(await tws('co_lambda_flow'),'Not enough data');
+   const tw=async(k,v)=>{const el=page.locator(`[data-tw=${k}]`);await el.fill(String(v));await el.dispatchEvent('change')};
+   const since=await page.evaluate(()=>new Date(Date.now()+3*3600e3-30*3600e3).toISOString().slice(0,16));   // 30 h ago, Kampala time
+   await tw('since',since);await tw('allowed',24);
+   assert.equal(await tws('co_tau_wait'),'Waiting too long');assert.match(await page.locator('#twCard').textContent(),/Assign it or escalate it today/);
+   assert.match(await page.locator('#twOrg').textContent(),/Waiting too long\. The open task furthest past its allowance is/);
+   await tw('allowed',48);assert.equal(await tws('co_tau_wait'),'On time');
+   await page.evaluate(()=>{const S=JSON.parse(localStorage.getItem('wsplat-v1')),t=S.tasks.find(x=>x.id===S.sel)||S.tasks[0],src=t.sample?'simulation':'reported',day='2026-12-20',ev=[];
+     const mk=(kind,from,to)=>({version:WorksurfaceDynamics.VERSION,id:crypto.randomUUID(),orgId:String(S.org?.at||'unregistered-local'),taskId:String(t.id),taskName:t.name,unit:String(t.unit||'units'),day,recordedAt:'2026-12-20T15:00:00.000Z',kind,source:src,from,to,minutes:null,quantity:null,reference:'test',note:''});
+     for(let i=0;i<9;i++)ev.push(mk('handoff',1,2));ev.push(mk('coverage',1,1));localStorage.setItem('ws-dynamics-v1',JSON.stringify(ev))});
+   await page.reload({waitUntil:'domcontentloaded'});await page.locator('#guxAll').click();await page.locator('[data-tab=measure]').click();
+   assert.match(await page.locator('#twCard').textContent(),/Enter the target hand-offs per day/);
+   await tw('target',12);assert.equal(await tws('co_lambda_flow'),'Flow too slow');assert.match(await page.locator('#twFlow').textContent(),/9 hand-offs forward on 1 closed day, 9(\.0)? a day/);
+   await tw('target',8);assert.equal(await tws('co_lambda_flow'),'Flowing');
+   assert.doesNotMatch(await page.locator('#twCard').textContent(),/36\.9|°/);
+   // Workload lift: same energy, different work units for a lead and a beginner.
+   await page.locator('#wlSampleBtn').click();
+   const wv=await page.locator('[data-wl-wvu]').allTextContents(),kj=await page.locator('[data-wl-kj]').allTextContents();
+   assert.equal(wv.length,2);assert.equal(kj[0],kj[1],'same energy');assert.ok(parseFloat(wv[0])>parseFloat(wv[1]),'lead lifts more work units');
+   assert.match(kj[0],/1,?296/);assert.match(await page.locator('#wlCard').textContent(),/Sample: a lead and a beginner engineer/);
+   await page.locator('[data-wlr="1"][data-k=grade]').selectOption('A');assert.ok(parseFloat((await page.locator('[data-wl-wvu]').allTextContents())[1])>parseFloat(wv[1]),'better quality, more units');
+   await page.locator('[data-wl=cls]').selectOption('moderate');assert.notEqual((await page.locator('[data-wl-kj]').allTextContents())[0],kj[0]);
+   await page.locator('#wlAdd').click();assert.equal(await page.locator('[data-wl-wvu]').count(),3);
+   await page.locator('[data-wldel="2"]').click();assert.equal(await page.locator('[data-wl-wvu]').count(),2);
+   assert.match(await page.locator('#liftH').textContent(),/Physical lifting check \(safety\)/);
+   for(const id of ['twCard','wlCard']){await page.locator('#'+id).scrollIntoViewIfNeeded();if(process.env.SHOT)await page.locator('#'+id).screenshot({path:process.env.SHOT+'-'+id+'-'+width+'.png'})}
    await page.locator('#liftCard').scrollIntoViewIfNeeded();
    if(process.env.SHOT)await page.locator('#liftCard').screenshot({path:process.env.SHOT+'-lift-'+width+'.png'});
    await page.locator('#coCard').scrollIntoViewIfNeeded();

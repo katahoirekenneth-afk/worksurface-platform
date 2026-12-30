@@ -72,3 +72,32 @@ test('lifting: out of range gives RWL 0 and any load is Unsafe; missing values a
  const n=C.liftingCheck(undefined,{...ideal,coupling:'sticky',duration:'12'});a.equal(n.statement,'Not enough data');a.deepEqual(n.missing,['load','duration','coupling']);
  a.equal(C.liftingCheck(10,{...ideal,h:-1}).statement,'Not enough data');a.equal(C.liftingCheck(10,{...ideal,a:'0'}).statement,'Not enough data');
 });
+
+// coτ, coλ and the workload lift (build step 4, 30/12/2026).
+test('coτ: the open task with the longest wait against its own allowance is reported; Done tasks are ignored',()=>{
+ const now=Date.parse('2026-12-30T12:00:00+03:00'),h=3600000;
+ const r=C.oldestWait([{id:1,name:'Repair request',open:true,since:now-30*h,allowedHours:24},{id:2,name:'Invoice',open:true,since:now-40*h,allowedHours:72},
+   {id:3,name:'Closed',open:false,since:now-500*h,allowedHours:1},{id:4,name:'No allowance',open:true,since:now-500*h}],now);
+ a.equal(r.statement,'Waiting too long');a.equal(r.task.name,'Repair request');a.equal(r.theta.toFixed(1),'51.3');
+ a.equal(C.oldestWait([{id:2,name:'Invoice',open:true,since:now-40*h,allowedHours:72}],now).statement,'On time');
+ a.equal(C.oldestWait([],now).statement,'Not enough data');
+});
+test('coλ: only covered days count; returns to an earlier stage are not accepted hand-offs',()=>{
+ const ev=[];const ho=(day,from,to)=>ev.push({day,kind:'handoff',from,to});
+ for(let i=0;i<9;i++)ho('2026-12-28',1,2);ev.push({day:'2026-12-28',kind:'coverage'});
+ for(let i=0;i<9;i++)ho('2026-12-29',2,3);ho('2026-12-29',3,2);ev.push({day:'2026-12-29',kind:'coverage'});
+ for(let i=0;i<30;i++)ho('2026-12-30',1,2);   // not yet closed: ignored
+ const f=C.handoffFlow(ev);a.deepEqual([f.coveredDays,f.uncoveredDays,f.accepted,f.returned,f.perDay],[2,1,18,1,9]);
+ const r=C.operatorStatement('co_lambda_flow',f.perDay,12);a.equal(r.statement,'Flow too slow');a.equal(r.theta.toFixed(1),'36.9');
+ a.equal(C.handoffFlow([]).perDay,null);
+});
+test('workload lift: 2 desk hours by a senior and a beginner engineer use the same energy but differ in work units',()=>{
+ const rate1=3000,rate4=9000;
+ const senior=C.workloadLift({hours:2,rate:rate4,rate1,c:C.skillFactor(25,0).c,quality:1,energyClass:'low'});
+ const novice=C.workloadLift({hours:2,rate:rate4,rate1,c:C.skillFactor(0,1).c,quality:0.9,energyClass:'low'});
+ a.equal(senior.wvu.toFixed(2),'7.80');a.equal(novice.wvu.toFixed(2),'4.86');
+ a.equal(senior.kJ,novice.kJ);a.equal(senior.kJ.toFixed(0),'1296');a.equal(senior.watts,180);
+ a.ok(senior.kJPerWvu<novice.kJPerWvu);
+ a.equal(C.workloadLift({hours:1,rate:1,rate1:1,energyClass:'moderate'}).kJ.toFixed(0),'1069');
+ a.throws(()=>C.workloadLift({hours:2,rate:1,rate1:1,quality:1.2}),/at most 1/);a.throws(()=>C.workloadLift({hours:2,rate:1,rate1:1,energyClass:'sprint'}),/Unknown activity/);
+});
