@@ -243,12 +243,13 @@
   }
 
   // coτ: the open task that has waited longest against its own allowed time (SDD: use the oldest, not an average).
-  // tasks: [{ id, name, open, since (ms), allowedHours }]. Returns the worst one with its operator statement.
+  // tasks: [{ id, name, open, since (ms) or ageHours, allowedHours }]. Returns the worst one with its operator statement.
   function oldestWait(tasks, now) {
     let worst = null;
     for (const t of tasks || []) {
-      if (!t || !t.open || !(t.allowedHours > 0) || !Number.isFinite(t.since)) continue;
-      const age = Math.max(0, (now - t.since) / 3600000), ratio = age / t.allowedHours;
+      // ageHours, when given, is the wait already counted by the clock (for example in working hours only).
+      if (!t || !t.open || !(t.allowedHours > 0) || !(Number.isFinite(t.ageHours) || Number.isFinite(t.since))) continue;
+      const age = Number.isFinite(t.ageHours) ? Math.max(0, t.ageHours) : Math.max(0, (now - t.since) / 3600000), ratio = age / t.allowedHours;
       if (!worst || ratio > worst.ratio) worst = { id: t.id, name: t.name, ageHours: age, allowedHours: t.allowedHours, ratio };
     }
     if (!worst) return { key: 'co_tau_wait', statement: 'Not enough data', theta: null, task: null };
@@ -291,8 +292,142 @@
     return { wvu, kJ, watts, kJPerWvu: wvu > 0 ? kJ / wvu : null };
   }
 
+  // ---------------- Clock and work calendar (30/12/2026) ----------------
+  // One home for every time and date calculation. Kampala time (UTC+3, no daylight saving). Every function takes
+  // "now" as an argument, so the pages share one clock and tests can fix the time. Days are 'YYYY-MM-DD' strings.
+  const TZ_OFFSET_MS = 3 * 3600000;
+  const kampalaDay = (ms) => new Date(ms + TZ_OFFSET_MS).toISOString().slice(0, 10);
+  const kampalaMs = (day, minutes = 0) => Date.parse(day + 'T00:00:00Z') - TZ_OFFSET_MS + minutes * 60000;
+  const addDays = (day, n) => new Date(Date.parse(day + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
+  const dayDiff = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+  const weekday = (day) => new Date(day + 'T00:00:00Z').getUTCDay();   // 0 Sunday … 6 Saturday
+  const validDay = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && kampalaDay(kampalaMs(d)) === d;
+  // Easter Sunday (Gregorian, anonymous algorithm), for Good Friday and Easter Monday.
+  function easterSunday(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+      g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+      l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+      month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+    return `${y}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  }
+  // Uganda public holidays with fixed dates, plus Good Friday and Easter Monday. Eid al-Fitr and Eid al-Adha follow
+  // the moon and are announced each year: add them as extra holidays. Check each year against the government notice.
+  const UG_FIXED_HOLIDAYS = Object.freeze([['01-01', 'New Year\'s Day'], ['01-26', 'NRM Liberation Day'],
+    ['02-16', 'Archbishop Janani Luwum Day'], ['03-08', 'International Women\'s Day'], ['05-01', 'Labour Day'],
+    ['06-03', 'Martyrs\' Day'], ['06-09', 'National Heroes\' Day'], ['10-09', 'Independence Day'],
+    ['12-25', 'Christmas Day'], ['12-26', 'Boxing Day']]);
+  function ugandaHolidays(year) {
+    const out = new Map(UG_FIXED_HOLIDAYS.map(([md, n]) => [`${year}-${md}`, n])), e = easterSunday(year);
+    out.set(addDays(e, -2), 'Good Friday'); out.set(addDays(e, 1), 'Easter Monday');
+    return out;
+  }
+  // Work calendar. Times in minutes after midnight. Default: Monday to Friday, 08:00–17:00 with a 13:00–14:00 break,
+  // 8 working hours a day (Employment Act 2006: 8 a day, 48 a week). Saturday can be added as a work day.
+  const WORK_CALENDAR = Object.freeze({ days: Object.freeze([1, 2, 3, 4, 5]), start: 480, end: 1020, breakAt: 780,
+    breakMin: 60, ugandaHolidays: true, extra: Object.freeze([]) });
+  function workCalendar(c = {}) {
+    const k = { ...WORK_CALENDAR, ...c };
+    const ok = Array.isArray(k.days) && k.days.every((d) => Number.isInteger(d) && d >= 0 && d <= 6) &&
+      [k.start, k.end, k.breakAt, k.breakMin].every((x) => Number.isFinite(x) && x >= 0) && k.start < k.end && k.end <= 1440 &&
+      (k.breakMin === 0 || (k.breakAt >= k.start && k.breakAt + k.breakMin <= k.end));
+    if (!ok) throw new Error('Work calendar needs work days, a start before the end, and a break inside working hours');
+    const extra = (Array.isArray(k.extra) ? k.extra : []).filter((x) => x && validDay(x.day));
+    const windows = k.breakMin > 0 ? [[k.start, k.breakAt], [k.breakAt + k.breakMin, k.end]] : [[k.start, k.end]];
+    return Object.freeze({ ...k, extra, windows: windows.filter(([a, b]) => b > a) });
+  }
+  function holidayName(day, cal) {
+    const c = cal.windows ? cal : workCalendar(cal), x = c.extra.find((h) => h.day === day);
+    if (x) return x.name || 'Holiday';
+    return c.ugandaHolidays ? ugandaHolidays(+day.slice(0, 4)).get(day) || null : null;
+  }
+  function isWorkday(day, cal) {
+    const c = cal.windows ? cal : workCalendar(cal);
+    return c.days.includes(weekday(day)) && !holidayName(day, c);
+  }
+  const dailyWorkHours = (cal) => (cal.windows ? cal : workCalendar(cal)).windows.reduce((a, [s, e]) => a + (e - s), 0) / 60;
+  const MAX_DAYS = 4000;   // about 11 years: a guard, not a limit anyone should meet
+  function workingHoursBetween(a, b, cal) {
+    const c = cal.windows ? cal : workCalendar(cal);
+    if (!(Number.isFinite(a) && Number.isFinite(b)) || b <= a) return 0;
+    let ms = 0, day = kampalaDay(a);
+    for (let i = 0; i < MAX_DAYS && kampalaMs(day) < b; i++, day = addDays(day, 1)) {
+      if (!isWorkday(day, c)) continue;
+      for (const [s, e] of c.windows) ms += Math.max(0, Math.min(b, kampalaMs(day, e)) - Math.max(a, kampalaMs(day, s)));
+    }
+    return ms / 3600000;
+  }
+  // The moment a piece of work of "hours" working hours, started at t0, is finished.
+  function addWorkingHours(t0, hours, cal) {
+    const c = cal.windows ? cal : workCalendar(cal);
+    requireNumber('Hours', hours);
+    let left = hours * 3600000, day = kampalaDay(t0);
+    for (let i = 0; i < MAX_DAYS; i++, day = addDays(day, 1)) {
+      if (!isWorkday(day, c)) continue;
+      for (const [s, e] of c.windows) {
+        const from = Math.max(t0, kampalaMs(day, s)), to = kampalaMs(day, e);
+        if (to <= from) continue;
+        if (left <= to - from) return from + left;
+        left -= to - from;
+      }
+    }
+    throw new Error('Finish is more than ' + MAX_DAYS + ' days away');
+  }
+  // What the work clock says now: working, on a break, before or after hours, a rest day or a holiday.
+  function workState(now, cal) {
+    const c = cal.windows ? cal : workCalendar(cal), day = kampalaDay(now), hol = holidayName(day, c);
+    const minute = (now - kampalaMs(day)) / 60000;
+    let state = 'closed', leftToday = 0;
+    if (hol) state = 'holiday';
+    else if (!c.days.includes(weekday(day))) state = 'rest day';
+    else {
+      leftToday = workingHoursBetween(now, kampalaMs(day, c.end), c);
+      if (c.windows.some(([s, e]) => minute >= s && minute < e)) state = 'working';
+      else if (minute < c.start) state = 'before hours';
+      else if (minute < c.end) state = 'break';
+      else state = 'after hours';
+    }
+    let nextStart = null;
+    if (state !== 'working') { try { nextStart = addWorkingHours(now, 0.0001, c) - 360; } catch { nextStart = null; } }
+    return { day, weekday: weekday(day), holiday: hol, state, leftToday, nextStart };
+  }
+  // Countdown to a due date. The deadline is the end of the working day on the due date.
+  function deadlineCountdown(dueDay, now, cal) {
+    const c = cal.windows ? cal : workCalendar(cal);
+    if (!validDay(dueDay)) return { valid: false };
+    const today = kampalaDay(now), deadline = kampalaMs(dueDay, c.end), overdue = now > deadline;
+    let workdays = 0;
+    for (let d = today, i = 0; i < MAX_DAYS && d <= dueDay; d = addDays(d, 1), i++)
+      if (isWorkday(d, c) && (d !== today || workingHoursBetween(now, kampalaMs(d, c.end), c) > 0)) workdays++;
+    return { valid: true, deadline, overdue, calendarDays: dayDiff(today, dueDay), workdays: overdue ? 0 : workdays,
+      workingHours: overdue ? -workingHoursBetween(deadline, now, c) : workingHoursBetween(now, deadline, c) };
+  }
+  // Time since a start date: calendar days, work days and working hours.
+  function elapsedSince(startDay, now, cal) {
+    const c = cal.windows ? cal : workCalendar(cal);
+    if (!validDay(startDay)) return { valid: false };
+    const today = kampalaDay(now), t0 = kampalaMs(startDay);
+    if (now < t0) return { valid: true, started: false, calendarDays: dayDiff(today, startDay), workdays: 0, workingHours: 0 };
+    let workdays = 0;
+    for (let d = startDay, i = 0; i < MAX_DAYS && d < today; d = addDays(d, 1), i++) if (isWorkday(d, c)) workdays++;
+    return { valid: true, started: true, calendarDays: dayDiff(startDay, today), workdays, workingHours: workingHoursBetween(t0, now, c) };
+  }
+  // Estimated finish of the work left: standard hours shared by the people on it, on the work calendar,
+  // from now (or from the start date if it is later). slackHours > 0: working hours to spare before the deadline.
+  function finishEstimate({ now, startDay, dueDay, remainingHours, people = 1, cal }) {
+    const c = cal && cal.windows ? cal : workCalendar(cal || {});
+    if (!(Number.isFinite(remainingHours) && remainingHours >= 0) || !(people > 0)) return { valid: false };
+    const t0 = validDay(startDay) ? Math.max(now, kampalaMs(startDay, c.start)) : now;
+    const finish = addWorkingHours(t0, remainingHours / people, c);
+    if (!validDay(dueDay)) return { valid: true, finish, finishDay: kampalaDay(finish), slackHours: null };
+    const deadline = kampalaMs(dueDay, c.end);
+    const slackHours = finish <= deadline ? workingHoursBetween(finish, deadline, c) : -workingHoursBetween(deadline, finish, c);
+    return { valid: true, finish, finishDay: kampalaDay(finish), deadline, slackHours, onTime: finish <= deadline };
+  }
+
   return Object.freeze({ VERSION, requireNumber, scoreJob, calculatePay, equityShares, taskProgress, handoff, planSummary,
     skillFactor, learningExponent, learningHours, principal, workValueUnits, priceStack,
     OPERATORS, OPERATOR_TEXT, operatorStatement, standardMinutes, FM_TABLE, liftingLimit, liftingCheck,
-    oldestWait, handoffFlow, WORK_ENERGY_CLASSES, STANDARD_BODY_AREA, workloadLift });
+    oldestWait, handoffFlow, WORK_ENERGY_CLASSES, STANDARD_BODY_AREA, workloadLift,
+    kampalaDay, kampalaMs, addDays, dayDiff, weekday, easterSunday, UG_FIXED_HOLIDAYS, ugandaHolidays, WORK_CALENDAR, workCalendar,
+    holidayName, isWorkday, dailyWorkHours, workingHoursBetween, addWorkingHours, workState, deadlineCountdown, elapsedSince, finishEstimate });
 });

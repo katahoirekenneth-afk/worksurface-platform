@@ -26,6 +26,7 @@ If a change on `main` adds a script or stylesheet to `index.html`, add that file
 - `analyzer/` is the File Analyzer that runs on the user's own computer (Qwen through Ollama). Pages talk to it only through `portal/file-guide-panel.mjs` (browser) or `streamlit_app/file_guide.py` (loopback only), and must show file content as text, never HTML or Markdown.
 - `analyzer/team_server.py` is the multi-user edition: Supabase sign-in, one folder and database per organization, roles from `rei_integration_members`. Never give it a secret key.
 - Co-series operators: `operatorStatement` in `calc-core.js` (SDD `docs/CO_SERIES_OPERATORS_SDD.md`). Screens show the statement, reason and next step, never the angle or a combined score, and never about a named worker.
+- Time and dates: one clock. Use the `calc-core.js` time functions (`workCalendar`, `deadlineCountdown`, `elapsedSince`, `finishEstimate`, `workingHoursBetween`, `workState`) with `CLK.now()` and `calNow()` in `index.html`; do not add another `new Date()` calculation. Kampala time, UTC+3.
 - Licence: MIT (`LICENSE`); O*NET data stays CC BY 4.0 (`NOTICE.md`).
 - `parts/` holds earlier blocks that were spliced into `index.html`. Do not treat them as current.
 - When talking to the user, say the artifact was "updated", not "published".

@@ -616,3 +616,10 @@ Add a static welcome page, searchable master index, fourteen feature guides and 
 - Library: "Added to the library only, not summarised" when the File guide is not connected; "sent to the File guide" when it is.
 - File guide panel: "Recently read files" with each summary or failure reason, linked project or "not linked yet", and Try again.
 - Analyzer: missing model named with the `ollama pull` command (files wait, not failed); a slow model is a failure with its reason, not "offline"; new `GET /files` (also on the team server).
+
+### 30/12/2026 — Artifact 1798619680-4f70: one clock and a work calendar
+- `calc-core.js` time module, the one home for time and date maths, in Kampala time (UTC+3): `workCalendar` (work days, hours, break; Uganda's fixed public holidays, Good Friday and Easter Monday; extra holidays such as Eid and company closures), `workState`, `workingHoursBetween`, `addWorkingHours`, `deadlineCountdown`, `elapsedSince`, `finishEstimate`. Each takes "now" as an argument, so every page and test shares one clock.
+- New Calendar view (Measure group): live clock, month calendar with holidays, starts and due dates, work-calendar settings, a deadlines-and-counters table (time since start, countdown, timer time, standard work left, estimated finish, on track or late), and a report card per task and project (co-series statements with Unsafe first, copyable as text).
+- Header chip shows date, time and work state on every view. `TODAY` follows the clock and re-renders at midnight.
+- Reported on, delegated (new owner) and finished are stamped once, at the moment seen. coτ "waiting since" now uses the latest of a Dynamics hand-off, a delegation or a progress report; the wait can be counted in clock hours or working hours. coρ can take "hours each in a day" from the work calendar.
+- Tests: `tests/time-core.test.cjs`, `tests/browser-calendar.cjs` (fixed clock, 400 and 1280 px), Streamlit `Clock` test through the bridge.

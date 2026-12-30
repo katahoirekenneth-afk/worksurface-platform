@@ -67,6 +67,7 @@ textarea#doc{width:100%;min-height:420px;font:16px/1.6 Geist,sans-serif;resize:v
 .cl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:10px}.cl span{display:inline-flex;align-items:center;gap:6px}.cl i{width:12px;height:12px;border-radius:3px;display:inline-block}
 .mt{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 10px;align-items:center;font-size:14px;margin-top:6px}
 .mbar{position:relative;height:14px;background:var(--bg);border:1px solid var(--line);border-radius:7px;overflow:hidden}.mbar i{position:absolute;inset:0 auto 0 0;background:var(--ink)}.mbar b{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--acc)}
+.rc{display:grid;grid-template-columns:minmax(8em,max-content) minmax(0,1fr);gap:4px 14px;margin:6px 0 0;font-size:15px}.rc dt{font-weight:600}.rc dd{margin:0}
 .ro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.ro div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}.ro b{display:block;font:500 20px/1.2 "Geist Mono",monospace}.ro span{font-size:13px;color:var(--mute)}
 .rv{border-bottom:1px solid var(--line);padding:8px 0;font-size:15px}.rv small{color:var(--mute)}
 form.rf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}form.rf .full{grid-column:1/-1}
@@ -176,13 +177,13 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
 
 <header class="band" style="padding-bottom:0">
   <div class="top">
-    <div><h1>Worksurface platform</h1><p class="note" style="margin-top:6px">One set of tasks, seen as a grid, a board, a β process orbit and a stage ladder. The next step for each task is always suggested, in plain words.</p><p style="margin:8px 0 0"><span class="dbs" id="dbS">Saved in this browser only</span> <span class="dbs" id="orgTag" hidden></span> <button class="dbs" id="tmChip" hidden style="cursor:pointer;min-height:0"></button></p></div>
+    <div><h1>Worksurface platform</h1><p class="note" style="margin-top:6px">One set of tasks, seen as a grid, a board, a β process orbit and a stage ladder. The next step for each task is always suggested, in plain words.</p><p style="margin:8px 0 0"><span class="dbs" id="dbS">Saved in this browser only</span> <span class="dbs" id="orgTag" hidden></span> <button class="dbs" id="clkChip" title="Clock and work calendar">Clock</button> <button class="dbs" id="tmChip" hidden style="cursor:pointer;min-height:0"></button></p></div>
     <div style="display:flex;gap:8px"><button class="bell" id="bellBtn" aria-label="Notifications" aria-expanded="false">Notifications <b id="badge" hidden>0</b></button><button id="setBtn" aria-expanded="false">Norms</button><label class="gux-theme-label">Theme<select class="gux-theme" data-gux-theme aria-label="Theme"><option value="system">System</option><option value="light">Enterprise Light</option><option value="dark">Deep Twilight</option></select></label></div>
   </div>
   <nav aria-label="Public portal" style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0"><a href="welcome/index.html" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">Worksurface home</a><a href="guide/index.html" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">Master index →</a><a href="guide/mission/index.html" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">04 Mission control</a><a href="guide/standards/index.html" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">06 SOPs</a><a href="integration/index.html" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">12 Synthetic lab</a><a href="guide/people/index.html#staffing-preview" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">08 Peak staffing</a><a href="guide/projects/index.html#project-preview" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">07 Project plan</a><a href="guide/cycles/index.html#cycle-preview" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">09 Priority queue</a><a href="guide/value/index.html#payroll-preview" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">15 Payroll shadow</a><button type="button" id="shareTaskSummary">Share local task summary</button></nav><p class="note" id="shareTaskNotice" role="status">Page 20 · Local task summary is optional and retained only in this tab; never used as verified learning evidence.</p>
   <div class="card next" id="nextBar"></div>
   <nav class="tabs" role="tablist" aria-label="Sections">
-    <button role="tab" data-tab="start">Start</button><button role="tab" data-tab="tasks">Tasks</button><button role="tab" data-tab="editor">Editor &amp; keyboard</button><button role="tab" data-tab="board">Board</button><button role="tab" data-tab="orbit">β Orbit</button><button role="tab" data-tab="ladder">Ladder</button><button role="tab" data-tab="switch">Switchboard</button><button role="tab" data-tab="measure">Measure</button><button role="tab" data-tab="field">11 dimensions</button><button role="tab" data-tab="value">Work value</button><button role="tab" data-tab="plan">Planner</button><button role="tab" data-tab="std">Standards</button><button role="tab" data-tab="dynamics">Dynamics</button><button role="tab" data-tab="library">Library</button><button role="tab" data-tab="sphere">Sphere</button><button role="tab" data-tab="guide">Guide</button>
+    <button role="tab" data-tab="start">Start</button><button role="tab" data-tab="tasks">Tasks</button><button role="tab" data-tab="editor">Editor &amp; keyboard</button><button role="tab" data-tab="board">Board</button><button role="tab" data-tab="orbit">β Orbit</button><button role="tab" data-tab="ladder">Ladder</button><button role="tab" data-tab="switch">Switchboard</button><button role="tab" data-tab="measure">Measure</button><button role="tab" data-tab="field">11 dimensions</button><button role="tab" data-tab="calendar">Calendar</button><button role="tab" data-tab="value">Work value</button><button role="tab" data-tab="plan">Planner</button><button role="tab" data-tab="std">Standards</button><button role="tab" data-tab="dynamics">Dynamics</button><button role="tab" data-tab="library">Library</button><button role="tab" data-tab="sphere">Sphere</button><button role="tab" data-tab="guide">Guide</button>
   </nav>
 </header>
 <div class="card drawer" id="drawer" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Notifications</h2><button id="readAll">Mark all read</button></div><div id="ntList"></div></div>
@@ -349,6 +350,42 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
   </div>
 </section>
 
+<section class="band" data-pane="calendar" hidden>
+  <div class="ed">
+    <div class="card"><h2>Clock and calendar</h2>
+      <p class="note">One clock for the whole account, in Kampala time (EAT, UTC+3). Every time and date on the site comes from here: countdowns, time since start, waiting times for coτ, days for coλ, working hours for coρ and finish estimates. It updates by itself, and at once when a task is reported on, handed over or delegated.</p>
+      <p style="margin:10px 0 0"><b class="mono" id="ckNow" style="font-size:40px">--:--</b></p>
+      <p id="ckDate" style="margin:4px 0 0;font-size:16px"></p>
+      <p id="ckWork" style="margin:6px 0 0;font-size:16px;font-weight:600"></p>
+      <div class="tools" style="margin-top:10px;align-items:center"><button id="ckPrev" aria-label="Previous month">‹</button><b id="ckMonthH" style="min-width:10em;text-align:center"></b><button id="ckNext" aria-label="Next month">›</button><button id="ckToday">Today</button></div>
+      <div id="ckMonth" role="grid" aria-label="Month calendar" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px"></div>
+      <div id="ckDay" style="margin-top:8px"></div>
+    </div>
+    <div class="card"><h2>Work calendar</h2>
+      <p class="note">Sets the working hours every calculation uses. Uganda's fixed public holidays, Good Friday and Easter Monday are built in. Eid al-Fitr and Eid al-Adha are announced each year: add them below, with any company closure days. Check the list each year against the government notice.</p>
+      <fieldset style="border:0;padding:0;margin:8px 0 0"><legend class="note">Work days</legend><div id="ckDays" class="tools" style="margin-top:4px"></div></fieldset>
+      <form class="rf" onsubmit="return false" style="margin-top:8px">
+        <label>Work starts<input id="ckStart" type="time" step="300"></label><label>Work ends<input id="ckEnd" type="time" step="300"></label>
+        <label>Break starts<input id="ckBreakAt" type="time" step="300"></label><label>Break, minutes<input id="ckBreak" type="number" min="0" max="240" step="5"></label>
+      </form>
+      <label class="row" style="margin-top:8px;font-size:15px"><input type="checkbox" id="ckUg" style="width:20px;height:20px;min-height:0;margin:0;flex:none"> Uganda public holidays</label>
+      <p id="ckCalNote" class="note" style="margin-top:6px"></p>
+      <form class="rf" onsubmit="return false" style="margin-top:8px"><label>Extra holiday date<input id="ckXDay" type="date"></label><label>Name<input id="ckXName" placeholder="e.g. Eid al-Fitr"></label></form>
+      <div class="tools" style="margin-top:6px"><button id="ckXAdd">Add holiday</button></div>
+      <ul id="ckXList" class="chk" style="margin-top:6px"></ul>
+      <p class="note" id="ckHol" style="margin-top:6px"></p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Deadlines and counters</h2>
+    <p class="note">Every task: time since start, countdown to its deadline (the end of the working day on the due date), time spent on the timer, standard hours of work left from Measure, and the estimated finish on the work calendar with the people set in Measure (coρ), or one person. Select a row for its report card.</p>
+    <div class="scroll" style="margin-top:8px"><table class="vt" id="ckTab"></table></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2 id="rcH">Report card</h2>
+    <p class="note">The selected task and its project in one place: time, progress, work value and the co-series statements, with Unsafe first. Statements describe the work, never a person, and never approve pay or discipline.</p>
+    <div id="rcBody" style="margin-top:8px"></div>
+    <div class="tools" style="margin-top:8px"><button id="rcCopy">Copy report as text</button></div>
+  </div>
+</section>
 <section class="band" data-pane="measure" hidden>
   <div class="card">
     <h2>Measure work value</h2>
@@ -444,7 +481,7 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
     <p id="coUnsafe" style="margin-top:8px;color:var(--bad);font-weight:600" hidden></p>
     <div class="ed" id="coOut" style="margin-top:8px"></div>
     <p class="note" id="coLaw" style="margin-top:8px;color:var(--bad)" hidden></p>
-    <div class="tools" style="margin-top:8px"><button id="coSampleBtn">Load sample figures (hotel rooms)</button><button id="coOwn">Mark as our own measurements</button><button id="coClear">Clear</button></div>
+    <div class="tools" style="margin-top:8px"><button id="coCalHrs">Hours each from the work calendar</button><button id="coSampleBtn">Load sample figures (hotel rooms)</button><button id="coOwn">Mark as our own measurements</button><button id="coClear">Clear</button></div>
   </div>
   <div class="card" id="twCard" style="margin-top:16px"><h2 id="twH">Waiting and flow (coτ, coλ)</h2>
     <p class="note">coτ asks whether anything is waiting too long: each open task's time since it was opened or last handed over, against the time allowed for its type. The organization's statement uses the open task that is furthest past its allowance. coλ asks whether work is moving: hand-offs forward to the next stage per day, counted only on days closed with a coverage marker in Dynamics, against your target. Hand-offs back to an earlier stage are returns and are not counted.</p>
@@ -452,6 +489,7 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
       <label>Allowed hours for this type of task<input data-tw="allowed" type="number" min="0" step="any" placeholder="e.g. 24"></label>
       <label>Waiting since (opened or last handed over)<input data-tw="since" type="datetime-local"></label>
       <label>Target hand-offs per day<input data-tw="target" type="number" min="0" step="any" placeholder="e.g. 12"></label>
+      <label>Count the wait in<select data-tw="basis"><option value="clock">Clock hours (24 a day)</option><option value="work">Working hours (work calendar)</option></select></label>
     </form>
     <p class="note" id="twSince" style="margin-top:6px"></p>
     <div class="ed" id="twOut" style="margin-top:8px"></div>
@@ -834,7 +872,7 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
 const WC=window.WorksurfaceCalc;
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,parse=s=>{const[a,b,c]=String(s||'').split('-').map(Number);return a?new Date(a,b-1,c):null};
-const TODAY=new Date();TODAY.setHours(0,0,0,0);const off=n=>{const d=new Date(TODAY);d.setDate(d.getDate()+n);return iso(d)};
+let TODAY=new Date();TODAY.setHours(0,0,0,0);const off=n=>{const d=new Date(TODAY);d.setDate(d.getDate()+n);return iso(d)};
 const STATUSES=['Not started','In progress','Blocked','Done'];
 const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 // ---------- Ladder (shared with the β surface and the step-ladder generator) ----------
@@ -1042,10 +1080,10 @@ function renderLib(){const t=sel();if(!t)return;const sp=stepOf(t),r=ROWS[sp];$(
 const tagHere=()=>{const t=sel(),sp=stepOf(t);return{taskId:t.id,stage:t.stage,corner:ROWS[sp].corner,step:sp}};
 const human=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
 
-function render(){if(st.tab==='keys')st.tab='editor';trackHist();{const o=st.org,el=$('orgTag');el.hidden=!(o&&o.name);if(o&&o.name)el.textContent=o.name+(o.isic?' · ISIC '+o.isic:'')+(o.district?' · '+o.district:'')}document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==st.tab);document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab===st.tab);b.setAttribute('aria-selected',b.dataset.tab===st.tab)});
+function render(){clockWatch();if(st.tab==='keys')st.tab='editor';trackHist();{const o=st.org,el=$('orgTag');el.hidden=!(o&&o.name);if(o&&o.name)el.textContent=o.name+(o.isic?' · ISIC '+o.isic:'')+(o.district?' · '+o.district:'')}document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==st.tab);document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab===st.tab);b.setAttribute('aria-selected',b.dataset.tab===st.tab)});
   $('nRegion').value=N().region;$('nTone').value=N().tone;$('nMax').value=N().max;$('nOwner').checked=!!N().owner;
   scan();renderNext();if(st.tab==='tasks'&&!$('grid').contains(document.activeElement))renderGrid();if(st.tab==='editor'){renderEditor();renderKb()}if(st.tab==='sphere')renderSphere();
-  if(st.tab==='board')renderBoard();if(st.tab==='orbit')renderOrbit();if(st.tab==='ladder')drawLadder();if(st.tab==='library')renderLib();if(st.tab==='measure')renderMeasure();if(st.tab==='value')renderValue();if(st.tab==='plan')renderPlan();if(st.tab==='std')renderStd();if(st.tab==='dynamics')renderDynamics();if(st.tab==='switch')renderSB();if(st.tab==='start')renderStart();
+  if(st.tab==='board')renderBoard();if(st.tab==='orbit')renderOrbit();if(st.tab==='ladder')drawLadder();if(st.tab==='library')renderLib();if(st.tab==='measure')renderMeasure();if(st.tab==='calendar')renderCalendar();if(st.tab==='value')renderValue();if(st.tab==='plan')renderPlan();if(st.tab==='std')renderStd();if(st.tab==='dynamics')renderDynamics();if(st.tab==='switch')renderSB();if(st.tab==='start')renderStart();
   $('gloss').innerHTML='<thead><tr><th>Maths term</th><th>Say instead</th><th>What it tells you</th></tr></thead><tbody>'+GLOSS.map(g=>`<tr><td class="mono">${esc(g[0])}</td><td><b>${esc(g[1])}</b></td><td>${esc(g[2])}</td></tr>`).join('')+'</tbody>';
   renderNotes();window.WorksurfaceGux?.update();save()}
 // ---------- Sphere tab ----------
@@ -1771,30 +1809,161 @@ $('liftSampleBtn').addEventListener('click',()=>{const t=sel();if(!t)return;t.li
 $('liftOwn').addEventListener('click',()=>{const t=sel();if(!t||!t.lift)return;t.lift={...t.lift};delete t.lift.sample;logL(t,'Lifting check figures marked as own measurements');render()});
 $('liftClear').addEventListener('click',()=>{const t=sel();if(!t)return;delete t.lift;logL(t,'Lifting check cleared');render()});
 
-// ---------- coτ and coλ (SDD build step 4) ----------
-const kampalaMs=day=>Date.parse(day+'T00:00:00+03:00');
+// ---------- One clock for the whole account (Kampala time) ----------
+// Every time and date calculation goes through WorksurfaceCalc with this "now" and this work calendar.
+const CLK={now:()=>Date.now(),err:''};
+function calNow(){try{CLK.err='';return WC.workCalendar(st.cal||{})}catch(e){CLK.err=e.message;return WC.workCalendar({})}}
+const kFmt=(ms,o)=>new Date(ms).toLocaleString('en-GB',{timeZone:'Africa/Kampala',...o});
+const kDate=ms=>kFmt(ms,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}),kTime=ms=>kFmt(ms,{hour:'2-digit',minute:'2-digit',hour12:false});
+const dur=h=>{const neg=h<0,m=Math.round(Math.abs(h)*60),s=m>=60?`${Math.floor(m/60)} h${m%60?' '+(m%60)+' m':''}`:`${m} m`;return neg?'−'+s:s};
+const hhmm=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`,mins=v=>{const[h,mm]=String(v||'').split(':').map(Number);return Number.isFinite(h)&&Number.isFinite(mm)?h*60+mm:NaN};
+function workLine(now,cal){const w=WC.workState(now,cal),nx=w.nextStart?` Next work starts ${kDate(w.nextStart)} ${kTime(w.nextStart)}.`:'';
+  return w.state==='working'?`Working hours: ${dur(w.leftToday)} left today.`:w.state==='break'?`Break. ${dur(w.leftToday)} of work left today.`:w.state==='holiday'?`Public holiday: ${w.holiday}.${nx}`:w.state==='rest day'?`Rest day.${nx}`:w.state==='before hours'?`Before working hours.${nx}`:`After working hours.${nx}`}
+// Reported on, handed over, delegated or finished: stamp the time once, the moment the change is seen.
+function clockWatch(){const now=CLK.now(),seen=st.clkSeen=st.clkSeen||{};
+  for(const t of st.tasks){const cur={owner:String(t.owner||''),done:+t.done||0,status:t.status},p=seen[t.id];
+    if(p){const k={...(t.clk||{})};let ch=false;
+      if(p.owner!==cur.owner){k.delegated=now;ch=true}
+      if(p.done!==cur.done){k.reported=now;ch=true}
+      if(p.status!==cur.status&&cur.status==='Done'){k.finished=now;ch=true}
+      if(p.status!==cur.status&&cur.status!=='Done'&&p.status==='Not started'){k.started=now;ch=true}
+      if(ch)t.clk=k}
+    seen[t.id]=cur}}
+let ckLastDay=WC.kampalaDay(Date.now());
+function clockTick(){const now=CLK.now(),cal=calNow(),w=WC.workState(now,cal);
+  $('clkChip').textContent=`${kFmt(now,{weekday:'short',day:'2-digit',month:'2-digit'})} ${kTime(now)} · ${w.state==='working'?dur(w.leftToday)+' of work left':w.state==='holiday'?w.holiday:w.state}`;
+  if(st.tab==='calendar'&&$('ckNow'))$('ckNow').textContent=kFmt(now,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  const day=WC.kampalaDay(now);if(day!==ckLastDay){ckLastDay=day;TODAY=new Date();TODAY.setHours(0,0,0,0);render();return}
+  if(now-(clockTick.last||0)>=60000){clockTick.last=now;if(st.tab==='calendar')renderCalendar();if(st.tab==='measure'){renderTw();renderCo()}}}
+setInterval(clockTick,1000);
+$('clkChip').addEventListener('click',()=>{st.tab='calendar';render();window.WorksurfaceGux?.update()});
+
+// ---------- coτ and coλ (SDD build step 4), timed by the clock ----------
+const kampalaMs=day=>WC.kampalaMs(day);
 function twEvents(t){try{return dyRead().filter(e=>e.orgId===dyOrg()&&e.taskId===String(t.id)&&e.source===(t.sample?'simulation':'reported'))}catch(e){return[]}}
+// Waiting since: entered by hand, else the latest of a hand-off in Dynamics, a delegation or a progress report, else the start date.
 function twSince(t){const w=t.coWait||{};if(w.since&&Number.isFinite(Date.parse(w.since+'+03:00')))return{ms:Date.parse(w.since+'+03:00'),from:'entered'};
-  const ho=twEvents(t).filter(e=>e.kind==='handoff').map(e=>e.recordedAt?Date.parse(e.recordedAt):kampalaMs(e.day)).filter(Number.isFinite);
-  if(ho.length)return{ms:Math.max(...ho),from:'last hand-off recorded in Dynamics'};
+  const c=[];twEvents(t).filter(e=>e.kind==='handoff').forEach(e=>{const m=e.recordedAt?Date.parse(e.recordedAt):kampalaMs(e.day);if(Number.isFinite(m))c.push([m,'last hand-off recorded in Dynamics'])});
+  const k=t.clk||{};if(k.delegated)c.push([k.delegated,'delegated to a new owner']);if(k.reported)c.push([k.reported,'last progress report']);
+  if(c.length){c.sort((a,b)=>b[0]-a[0]);return{ms:c[0][0],from:c[0][1]}}
   return t.start&&Number.isFinite(kampalaMs(t.start))?{ms:kampalaMs(t.start),from:'task start date'}:null}
+function twAge(t,sn,now,cal){if(!sn)return NaN;return(t.coWait||{}).basis==='work'?WC.workingHoursBetween(sn.ms,now,cal):Math.max(0,(now-sn.ms)/36e5)}
+function twCalc(t,now=CLK.now()){const cal=calNow(),w=t.coWait||{},f=t.coFlow||{},sn=twSince(t),open=t.status!=='Done',age=twAge(t,sn,now,cal);
+  const tau=!open?{statement:'On time'}:WC.oldestWait([{id:t.id,name:t.name,open,since:sn?sn.ms:NaN,ageHours:age,allowedHours:+w.allowed||0}],now);
+  const fl=WC.handoffFlow(twEvents(t)),lam=fl.perDay==null||!(+f.target>0)?{statement:'Not enough data'}:WC.operatorStatement('co_lambda_flow',fl.perDay,+f.target);
+  return{sn,open,age,tau,fl,lam,w,f}}
 function twBlock(key,title,r,why){const op=WC.OPERATORS[key],ok=r.statement===op.ok,nd=r.statement==='Not enough data',col=nd?'var(--mute)':ok?'var(--ok)':'var(--bad)',tx=WC.OPERATOR_TEXT[r.statement];
   return`<div class="cert" data-tw-op="${key}" style="border-left-color:${col}"><div class="ch"><b>${esc(op.symbol)} · ${esc(title)}</b></div><p data-tw-statement style="font-size:20px;font-weight:600;margin:6px 0;color:${col}">${esc(r.statement)}</p><p class="note">${nd?esc(why):ok?'No action needed.':`${esc(tx[0])}. Next step: ${esc(tx[1])}.`}</p></div>`}
-function renderTw(){const t=sel();if(!t)return;$('twH').textContent='Waiting and flow (coτ, coλ) · '+t.name;const w=t.coWait||{},f=t.coFlow||{},now=Date.now();
-  document.querySelectorAll('[data-tw]').forEach(el=>{if(document.activeElement===el)return;const k=el.dataset.tw;el.value=(k==='target'?f.target:w[k])??''});
-  const sn=twSince(t),open=t.status!=='Done';
-  const mine=!open?{statement:'On time'}:WC.oldestWait([{id:t.id,name:t.name,open,since:sn?sn.ms:NaN,allowedHours:+w.allowed||0}],now);
-  $('twSince').textContent=!open?'This task is done, so nothing is waiting.':sn?`Waiting ${nf(Math.max(0,(now-sn.ms)/36e5),1)} h, since ${new Date(sn.ms).toLocaleString('en-GB',{timeZone:'Africa/Kampala',dateStyle:'short',timeStyle:'short'})} (${sn.from})${w.allowed>0?`, against ${nf(+w.allowed,1)} h allowed`:''}.`:'Enter when the task was opened or last handed over.';
-  const fl=WC.handoffFlow(twEvents(t)),lam=fl.perDay==null||!(+f.target>0)?{statement:'Not enough data'}:WC.operatorStatement('co_lambda_flow',fl.perDay,+f.target);
-  $('twOut').innerHTML=twBlock('co_tau_wait','Is this task waiting too long?',mine,!(w.allowed>0)?'Enter the allowed hours for this type of task.':'Enter when the task was opened or last handed over.')
-    +twBlock('co_lambda_flow','Is work moving between stages?',lam,fl.coveredDays?'Enter the target hand-offs per day.':`Record hand-offs in Dynamics and close each fully recorded day with a coverage marker${fl.uncoveredDays?` (${fl.uncoveredDays} day${fl.uncoveredDays>1?'s':''} recorded but not closed)`:''}.`);
-  const all=WC.oldestWait(st.tasks.map(x=>{const s2=twSince(x);return{id:x.id,name:x.name,open:x.status!=='Done',since:s2?s2.ms:NaN,allowedHours:+(x.coWait||{}).allowed||0}}),now);
-  $('twOrg').textContent=all.task?`Organization (coτ): ${all.statement}. The open task furthest past its allowance is "${all.task.name}": ${nf(all.task.ageHours,1)} h against ${nf(all.task.allowedHours,1)} h allowed.`:'Organization (coτ): Not enough data. Set allowed hours on open tasks.';
+function renderTw(){const t=sel();if(!t)return;$('twH').textContent='Waiting and flow (coτ, coλ) · '+t.name;const now=CLK.now(),cal=calNow(),T=twCalc(t,now),{w,f,sn,fl}=T;
+  document.querySelectorAll('[data-tw]').forEach(el=>{if(document.activeElement===el)return;const k=el.dataset.tw;el.value=(k==='target'?f.target:k==='basis'?(w.basis||'clock'):w[k])??''});
+  const basis=w.basis==='work'?'working hours':'hours';
+  $('twSince').textContent=!T.open?'This task is done, so nothing is waiting.':sn?`Waiting ${dur(T.age)} in ${basis}, since ${kDate(sn.ms)} ${kTime(sn.ms)} (${sn.from})${w.allowed>0?`, against ${nf(+w.allowed,1)} ${basis} allowed`:''}. From the clock.`:'Enter when the task was opened or last handed over.';
+  $('twOut').innerHTML=twBlock('co_tau_wait','Is this task waiting too long?',T.tau,!(w.allowed>0)?'Enter the allowed hours for this type of task.':'Enter when the task was opened or last handed over.')
+    +twBlock('co_lambda_flow','Is work moving between stages?',T.lam,fl.coveredDays?'Enter the target hand-offs per day.':`Record hand-offs in Dynamics and close each fully recorded day with a coverage marker${fl.uncoveredDays?` (${fl.uncoveredDays} day${fl.uncoveredDays>1?'s':''} recorded but not closed)`:''}.`);
+  const all=WC.oldestWait(st.tasks.map(x=>{const s2=twSince(x);return{id:x.id,name:x.name,open:x.status!=='Done',since:s2?s2.ms:NaN,ageHours:twAge(x,s2,now,cal),allowedHours:+(x.coWait||{}).allowed||0}}),now);
+  $('twOrg').textContent=all.task?`Organization (coτ): ${all.statement}. The open task furthest past its allowance is "${all.task.name}": ${dur(all.task.ageHours)} against ${nf(all.task.allowedHours,1)} h allowed.`:'Organization (coτ): Not enough data. Set allowed hours on open tasks.';
   $('twFlow').textContent=fl.coveredDays?`Flow (coλ): ${fl.accepted} hand-offs forward on ${fl.coveredDays} closed day${fl.coveredDays>1?'s':''}, ${nf(fl.perDay,1)} a day${fl.returned?`; ${fl.returned} sent back`:''}${t.sample?'. Sample task: simulation records.':'.'}`:''}
 document.addEventListener('change',e=>{const el=e.target.closest&&e.target.closest('[data-tw]');if(!el)return;const t=sel();if(!t)return;const k=el.dataset.tw,raw=el.value.trim();
   if(k==='target'){const f={...(t.coFlow||{})};if(raw===''||!Number.isFinite(+raw))delete f.target;else f.target=+raw;t.coFlow=f}
-  else{const w={...(t.coWait||{})};if(raw==='')delete w[k];else w[k]=k==='since'?raw:+raw;if(k==='allowed'&&!Number.isFinite(w.allowed))delete w.allowed;t.coWait=w}
+  else{const w={...(t.coWait||{})};if(raw==='')delete w[k];else w[k]=k==='since'||k==='basis'?raw:+raw;if(k==='allowed'&&!Number.isFinite(w.allowed))delete w.allowed;t.coWait=w}
   logL(t,`Waiting and flow: ${k} ${raw===''?'cleared':'set to '+raw}`);render()});
+
+// ---------- Calendar view: clock, month calendar, work calendar, deadlines and report card ----------
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+let CKM=WC.kampalaDay(Date.now()).slice(0,7),CKD=null;
+function taskTime(t,now=CLK.now(),cal=calNow()){
+  const el=WC.elapsedSince(t.start,now,cal),cd=WC.deadlineCountdown(t.due,now,cal),done=t.status==='Done';
+  const spentH=(Array.isArray(t.sess)?t.sess:[]).reduce((a,x)=>a+(+x.min||0),0)/60;
+  let leftH=null;try{const R=wvCalc(t,+t.target||0);leftH=Math.max(0,R.H-wvCalc(t,Math.min(+t.done||0,+t.target||0)).H)}catch(e){}
+  const ppl=+(t.co||{}).ppl>0?+(t.co||{}).ppl:1;
+  let est=null;if(!done&&leftH!=null){try{est=WC.finishEstimate({now,startDay:t.start,dueDay:t.due,remainingHours:leftH,people:ppl,cal})}catch(e){est=null}}
+  return{el,cd,spentH,leftH,ppl,est,done}}
+function deadlineText(T){if(T.done)return['Done','var(--ok)'];if(!T.cd.valid)return['No due date','var(--mute)'];
+  if(T.cd.overdue)return[`Overdue by ${dur(-T.cd.workingHours)} of working time`,'var(--bad)'];
+  if(T.est&&T.est.valid&&T.est.slackHours!=null)return T.est.onTime?[`On track: ${dur(T.est.slackHours)} to spare`,'var(--ok)']:[`Will be late by ${dur(-T.est.slackHours)}`,'var(--bad)'];
+  return['Set the work in Measure to estimate','var(--mute)']}
+function renderCkSettings(cal){const c=st.cal||{};
+  if(!$('ckDays').contains(document.activeElement))$('ckDays').innerHTML=[1,2,3,4,5,6,0].map(d=>`<label class="row" style="font-size:15px"><input type="checkbox" data-ckday-w="${d}" ${cal.days.includes(d)?'checked':''} style="width:20px;height:20px;min-height:0;margin:0;flex:none"> ${DOW[d]}</label>`).join('');
+  const set=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v};set('ckStart',hhmm(cal.start));set('ckEnd',hhmm(cal.end));set('ckBreakAt',hhmm(cal.breakAt));set('ckBreak',cal.breakMin);$('ckUg').checked=cal.ugandaHolidays;
+  $('ckCalNote').textContent=(CLK.err?'Not saved: '+CLK.err+'. ':'')+`${nf(WC.dailyWorkHours(cal),1)} working hours a day, ${nf(WC.dailyWorkHours(cal)*cal.days.length,1)} a week.`+(WC.dailyWorkHours(cal)>8||WC.dailyWorkHours(cal)*cal.days.length>48?' Above the Employment Act limits of 8 a day or 48 a week: extra hours need an overtime agreement.':'');
+  $('ckXList').innerHTML=cal.extra.length?cal.extra.slice().sort((a,b)=>a.day.localeCompare(b.day)).map(x=>`<li><span class="y">•</span> ${esc(fd(x.day))} · ${esc(x.name||'Holiday')} <button data-ckxdel="${esc(x.day)}" aria-label="Remove holiday">Remove</button></li>`).join(''):'<li class="note">No extra holidays yet.</li>';
+  const y=+CKM.slice(0,4),hol=[...(cal.ugandaHolidays?WC.ugandaHolidays(y):new Map())].concat(cal.extra.filter(x=>x.day.startsWith(y+'-')).map(x=>[x.day,x.name||'Holiday'])).sort((a,b)=>a[0].localeCompare(b[0]));
+  $('ckHol').textContent=`Holidays in ${y}: `+(hol.length?hol.map(([d,n])=>`${fd(d)} ${n}`).join(' · '):'none')+'.'}
+function renderCalendar(){const now=CLK.now(),cal=calNow(),today=WC.kampalaDay(now);
+  $('ckNow').textContent=kFmt(now,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  $('ckDate').textContent=kFmt(now,{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'})+' · Kampala (EAT, UTC+3)';
+  $('ckWork').textContent=workLine(now,cal);
+  renderCkSettings(cal);
+  // Month grid, Monday first.
+  const first=CKM+'-01',lead=(WC.weekday(first)+6)%7,dim=WC.dayDiff(first,WC.addDays(first,40).slice(0,7)+'-01');
+  $('ckMonthH').textContent=new Date(Date.parse(first+'T12:00:00Z')).toLocaleString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
+  const due={},start={};st.tasks.forEach(t=>{if(t.due)(due[t.due]=due[t.due]||[]).push(t);if(t.start)(start[t.start]=start[t.start]||[]).push(t)});
+  let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="note" style="text-align:center">${d}</div>`).join('')+'<div></div>'.repeat(lead);
+  for(let i=0;i<dim;i++){const d=WC.addDays(first,i),hol=WC.holidayName(d,cal),wk=WC.isWorkday(d,cal),nd=(due[d]||[]).filter(t=>t.status!=='Done'),ov=d<today&&nd.length;
+    h+=`<button data-ckd="${d}" aria-label="${esc(fd(d)+(hol?', '+hol:'')+(nd.length?', '+nd.length+' due':''))}" style="min-height:52px;padding:4px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;overflow:hidden;${wk?'':'opacity:.7;background:var(--line);'}${d===today?'outline:2px solid var(--acc);':''}${d===CKD?'box-shadow:inset 0 0 0 2px var(--ink);':''}"><b class="mono">${+d.slice(8)}</b>${hol?'<small style="font-size:10px;line-height:1.1">Holiday</small>':''}${nd.length?`<small style="font-size:11px;color:${ov?'var(--bad)':'var(--warn)'}">${nd.length} due</small>`:''}${(start[d]||[]).length?`<small style="font-size:11px">${start[d].length} start</small>`:''}</button>`}
+  $('ckMonth').innerHTML=h;
+  const D=CKD||today,hol=WC.holidayName(D,cal),list=(due[D]||[]).map(t=>`<li><button data-cksel="${t.id}">${esc(t.name)}</button> due${t.status==='Done'?' (done)':''}</li>`).concat((start[D]||[]).map(t=>`<li><button data-cksel="${t.id}">${esc(t.name)}</button> starts</li>`));
+  $('ckDay').innerHTML=`<p style="margin:0;font-size:15px"><b>${esc(kFmt(WC.kampalaMs(D,720),{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}))}</b> · ${hol?esc(hol):WC.isWorkday(D,cal)?`work day, ${nf(WC.dailyWorkHours(cal),1)} h`:'rest day'}</p>`+(list.length?`<ul class="chk" style="margin-top:4px">${list.join('')}</ul>`:'<p class="note" style="margin:4px 0 0">No tasks start or fall due.</p>');
+  // Deadlines and counters.
+  const rows=st.tasks.map(t=>[t,taskTime(t,now,cal)]).sort((a,b)=>String(a[0].due||'9').localeCompare(String(b[0].due||'9')));
+  $('ckTab').innerHTML='<thead><tr><th>Task</th><th>Project</th><th>Status</th><th>Since start</th><th>Due</th><th>Countdown</th><th>Timer spent</th><th>Work left</th><th>Estimated finish</th><th>Deadline</th></tr></thead><tbody>'+rows.map(([t,T])=>{const[dl,col]=deadlineText(T);
+    return`<tr data-ckrow="${t.id}"${t.id===st.sel?' style="background:var(--line)"':''}><td><button data-cksel="${t.id}">${esc(t.name)}</button></td><td>${esc(projOf(t))}</td><td>${esc(t.status)}</td>
+      <td class="r">${T.el.valid?T.el.started?`${T.el.calendarDays} d · ${T.el.workdays} work d<br><span class="note">${dur(T.el.workingHours)} working</span>`:`starts in ${T.el.calendarDays} d`:'—'}</td><td>${t.due?esc(fd(t.due))+(WC.holidayName(t.due,cal)?'<br><span class="note">'+esc(WC.holidayName(t.due,cal))+'</span>':!WC.isWorkday(t.due,cal)?'<br><span class="note">rest day</span>':''):'—'}</td>
+      <td class="r" data-ck-count>${T.done?'—':T.cd.valid?T.cd.overdue?`<span style="color:var(--bad)">${-T.cd.calendarDays} d overdue</span>`:`${T.cd.calendarDays} d · ${T.cd.workdays} work d<br><span class="note">${dur(T.cd.workingHours)} working</span>`:'—'}</td>
+      <td class="r">${T.spentH?dur(T.spentH):'—'}</td><td class="r">${T.leftH==null||T.done?'—':`${dur(T.leftH)}${T.ppl>1?`<br><span class="note">${T.ppl} people</span>`:''}`}</td>
+      <td>${T.est&&T.est.valid?`${esc(kDate(T.est.finish))} ${kTime(T.est.finish)}`:'—'}</td><td data-ck-deadline style="color:${col}">${esc(dl)}</td></tr>`}).join('')+'</tbody>';
+  renderReport(now,cal)}
+// Report card: task and project. Built once as rows, shown as HTML and copied as plain text.
+function reportRows(t,now,cal){const T=taskTime(t,now,cal),out=[],st2=[];
+  const L=t.lift?liftResult(t):null,CR=coResult(t),TW=twCalc(t,now);
+  const add=(sym,q,r)=>{const tx=WC.OPERATOR_TEXT[r.statement];st2.push([sym,q,r.statement,tx&&r.statement!=='Not enough data'?tx.join('. Next step: ')+'.':'']) };
+  if(L&&L.statement!=='Not enough data')add('Lifting','Is the load within the recommended limit?',L);
+  add('coρ','Does the work fit the capacity?',CR.rho);add('coπ','Is the task taking the right time?',CR.pi);
+  add('coτ','Is anything waiting too long?',TW.tau);add('coλ','Is work moving between stages?',TW.lam);
+  st2.sort((a,b)=>(b[2]==='Unsafe')-(a[2]==='Unsafe'));
+  const[dl]=deadlineText(T),R=wvCalc(t,+t.target||0),E=wvCalc(t,Math.min(+t.done||0,+t.target||0));
+  out.push(['Status',`${t.status} · stage ${STG[t.stage]?STG[t.stage][0]:t.stage} · owner role ${t.owner||'not set'}`]);
+  out.push(['Progress',`${nf(+t.done||0,0)} of ${nf(+t.target||0,0)} ${unitOfT(t)} (${pct((+t.target||0)?Math.min(1,(+t.done||0)/(+t.target)):0)})`]);
+  out.push(['Time since start',T.el.valid?T.el.started?`${T.el.calendarDays} day${T.el.calendarDays===1?'':'s'}, ${T.el.workdays} work day${T.el.workdays===1?'':'s'}, ${dur(T.el.workingHours)} of working time (from ${fd(t.start)})`:`starts ${fd(t.start)}`:'no start date']);
+  out.push(['Deadline',T.cd.valid?`${fd(t.due)} ${hhmm(cal.end)} · `+(T.done?'done':T.cd.overdue?`overdue by ${dur(-T.cd.workingHours)} of working time`:`${T.cd.calendarDays} day${T.cd.calendarDays===1?'':'s'}, ${T.cd.workdays} work day${T.cd.workdays===1?'':'s'}, ${dur(T.cd.workingHours)} of working time left`):'no due date']);
+  out.push(['Time spent',T.spentH?`${dur(T.spentH)} on the timer in ${(t.sess||[]).length} session${(t.sess||[]).length===1?'':'s'}`:'nothing timed yet']);
+  out.push(['Estimate',T.done?'finished'+(t.clk&&t.clk.finished?` ${kDate(t.clk.finished)} ${kTime(t.clk.finished)}`:''):T.est&&T.est.valid?`${dur(T.leftH)} of standard work left${T.ppl>1?` shared by ${T.ppl} people`:''}: finish ${kDate(T.est.finish)} ${kTime(T.est.finish)}. ${dl}.`:'set the work in Measure to estimate']);
+  out.push(['Work value',`${nf(E.wvu,1)} of ${nf(R.wvu,1)} WVU earned (planned ${dur(R.H)} of standard work)`]);
+  const k=t.clk||{},last=[['reported',k.reported],['delegated',k.delegated],['finished',k.finished]].filter(x=>x[1]).sort((a,b)=>b[1]-a[1])[0];
+  if(last)out.push(['Last change',`${last[0]} ${kDate(last[1])} ${kTime(last[1])}`]);
+  return{out,stm:st2,T}}
+let RC_TEXT='';
+function renderReport(now=CLK.now(),cal=calNow()){const t=sel();if(!t)return;const P=projOf(t),ts=st.tasks.filter(x=>projOf(x)===P),R=reportRows(t,now,cal);
+  $('rcH').textContent='Report card · '+t.name;
+  const stHtml=R.stm.map(([sym,q,stt,why])=>{const nd=stt==='Not enough data',bad=stt==='Unsafe'||(!nd&&!Object.values(WC.OPERATORS).some(o=>o.ok===stt)),col=nd?'var(--mute)':bad?'var(--bad)':'var(--ok)';
+    return`<li data-rc-statement="${esc(sym)}"><b>${esc(sym)}</b> · ${esc(q)} <b style="color:${col}">${esc(stt)}</b>${!nd&&bad&&why?`<br><span class="note">${esc(why)}</span>`:''}</li>`}).join('');
+  // Project: every task in it, counted the same way.
+  const TT=ts.map(x=>[x,taskTime(x,now,cal)]),open=TT.filter(([x])=>x.status!=='Done'),late=open.filter(([,T])=>T.cd.overdue||(T.est&&T.est.valid&&T.est.onTime===false));
+  const fin=open.map(([,T])=>T.est&&T.est.valid?T.est.finish:null).filter(Number.isFinite),pw=ts.reduce((a,x)=>a+wvCalc(x,+x.target||0).wvu,0),ew=ts.reduce((a,x)=>a+wvCalc(x,Math.min(+x.done||0,+x.target||0)).wvu,0);
+  const flag={};ts.forEach(x=>reportRows(x,now,cal).stm.forEach(([sym,,stt])=>{const op=Object.values(WC.OPERATORS).find(o=>o.not===stt);if(op||stt==='Unsafe')(flag[stt]=flag[stt]||[]).push(x.name)}));
+  const proj=[['Tasks',`${ts.length} (${ts.length-open.length} done, ${open.length} open)`],['Deadlines',late.length?`${late.length} overdue or forecast late: ${late.map(([x])=>x.name).join(', ')}`:'all open tasks on track'],
+    ['Estimated finish',fin.length?`${kDate(Math.max(...fin))} ${kTime(Math.max(...fin))} (last task)`:'—'],['Work value',`${nf(ew,1)} of ${nf(pw,1)} WVU earned`],
+    ['Needs action',Object.keys(flag).length?Object.entries(flag).sort((a,b)=>(b[0]==='Unsafe')-(a[0]==='Unsafe')).map(([k,v])=>`${k}: ${v.join(', ')}`).join(' · '):'nothing flagged']];
+  const kv=rows=>rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  $('rcBody').innerHTML=`<p class="note" style="margin:0">As of ${esc(kDate(now))} ${kTime(now)} Kampala.</p><dl class="rc">${kv(R.out)}</dl><h3 style="margin:12px 0 4px;font-size:16px">Statements</h3><ul class="chk">${stHtml}</ul><h3 style="margin:12px 0 4px;font-size:16px">Project: ${esc(P)}</h3><dl class="rc" data-rc-project>${kv(proj)}</dl>`;
+  RC_TEXT=[`Report card: ${t.name}`,`As of ${kDate(now)} ${kTime(now)} Kampala`,...R.out.map(([k,v])=>`${k}: ${v}`),'Statements:',...R.stm.map(([sym,,stt,why])=>`  ${sym}: ${stt}${why&&stt!=='Not enough data'&&!Object.values(WC.OPERATORS).some(o=>o.ok===stt)?' ('+why+')':''}`),`Project: ${P}`,...proj.map(([k,v])=>`  ${k}: ${v}`)].join('\n')}
+$('rcCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(RC_TEXT);toast('Report card copied as text.')}catch(e){toast('Copy is blocked here: select the report and copy it.')}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cksel],[data-ckd],[data-ckxdel]');if(!b||!$('ckMonth'))return;
+  if(b.dataset.cksel){st.sel=+b.dataset.cksel;render()}
+  else if(b.dataset.ckd){CKD=b.dataset.ckd;renderCalendar()}
+  else if(b.dataset.ckxdel){const c={...(st.cal||{})};c.extra=(c.extra||[]).filter(x=>x.day!==b.dataset.ckxdel);st.cal=c;render()}});
+$('ckPrev').addEventListener('click',()=>{const[y,m]=CKM.split('-').map(Number);CKM=m===1?`${y-1}-12`:`${y}-${pad(m-1)}`;renderCalendar()});
+$('ckNext').addEventListener('click',()=>{const[y,m]=CKM.split('-').map(Number);CKM=m===12?`${y+1}-01`:`${y}-${pad(m+1)}`;renderCalendar()});
+$('ckToday').addEventListener('click',()=>{CKM=WC.kampalaDay(CLK.now()).slice(0,7);CKD=null;renderCalendar()});
+function ckSave(patch){const next={...WC.WORK_CALENDAR,...(st.cal||{}),...patch};try{WC.workCalendar(next);st.cal={days:next.days,start:next.start,end:next.end,breakAt:next.breakAt,breakMin:next.breakMin,ugandaHolidays:next.ugandaHolidays,extra:next.extra||[]};CLK.err='';render()}catch(e){CLK.err=e.message;$('ckCalNote').textContent='Not saved: '+e.message+'.'}}
+document.addEventListener('change',e=>{const el=e.target;if(!el||!$('ckDays'))return;
+  if(el.dataset&&el.dataset.ckdayW!=null){ckSave({days:[...document.querySelectorAll('[data-ckday-w]')].filter(x=>x.checked).map(x=>+x.dataset.ckdayW)})}
+  else if(el.id==='ckStart'||el.id==='ckEnd'||el.id==='ckBreakAt'){const v=mins(el.value);if(Number.isFinite(v))ckSave({[{ckStart:'start',ckEnd:'end',ckBreakAt:'breakAt'}[el.id]]:v})}
+  else if(el.id==='ckBreak'){ckSave({breakMin:Math.max(0,Math.round(+el.value||0))})}
+  else if(el.id==='ckUg'){ckSave({ugandaHolidays:el.checked})}});
+$('ckXAdd').addEventListener('click',()=>{const d=$('ckXDay').value,n=$('ckXName').value.trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){$('ckCalNote').textContent='Choose a date for the holiday.';return}
+  const ex=((st.cal||{}).extra||[]).filter(x=>x.day!==d).concat([{day:d,name:n||'Holiday'}]);ckSave({extra:ex});$('ckXDay').value='';$('ckXName').value=''});
+$('coCalHrs').addEventListener('click',()=>{const t=sel();if(!t)return;const h=WC.dailyWorkHours(calNow());t.co={...(t.co||{}),hrs:h};logL(t,`Co-series input: available working hours each in a day set to ${h} from the work calendar`);render()});
 
 // ---------- Workload lift: work units (WVU) and energy (kJ) ----------
 const WL_PROFILES=['Lead or head','Senior','Skilled','Practised','Junior or beginner'];

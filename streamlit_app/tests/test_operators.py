@@ -21,5 +21,18 @@ class Operators(unittest.TestCase):
             W.calc("operatorStatement", "co_mu", 1, 1)
 
 
+class Clock(unittest.TestCase):
+    """Time and dates come from calc-core.js's one clock, in Kampala time, never from Python."""
+    NOW = 1798614000000  # Wednesday 30/12/2026 10:00 in Kampala
+
+    def test_deadline_and_finish(self):
+        d = W.calc("deadlineCountdown", "2027-01-04", self.NOW, {})
+        self.assertEqual([d["calendarDays"], d["workdays"], d["workingHours"]], [5, 3, 22])
+        e = W.calc("finishEstimate", {"now": self.NOW, "dueDay": "2027-01-04", "remainingHours": 20, "people": 1, "cal": {}})
+        self.assertEqual([e["finishDay"], e["slackHours"]], ["2027-01-04", 2])
+        self.assertEqual(W.calc("holidayName", "2027-03-26", {}), "Good Friday")
+        self.assertEqual(W.calc("workState", self.NOW, {})["state"], "working")
+
+
 if __name__ == "__main__":
     unittest.main()

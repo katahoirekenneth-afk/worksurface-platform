@@ -273,3 +273,7 @@ Start with coρ and coπ, because people-needed calculations come first and both
 
 **Notes for the owner:**
 - The coσ row says "Added to file upload worksurface analyzer for consistency test". The analyzer does not compute coσ yet: it needs a decision on which measurements in an uploaded file count (for example a CSV column of task times with its USL and LSL). It is listed as a question in `docs/QWEN_HOSTING_PLAN.md`.
+
+### Clock and work calendar (30/12/2026)
+- coτ and coλ take their times and days from the one clock in `calc-core.js` (Kampala time). coτ's "waiting since" is the latest hand-off, delegation or progress report unless one is entered; the wait can be counted in working hours on the work calendar. coρ's hours each in a day can come from the work calendar (8 by default, Employment Act 2006).
+- Open: Uganda's holiday list (fixed dates, Good Friday, Easter Monday built in; Eid dates added each year) needs checking against the government notice every year. Whether coτ should count in working hours by default is the owner's call (now: clock hours).
