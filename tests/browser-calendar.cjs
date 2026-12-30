@@ -60,6 +60,40 @@ const files=new Map([['/','index.html'],['/framework-contract.js','framework-con
    await page.locator('#coCalHrs').click();assert.equal(await page.locator('#coHrs').inputValue(),'8');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+'px horizontal overflow');
    await page.locator('[data-tab=calendar]').click();
+   // Automatic messages: the delegation reply and the clock's reminders (in-app only).
+   const am=await page.locator('#amLog').textContent();
+   assert.match(am,/To Night shift lead: "Cold room stock count" is now yours, due 01\/01\/2027 17:00/);
+   assert.match(am,/Deadline passed: "Rider dispatch reconciliation"/);
+   assert.match(await page.locator('[data-am-msg]').first().textContent(),/30\/12\/2026/);
+   // Schedule: the new owner's queue; week view shows the blocks; the Schedule layer hides them.
+   assert.match(await page.locator('#scTab').textContent(),/Cold room stock countNight shift lead/);
+   assert.match(await page.locator('#scOwners').textContent(),/Night shift lead: 1 task queued/);
+   await page.locator('[data-ckv=week]').click();
+   assert.equal(await page.locator('[data-ckday]').count(),7);assert.match(await page.locator('#ckMonthH').textContent(),/Week 28\/12\/2026 – 03\/01\/2027/);
+   assert.match(await page.locator('[data-ckday="2026-12-31"]').textContent(),/Company closure/);
+   assert.ok(await page.locator('[data-ck-block]').count()>0);assert.match(await page.locator('[data-ckday="2027-01-02"]').textContent(),/Cold room stock count · Night shift lead/);
+   await page.locator('[data-ckl=sched]').uncheck();assert.equal(await page.locator('[data-ck-block]').count(),0);await page.locator('[data-ckl=sched]').check();
+   await page.locator('[data-ckv=day]').click();assert.equal(await page.locator('[data-ckday]').count(),1);await page.locator('[data-ckv=month]').click();
+   // Period summary by owner role, then by project.
+   assert.match(await page.locator('#psHead').textContent(),/Work week 28\/12\/2026 – 03\/01\/2027/);
+   assert.match(await page.locator('[data-ps-row="Night shift lead"] [data-ps-rho]').textContent(),/Healthy|Not worth it|Not enough data|Over|Under|Idle/);
+   await page.locator('#psBy').selectOption('project');assert.ok(await page.locator('[data-ps-row="Stores upgrade"]').count()===1);
+   await page.locator('#psKind').selectOption('month');assert.match(await page.locator('#psHead').textContent(),/Work month 01\/12\/2026 – 31\/12\/2026/);
+   // Status checks and the delivery review.
+   assert.match(await page.locator('[data-vs=overdue]').first().textContent(),/Rider dispatch reconciliation: Past its deadline and not done/);
+   const dr=page.locator('[data-rv]').first();await dr.selectOption('Accepted');
+   assert.equal(await page.locator('[data-rv]').first().inputValue(),'Accepted');assert.match(await page.locator('[data-dr]').first().textContent(),/Time not recorded|On time|Late by/);
+   // Theatre mode for leads: open, group by owner role, close with Esc.
+   await page.locator('#thOpen').click();assert.equal(await page.locator('#theatre').isVisible(),true);
+   assert.ok(await page.locator('[data-th-tile]').count()>0);
+   await page.locator('#thBy').selectOption('owner');assert.equal(await page.locator('[data-th-tile="Night shift lead"]').count(),1);
+   const th=await page.locator('#theatre').textContent();assert.match(th,/Work week 28\/12\/2026 – 03\/01\/2027/);assert.doesNotMatch(th,/°|score|rank/i);
+   assert.ok(await page.evaluate(()=>{const e=document.getElementById('theatre');return e.scrollWidth<=e.clientWidth+1}),width+'px theatre overflow');
+   if(process.env.SHOT)await page.screenshot({path:process.env.SHOT+'/theatre-'+width+'.png'});
+   await page.keyboard.press('Escape');assert.equal(await page.locator('#theatre').isVisible(),false);
+   // End of the work day: one summary message.
+   await page.clock.fastForward(2.5*3600e3);await page.clock.runFor(1100);
+   assert.match(await page.locator('#amLog').textContent(),/Work day summary 30\/12\/2026: /);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+'px calendar overflow');
    if(process.env.SHOT){await page.locator('[data-pane=calendar]').screenshot({path:process.env.SHOT+'/cal-'+width+'.png'})}
    assert.deepEqual(errors,[]);console.log('PASS clock and calendar '+width+'px');await page.close();

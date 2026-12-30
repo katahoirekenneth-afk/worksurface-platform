@@ -188,6 +188,18 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
 </header>
 <div class="card drawer" id="drawer" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Notifications</h2><button id="readAll">Mark all read</button></div><div id="ntList"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="theatre" role="dialog" aria-modal="true" aria-labelledby="thH" hidden style="position:fixed;inset:0;z-index:60;background:var(--bg,#111);color:var(--ink);overflow:auto;padding:18px">
+  <div class="tools" style="align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <div><h2 id="thH" style="margin:0;font-size:26px">Outlook for leads</h2><p id="thSub" class="note" style="margin:4px 0 0"></p></div>
+    <div class="tools" style="flex-wrap:wrap"><select id="thBy" aria-label="Group by"><option value="team">Teams</option><option value="owner">Owner roles (individuals)</option><option value="project">Projects</option><option value="task">Tasks</option></select>
+      <select id="thKind" aria-label="Period"><option value="day">Work day</option><option value="week">Work week</option><option value="month">Work month</option></select>
+      <button id="thPrev" aria-label="Previous period">‹</button><button id="thNext" aria-label="Next period">›</button><button id="thClose" class="pri">Close (Esc)</button></div>
+  </div>
+  <div id="thTotals" style="margin-top:12px;font-size:18px"></div>
+  <div id="thGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:12px"></div>
+  <p class="note" style="margin-top:12px">Statements describe the work and the load, never a person's worth, and never approve pay or discipline.</p>
+</div>
+
 
 <section class="band" id="setPanel" hidden>
   <div class="card"><h2>Communication norms</h2>
@@ -358,6 +370,8 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
       <p id="ckDate" style="margin:4px 0 0;font-size:16px"></p>
       <p id="ckWork" style="margin:6px 0 0;font-size:16px;font-weight:600"></p>
       <div class="tools" style="margin-top:10px;align-items:center"><button id="ckPrev" aria-label="Previous month">‹</button><b id="ckMonthH" style="min-width:10em;text-align:center"></b><button id="ckNext" aria-label="Next month">›</button><button id="ckToday">Today</button></div>
+      <div class="tools" style="margin-top:8px" role="group" aria-label="Calendar view"><button data-ckv="month">Month</button><button data-ckv="week">Week</button><button data-ckv="day">Day</button><button id="thOpen" class="pri">Theatre mode for leads</button></div>
+      <fieldset style="border:0;padding:0;margin:8px 0 0"><legend class="note">Layers</legend><div id="ckLayers" class="tools" style="margin-top:4px"></div></fieldset>
       <div id="ckMonth" role="grid" aria-label="Month calendar" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px"></div>
       <div id="ckDay" style="margin-top:8px"></div>
     </div>
@@ -379,6 +393,33 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
   <div class="card" style="margin-top:16px"><h2>Deadlines and counters</h2>
     <p class="note">Every task: time since start, countdown to its deadline (the end of the working day on the due date), time spent on the timer, standard hours of work left from Measure, and the estimated finish on the work calendar with the people set in Measure (coρ), or one person. Select a row for its report card.</p>
     <div class="scroll" style="margin-top:8px"><table class="vt" id="ckTab"></table></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Schedule</h2>
+    <p class="note">Open work placed on the work calendar automatically: each owner works one task at a time, the earliest deadline first, from the task's start date. Work left comes from Measure; people on a task (coρ) share it. Change a due date, owner or the work, and the schedule moves at once.</p>
+    <div id="scOwners" style="margin-top:8px"></div>
+    <div class="scroll" style="margin-top:8px"><table class="vt" id="scTab"></table></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Summary by period</h2>
+    <p class="note">Work day, work week (Monday to Sunday) or work month around the day chosen in the calendar. Scheduled hours against the hours the group has give a coρ statement for the group; timed hours come from the timer, reported work and WVU from progress reports, deadlines from the tasks. It counts work and never rates a person.</p>
+    <form class="rf" onsubmit="return false" style="margin-top:8px"><label>Period<select id="psKind"><option value="day">Work day</option><option value="week">Work week</option><option value="month">Work month</option></select></label>
+      <label>Group by<select id="psBy"><option value="owner">Owner role (individual)</option><option value="team">Team</option><option value="project">Project</option><option value="task">Task</option></select></label></form>
+    <p id="psHead" style="margin:8px 0 0;font-weight:600"></p>
+    <div class="scroll" style="margin-top:8px"><table class="vt" id="psTab"></table></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Status checks</h2>
+    <p class="note">Checks that each task's recorded status agrees with its counts and dates: done but not all counted, all counted but not done, start date passed, no progress report within the agreed interval, blocked with no reason, past the deadline.</p>
+    <ul id="vsList" class="chk" style="margin-top:8px"></ul>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>After the deadline: delivery review</h2>
+    <p class="note">Every finished task against its deadline, in working hours, with the lead's review. "Needs rework" logs the decision and reopens nothing by itself.</p>
+    <div class="scroll" style="margin-top:8px"><table class="vt" id="drTab"></table></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Automatic messages</h2>
+    <p class="note">Timed and dated messages from the clock, added to this app's notifications (the bell shows how many are unread) without interrupting what you are doing. Nothing is sent by email or text message. Each message is sent once per task per day.</p>
+    <div id="amRules" style="margin-top:8px;display:grid;gap:6px"></div>
+    <form class="rf" onsubmit="return false" style="margin-top:8px"><label>Warn when the deadline is within (working hours)<input id="amSoon" type="number" min="1" max="80" step="1"></label><label>Progress report expected every (working hours)<input id="amEvery" type="number" min="1" max="200" step="1"></label></form>
+    <h3 style="margin:12px 0 4px;font-size:16px">Latest automatic messages</h3>
+    <ul id="amLog" class="chk"></ul>
   </div>
   <div class="card" style="margin-top:16px"><h2 id="rcH">Report card</h2>
     <p class="note">The selected task and its project in one place: time, progress, work value and the co-series statements, with Unsafe first. Statements describe the work, never a person, and never approve pay or discipline.</p>
@@ -1811,7 +1852,7 @@ $('liftClear').addEventListener('click',()=>{const t=sel();if(!t)return;delete t
 
 // ---------- One clock for the whole account (Kampala time) ----------
 // Every time and date calculation goes through WorksurfaceCalc with this "now" and this work calendar.
-const CLK={now:()=>Date.now(),err:''};
+const CLK={now:()=>Date.now(),err:'',q:[]};
 function calNow(){try{CLK.err='';return WC.workCalendar(st.cal||{})}catch(e){CLK.err=e.message;return WC.workCalendar({})}}
 const kFmt=(ms,o)=>new Date(ms).toLocaleString('en-GB',{timeZone:'Africa/Kampala',...o});
 const kDate=ms=>kFmt(ms,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}),kTime=ms=>kFmt(ms,{hour:'2-digit',minute:'2-digit',hour12:false});
@@ -1823,18 +1864,19 @@ function workLine(now,cal){const w=WC.workState(now,cal),nx=w.nextStart?` Next w
 function clockWatch(){const now=CLK.now(),seen=st.clkSeen=st.clkSeen||{};
   for(const t of st.tasks){const cur={owner:String(t.owner||''),done:+t.done||0,status:t.status},p=seen[t.id];
     if(p){const k={...(t.clk||{})};let ch=false;
-      if(p.owner!==cur.owner){k.delegated=now;ch=true}
-      if(p.done!==cur.done){k.reported=now;ch=true}
+      if(p.owner!==cur.owner){k.delegated=now;ch=true;CLK.q.push([t,'delegate'])}
+      if(p.done!==cur.done){k.reported=now;ch=true;CLK.q.push([t,'report'])}
       if(p.status!==cur.status&&cur.status==='Done'){k.finished=now;ch=true}
       if(p.status!==cur.status&&cur.status!=='Done'&&p.status==='Not started'){k.started=now;ch=true}
       if(ch)t.clk=k}
-    seen[t.id]=cur}}
+    seen[t.id]=cur}
+  if(CLK.q.length){const q=CLK.q.splice(0);setTimeout(()=>{q.forEach(([t,w])=>autoChange(t,w,now));renderNotes();save()},0)}}
 let ckLastDay=WC.kampalaDay(Date.now());
 function clockTick(){const now=CLK.now(),cal=calNow(),w=WC.workState(now,cal);
   $('clkChip').textContent=`${kFmt(now,{weekday:'short',day:'2-digit',month:'2-digit'})} ${kTime(now)} · ${w.state==='working'?dur(w.leftToday)+' of work left':w.state==='holiday'?w.holiday:w.state}`;
   if(st.tab==='calendar'&&$('ckNow'))$('ckNow').textContent=kFmt(now,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
   const day=WC.kampalaDay(now);if(day!==ckLastDay){ckLastDay=day;TODAY=new Date();TODAY.setHours(0,0,0,0);render();return}
-  if(now-(clockTick.last||0)>=60000){clockTick.last=now;if(st.tab==='calendar')renderCalendar();if(st.tab==='measure'){renderTw();renderCo()}}}
+  if(now-(clockTick.last||0)>=60000){clockTick.last=now;const n0=st.notes.length;try{autoTick(now)}catch(e){}if(st.notes.length!==n0){renderNotes();save()}if(st.tab==='calendar')renderCalendar();if(st.tab==='measure'){renderTw();renderCo()}renderTheatre()}}
 setInterval(clockTick,1000);
 $('clkChip').addEventListener('click',()=>{st.tab='calendar';render();window.WorksurfaceGux?.update()});
 
@@ -1876,8 +1918,16 @@ function taskTime(t,now=CLK.now(),cal=calNow()){
   const spentH=(Array.isArray(t.sess)?t.sess:[]).reduce((a,x)=>a+(+x.min||0),0)/60;
   let leftH=null;try{const R=wvCalc(t,+t.target||0);leftH=Math.max(0,R.H-wvCalc(t,Math.min(+t.done||0,+t.target||0)).H)}catch(e){}
   const ppl=+(t.co||{}).ppl>0?+(t.co||{}).ppl:1;
-  let est=null;if(!done&&leftH!=null){try{est=WC.finishEstimate({now,startDay:t.start,dueDay:t.due,remainingHours:leftH,people:ppl,cal})}catch(e){est=null}}
+  let est=null;if(!done&&leftH!=null){const it=schedNow(now,cal).byId[t.id];if(it)est={valid:true,finish:it.finish,finishDay:it.finishDay,slackHours:it.slackHours,onTime:!it.late,start:it.start};
+    else if(leftH===0)est=null}
   return{el,cd,spentH,leftH,ppl,est,done}}
+// The schedule: open work on the work calendar, one task at a time per owner, earliest deadline first. Worked out once a minute or on any change.
+let SCM={k:'',v:null};
+function leftHours(t){try{return Math.max(0,wvCalc(t,+t.target||0).H-wvCalc(t,Math.min(+t.done||0,+t.target||0)).H)}catch(e){return null}}
+function schedNow(now=CLK.now(),cal=calNow()){const items=st.tasks.filter(t=>t.status!=='Done').map(t=>({id:t.id,owner:String(t.owner||'No owner'),hours:leftHours(t)||0,people:+(t.co||{}).ppl>0?+(t.co||{}).ppl:1,startDay:t.start,dueDay:t.due}));
+  const k=Math.floor(now/6e4)+'|'+JSON.stringify(items)+'|'+JSON.stringify(st.cal||{});if(SCM.k===k)return SCM.v;
+  let v;try{const S=WC.scheduleWork(items,{now,cal});v={...S,byId:Object.fromEntries(S.items.map(x=>[x.id,x])),err:''}}catch(e){v={blocks:[],items:[],owners:{},byId:{},err:e.message}}
+  SCM={k,v};return v}
 function deadlineText(T){if(T.done)return['Done','var(--ok)'];if(!T.cd.valid)return['No due date','var(--mute)'];
   if(T.cd.overdue)return[`Overdue by ${dur(-T.cd.workingHours)} of working time`,'var(--bad)'];
   if(T.est&&T.est.valid&&T.est.slackHours!=null)return T.est.onTime?[`On track: ${dur(T.est.slackHours)} to spare`,'var(--ok)']:[`Will be late by ${dur(-T.est.slackHours)}`,'var(--bad)'];
@@ -1894,14 +1944,7 @@ function renderCalendar(){const now=CLK.now(),cal=calNow(),today=WC.kampalaDay(n
   $('ckDate').textContent=kFmt(now,{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'})+' · Kampala (EAT, UTC+3)';
   $('ckWork').textContent=workLine(now,cal);
   renderCkSettings(cal);
-  // Month grid, Monday first.
-  const first=CKM+'-01',lead=(WC.weekday(first)+6)%7,dim=WC.dayDiff(first,WC.addDays(first,40).slice(0,7)+'-01');
-  $('ckMonthH').textContent=new Date(Date.parse(first+'T12:00:00Z')).toLocaleString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
-  const due={},start={};st.tasks.forEach(t=>{if(t.due)(due[t.due]=due[t.due]||[]).push(t);if(t.start)(start[t.start]=start[t.start]||[]).push(t)});
-  let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="note" style="text-align:center">${d}</div>`).join('')+'<div></div>'.repeat(lead);
-  for(let i=0;i<dim;i++){const d=WC.addDays(first,i),hol=WC.holidayName(d,cal),wk=WC.isWorkday(d,cal),nd=(due[d]||[]).filter(t=>t.status!=='Done'),ov=d<today&&nd.length;
-    h+=`<button data-ckd="${d}" aria-label="${esc(fd(d)+(hol?', '+hol:'')+(nd.length?', '+nd.length+' due':''))}" style="min-height:52px;padding:4px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;overflow:hidden;${wk?'':'opacity:.7;background:var(--line);'}${d===today?'outline:2px solid var(--acc);':''}${d===CKD?'box-shadow:inset 0 0 0 2px var(--ink);':''}"><b class="mono">${+d.slice(8)}</b>${hol?'<small style="font-size:10px;line-height:1.1">Holiday</small>':''}${nd.length?`<small style="font-size:11px;color:${ov?'var(--bad)':'var(--warn)'}">${nd.length} due</small>`:''}${(start[d]||[]).length?`<small style="font-size:11px">${start[d].length} start</small>`:''}</button>`}
-  $('ckMonth').innerHTML=h;
+  const{due,start}=ckIndex();renderCkGrid(now,cal,today);
   const D=CKD||today,hol=WC.holidayName(D,cal),list=(due[D]||[]).map(t=>`<li><button data-cksel="${t.id}">${esc(t.name)}</button> due${t.status==='Done'?' (done)':''}</li>`).concat((start[D]||[]).map(t=>`<li><button data-cksel="${t.id}">${esc(t.name)}</button> starts</li>`));
   $('ckDay').innerHTML=`<p style="margin:0;font-size:15px"><b>${esc(kFmt(WC.kampalaMs(D,720),{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}))}</b> · ${hol?esc(hol):WC.isWorkday(D,cal)?`work day, ${nf(WC.dailyWorkHours(cal),1)} h`:'rest day'}</p>`+(list.length?`<ul class="chk" style="margin-top:4px">${list.join('')}</ul>`:'<p class="note" style="margin:4px 0 0">No tasks start or fall due.</p>');
   // Deadlines and counters.
@@ -1912,7 +1955,118 @@ function renderCalendar(){const now=CLK.now(),cal=calNow(),today=WC.kampalaDay(n
       <td class="r" data-ck-count>${T.done?'—':T.cd.valid?T.cd.overdue?`<span style="color:var(--bad)">${-T.cd.calendarDays} d overdue</span>`:`${T.cd.calendarDays} d · ${T.cd.workdays} work d<br><span class="note">${dur(T.cd.workingHours)} working</span>`:'—'}</td>
       <td class="r">${T.spentH?dur(T.spentH):'—'}</td><td class="r">${T.leftH==null||T.done?'—':`${dur(T.leftH)}${T.ppl>1?`<br><span class="note">${T.ppl} people</span>`:''}`}</td>
       <td>${T.est&&T.est.valid?`${esc(kDate(T.est.finish))} ${kTime(T.est.finish)}`:'—'}</td><td data-ck-deadline style="color:${col}">${esc(dl)}</td></tr>`}).join('')+'</tbody>';
-  renderReport(now,cal)}
+  renderSchedule(now,cal);renderPeriod(now,cal);renderChecks(now,cal);renderDelivery(now,cal);renderAuto();renderReport(now,cal)}
+// ---------- Calendar views (month, week, day), layers, period summary, status checks, delivery review, automatic messages ----------
+const CK_LAYERS=[['tasks','Tasks'],['projects','Projects'],['org','Organization'],['sched','Schedule'],['deadlines','Deadlines']];
+const ckL=()=>({tasks:1,projects:1,org:1,sched:1,deadlines:1,...(st.ckL||{})});
+function ckIndex(){const due={},start={},fin={},pdue={};st.tasks.forEach(t=>{if(t.due)(due[t.due]=due[t.due]||[]).push(t);if(t.start)(start[t.start]=start[t.start]||[]).push(t);
+    const f=(t.clk||{}).finished;if(t.status==='Done'&&f)(fin[WC.kampalaDay(f)]=fin[WC.kampalaDay(f)]||[]).push(t)});
+  const P={};st.tasks.forEach(t=>{const p=projOf(t);if(t.due&&(!P[p]||t.due>P[p]))P[p]=t.due});Object.entries(P).forEach(([p,d])=>(pdue[d]=pdue[d]||[]).push(p));
+  return{due,start,fin,pdue}}
+const grpOf=(t,by)=>by==='team'?(obTeamOf(t)||'No team'):by==='project'?projOf(t):by==='task'?t.name:String(t.owner||'No owner');
+const tName=id=>(st.tasks.find(x=>x.id===id)||{}).name||'';
+function dayCell(d,cal,today,X,L,S){const hol=WC.holidayName(d,cal),wk=WC.isWorkday(d,cal),nd=(X.due[d]||[]).filter(t=>t.status!=='Done'),ov=d<today&&nd.length,sh=S.blocks.filter(k=>k.day===d).reduce((a,k)=>a+k.workHours,0);
+  const fin=X.fin[d]||[],late=fin.filter(t=>{const r=WC.deliveryReview({dueDay:t.due,finishedAt:t.clk.finished,cal});return r.known&&!r.onTime}).length;
+  const bits=[L.org&&hol?'<small style="font-size:10px;line-height:1.1">Holiday</small>':'',
+    L.tasks&&nd.length?`<small style="font-size:11px;color:${L.deadlines&&ov?'var(--bad)':'var(--warn)'}">${nd.length} due</small>`:'',L.tasks&&(X.start[d]||[]).length?`<small style="font-size:11px">${X.start[d].length} start</small>`:'',
+    L.projects&&(X.pdue[d]||[]).length?`<small style="font-size:11px">${X.pdue[d].length} project due</small>`:'',L.sched&&sh?`<small style="font-size:11px;color:var(--acc)">${nf(sh,1)} h planned</small>`:'',
+    L.deadlines&&fin.length?`<small style="font-size:11px;color:${late?'var(--bad)':'var(--ok)'}">${fin.length} delivered${late?`, ${late} late`:''}</small>`:''].join('');
+  return{hol,wk,nd,ov,sh,bits}}
+function renderCkGrid(now,cal,today){const L=ckL(),X=ckIndex(),S=schedNow(now,cal),v=st.ckv||'month',D=CKD||today;
+  document.querySelectorAll('[data-ckv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ckv===v)));
+  if(!$('ckLayers').contains(document.activeElement))$('ckLayers').innerHTML=CK_LAYERS.map(([k,n])=>`<label class="row" style="font-size:15px"><input type="checkbox" data-ckl="${k}" ${L[k]?'checked':''} style="width:20px;height:20px;min-height:0;margin:0;flex:none"> ${n}</label>`).join('');
+  const navH=$('ckMonthH'),G=$('ckMonth');
+  if(v==='month'){const first=CKM+'-01',lead=(WC.weekday(first)+6)%7,dim=WC.dayDiff(first,WC.addDays(first,40).slice(0,7)+'-01');
+    navH.textContent=new Date(Date.parse(first+'T12:00:00Z')).toLocaleString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
+    G.style.gridTemplateColumns='repeat(7,minmax(0,1fr))';
+    let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="note" style="text-align:center">${d}</div>`).join('')+'<div></div>'.repeat(lead);
+    for(let i=0;i<dim;i++){const d=WC.addDays(first,i),c=dayCell(d,cal,today,X,L,S);
+      h+=`<button data-ckd="${d}" aria-label="${esc(fd(d)+(c.hol?', '+c.hol:'')+(c.nd.length?', '+c.nd.length+' due':''))}" style="min-height:52px;padding:4px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;overflow:hidden;${L.org&&!c.wk?'opacity:.7;background:var(--line);':''}${d===today?'outline:2px solid var(--acc);':''}${d===CKD?'box-shadow:inset 0 0 0 2px var(--ink);':''}"><b class="mono">${+d.slice(8)}</b>${c.bits}</button>`}
+    G.innerHTML=h;return}
+  // Week and day: a list of days, each with its scheduled blocks and dated events.
+  const R=v==='week'?WC.periodRange(D,'week'):{from:D,to:D},days=[];for(let d=R.from;d<=R.to;d=WC.addDays(d,1))days.push(d);
+  navH.textContent=v==='week'?`Week ${fd(R.from)} – ${fd(R.to)}`:kFmt(WC.kampalaMs(D,720),{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});
+  G.style.gridTemplateColumns='minmax(0,1fr)';
+  G.innerHTML=days.map(d=>{const c=dayCell(d,cal,today,X,L,S),bl=L.sched?S.blocks.filter(k=>k.day===d):[];
+    const ev=[].concat(L.tasks?(X.start[d]||[]).map(t=>`<li><button data-cksel="${t.id}">${esc(t.name)}</button> starts</li>`):[],L.tasks||L.deadlines?(X.due[d]||[]).map(t=>`<li><button data-cksel="${t.id}">${esc(t.name)}</button> <span style="color:${t.status==='Done'?'var(--ok)':d<today?'var(--bad)':'var(--warn)'}">${t.status==='Done'?'due (done)':d<today?'due: deadline passed':'due '+hhmm(cal.end)}</span></li>`):[],
+      L.projects?(X.pdue[d]||[]).map(p=>`<li>Project ${esc(p)}: last task due</li>`):[],L.deadlines?(X.fin[d]||[]).map(t=>`<li>${esc(t.name)} delivered ${kTime(t.clk.finished)}</li>`):[]);
+    return`<div data-ckday="${d}" style="border:1px solid var(--line);border-radius:10px;padding:8px;${d===today?'outline:2px solid var(--acc);':''}${L.org&&!c.wk?'background:var(--line);':''}"><b>${esc(kFmt(WC.kampalaMs(d,720),{weekday:'short',day:'2-digit',month:'2-digit'}))}</b> <span class="note">${L.org?c.hol?esc(c.hol):c.wk?'work day':'rest day':''}${c.sh?` · ${nf(c.sh,1)} h planned`:''}</span>
+      ${bl.length?`<ul class="chk" style="margin-top:4px">${bl.map(k=>`<li data-ck-block><span class="mono">${kTime(k.start)}–${kTime(k.end)}</span> ${esc(tName(k.id))} <span class="note">· ${esc(k.owner)}</span></li>`).join('')}</ul>`:''}${ev.length?`<ul class="chk" style="margin-top:4px">${ev.join('')}</ul>`:''}${!bl.length&&!ev.length?'<p class="note" style="margin:4px 0 0">Nothing planned.</p>':''}</div>`}).join('')}
+function renderSchedule(now,cal){const S=schedNow(now,cal);
+  $('scOwners').innerHTML=S.err?`<p style="color:var(--bad)">${esc(S.err)}</p>`:Object.keys(S.owners).length?`<ul class="chk">${Object.entries(S.owners).sort((a,b)=>a[0].localeCompare(b[0])).map(([o,w])=>`<li data-sc-owner><b>${esc(o)}</b>: ${w.items} task${w.items>1?'s':''} queued, all done by ${esc(kDate(w.finish))} ${kTime(w.finish)}${w.late?` · <span style="color:var(--bad)">${w.late} will be late</span>`:''}</li>`).join('')}</ul>`:'<p class="note">No open work with standard hours left to schedule.</p>';
+  $('scTab').innerHTML='<thead><tr><th>Task</th><th>Owner role</th><th>Starts</th><th>Finishes</th><th>Due</th><th>Against the deadline</th></tr></thead><tbody>'+S.items.map(x=>`<tr data-sc-row="${x.id}"><td><button data-cksel="${x.id}">${esc(tName(x.id))}</button></td><td>${esc(x.owner)}</td><td>${esc(kDate(x.start))} ${kTime(x.start)}</td><td>${esc(kDate(x.finish))} ${kTime(x.finish)}</td><td>${(st.tasks.find(t=>t.id===x.id)||{}).due?esc(fd(st.tasks.find(t=>t.id===x.id).due)):'—'}</td><td style="color:${x.slackHours==null?'var(--mute)':x.late?'var(--bad)':'var(--ok)'}">${x.slackHours==null?'No due date':x.late?`Late by ${dur(-x.slackHours)}`:`${dur(x.slackHours)} to spare`}</td></tr>`).join('')+'</tbody>'}
+// Period summary, shared by the Calendar card and theatre mode.
+function periodRows(kind,by,anchor,now=CLK.now(),cal=calNow()){const R=WC.periodRange(anchor,kind),S=schedNow(now,cal);
+  const P=WC.periodStatus({...R,now,cal,blocks:S.blocks,tasks:st.tasks.map(t=>({id:t.id,group:grpOf(t,by),dueDay:t.due,done:t.status==='Done',finishedAt:(t.clk||{}).finished,sess:t.sess,log:t.log}))});
+  const each=P.current?P.workingHoursLeftEach:P.workingHoursEach;
+  const rows=P.groups.sort((a,b)=>a.group.localeCompare(b.group)).map(g=>{const ts=st.tasks.filter(t=>grpOf(t,by)===g.group),own={};ts.forEach(t=>{const o=String(t.owner||'No owner');own[o]=Math.max(own[o]||1,+(t.co||{}).ppl||1)});
+    const people=Object.values(own).reduce((a,b)=>a+b,0),cap=P.past?null:people*each,wvu=ts.reduce((a,t)=>{const r=(P.byTask[t.id]||{}).reported||0;try{return a+(r?wvCalc(t,r).wvu:0)}catch(e){return a}},0);
+    const checks=ts.reduce((a,t)=>a+verifyTask(t,now,cal).checks.length,0);
+    return{...g,people,cap,wvu,checks,rho:cap==null?null:WC.operatorStatement('co_rho_load',g.scheduledHours,cap),tasksIn:ts}});
+  return{R,P,rows,each}}
+function renderPeriod(now,cal){const kind=st.psKind||'week',by=st.psBy||'owner',{R,P,rows,each}=periodRows(kind,by,CKD||WC.kampalaDay(now),now,cal);
+  $('psKind').value=kind;$('psBy').value=by;
+  $('psHead').textContent=`${kind==='day'?'Work day':kind==='week'?'Work week':'Work month'} ${fd(R.from)}${R.to!==R.from?' – '+fd(R.to):''}: ${nf(P.workingHoursEach,1)} working hours each${P.current?`, ${nf(each,1)} left`:P.past?' (past)':''}. Totals: ${nf(P.total.scheduledHours||0,1)} h scheduled, ${nf(P.total.timedHours||0,1)} h timed, ${P.total.dueInPeriod||0} due, ${P.total.deliveredOnTime||0} delivered on time, ${P.total.deliveredLate||0} late${P.total.deliveredUnknown?`, ${P.total.deliveredUnknown} delivered with no finish time recorded`:''}, ${P.total.overdueOpen||0} overdue.`;
+  $('psTab').innerHTML='<thead><tr><th>Group</th><th>Tasks</th><th>Scheduled</th><th>Hours available</th><th>Load (coρ)</th><th>Timed</th><th>Reported</th><th>WVU</th><th>Due</th><th>On time</th><th>Late</th><th>Overdue</th><th>Checks</th></tr></thead><tbody>'+rows.map(r=>{const ok=r.rho&&r.rho.statement===WC.OPERATORS.co_rho_load.ok,nd=!r.rho||r.rho.statement==='Not enough data';
+    return`<tr data-ps-row="${esc(r.group)}"><td><b>${esc(r.group)}</b></td><td class="r">${r.tasks}</td><td class="r">${dur(r.scheduledHours)}</td><td class="r">${r.cap==null?'—':dur(r.cap)+(r.people>1?`<br><span class="note">${r.people} people</span>`:'')}</td><td data-ps-rho style="color:${nd?'var(--mute)':ok?'var(--ok)':'var(--bad)'}">${r.rho?esc(r.rho.statement):'Past period'}</td><td class="r">${r.timedHours?dur(r.timedHours):'—'}</td><td class="r">${r.reported?nf(r.reported,0):'—'}</td><td class="r">${r.wvu?nf(r.wvu,1):'—'}</td><td class="r">${r.dueInPeriod}</td><td class="r">${r.deliveredOnTime}${r.deliveredUnknown?`<br><span class="note">+${r.deliveredUnknown} time not recorded</span>`:''}</td><td class="r" style="color:${r.deliveredLate?'var(--bad)':''}">${r.deliveredLate}</td><td class="r" style="color:${r.overdueOpen?'var(--bad)':''}">${r.overdueOpen}</td><td class="r">${r.checks||'—'}</td></tr>`}).join('')+'</tbody>'}
+const AUTO0={delegate:true,report:true,dueSoon:true,overdue:true,checks:true,waiting:true,summaries:true,soonHours:8,reportEvery:16};
+const AUTO_RULES=[['delegate','When a task is delegated: tell the new owner role what, by when and how much is left'],['report','When progress is reported: confirm the count and where it stands against the deadline'],['dueSoon','Before a deadline: warn when it is near'],['overdue','After a deadline: remind each day until done or re-dated'],['checks','Status checks: tell the lead when a status does not agree with the numbers'],['waiting','coτ: tell the lead when a task waits longer than allowed'],['summaries','At the end of each work day, work week and work month: a summary']];
+const auto=()=>({...AUTO0,...(st.auto||{})});
+function lastReportMs(t,cal){const k=(t.clk||{}).reported;if(k)return k;const L=(t.log||[]).filter(p=>p.source==='reported');return L.length?WC.kampalaMs(L[L.length-1].d,cal.end):t.start?WC.kampalaMs(t.start,cal.start):NaN}
+function verifyTask(t,now=CLK.now(),cal=calNow()){return WC.verifyStatus({status:t.status,done:+t.done||0,target:+t.target||0,startDay:t.start,dueDay:t.due,lastReport:t.sample?((t.clk||{}).reported??NaN):lastReportMs(t,cal),missing:t.missing,now,cal,reportEveryHours:+auto().reportEvery||16})}
+function renderChecks(now,cal){const all=[];st.tasks.forEach(t=>verifyTask(t,now,cal).checks.forEach(c=>all.push([t,c])));
+  const order=['overdue','done_short','count_complete','no_report','late_start','blocked_no_reason'];all.sort((a,b)=>order.indexOf(a[1].key)-order.indexOf(b[1].key));
+  $('vsList').innerHTML=all.length?all.map(([t,c])=>`<li data-vs="${c.key}"><span class="y" style="color:var(--bad)">!</span> <button data-cksel="${t.id}">${esc(t.name)}</button>: ${esc(c.finding)}${c.detail?` (${esc(c.detail)})`:''}. <span class="note">Next step: ${esc(c.next)}.</span></li>`).join(''):'<li data-vs="none"><span class="y" style="color:var(--ok)">✓</span> Every task\'s status agrees with its counts and dates.</li>'}
+function renderDelivery(now,cal){const ts=st.tasks.filter(t=>t.status==='Done'&&t.due);
+  $('drTab').innerHTML=ts.length?'<thead><tr><th>Task</th><th>Due</th><th>Delivered</th><th>Against the deadline</th><th>Lead review</th></tr></thead><tbody>'+ts.map(t=>{const f=(t.clk||{}).finished,r=WC.deliveryReview({dueDay:t.due,finishedAt:f,cal}),rv=t.review||{};
+    return`<tr data-dr="${t.id}"><td>${esc(t.name)}</td><td>${esc(fd(t.due))} ${hhmm(cal.end)}</td><td>${f?esc(kDate(f))+' '+kTime(f):'<span class="note">Time not recorded (finished before the clock)</span>'}</td><td data-dr-result style="color:${!r.known?'var(--mute)':r.onTime?'var(--ok)':'var(--bad)'}">${!r.known?'—':r.onTime?`On time, ${dur(r.earlyHours)} early`:`Late by ${dur(r.lateHours)}`}</td>
+      <td><select data-rv="${t.id}" aria-label="Lead review for ${esc(t.name)}"><option value="">Not reviewed</option>${['Accepted','Accepted late','Needs rework'].map(o=>`<option${rv.decision===o?' selected':''}>${o}</option>`).join('')}</select>${rv.at?`<br><span class="note">${esc(kDate(rv.at))} ${kTime(rv.at)}</span>`:''}</td></tr>`}).join('')+'</tbody>':'<tbody><tr><td class="note">No finished tasks with a due date yet.</td></tr></tbody>'}
+function renderAuto(){const A=auto();if(!$('amRules').contains(document.activeElement))$('amRules').innerHTML=AUTO_RULES.map(([k,n])=>`<label class="row" style="font-size:15px;align-items:flex-start"><input type="checkbox" data-am="${k}" ${A[k]?'checked':''} style="width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none"> ${esc(n)}</label>`).join('');
+  if(document.activeElement!==$('amSoon'))$('amSoon').value=A.soonHours;if(document.activeElement!==$('amEvery'))$('amEvery').value=A.reportEvery;
+  const L=st.notes.filter(n=>n.kind==='auto').slice(0,8);$('amLog').innerHTML=L.length?L.map(n=>`<li data-am-msg><span class="y">•</span> ${esc(n.msg)} <span class="note">${esc(n.at)}</span></li>`).join(''):'<li class="note">None yet.</li>'}
+// Send each automatic message once: key = rule, task and day.
+function autoSay(key,msg,t){if(t&&t.sample)msg='Sample: '+msg;const seen=st.autoSeen=st.autoSeen||{};if(seen[key])return;seen[key]=Date.now();const ks=Object.keys(seen);if(ks.length>600)ks.sort((a,b)=>seen[a]-seen[b]).slice(0,ks.length-600).forEach(k=>delete seen[k]);
+  st.notes.unshift({msg,kind:'auto',at:kDate(CLK.now())+' '+kTime(CLK.now()),read:false});st.notes=st.notes.slice(0,60)}
+function autoChange(t,what,now){const A=auto(),cal=calNow(),T=taskTime(t,now,cal);
+  const left=T.leftH!=null&&!T.done?`${dur(T.leftH)} of standard work left`:'',fin=T.est&&T.est.valid?`scheduled to finish ${kDate(T.est.finish)} ${kTime(T.est.finish)}`:'',dl=t.due?`due ${fd(t.due)} ${hhmm(cal.end)}`:'no due date';
+  if(what==='delegate'&&A.delegate)autoSay(`delegate:${t.id}:${now}`,`To ${t.owner||'the new owner'}: "${t.name}" is now yours, ${dl}${left?', '+left:''}${fin?', '+fin:''}.`,t);
+  if(what==='report'&&A.report)autoSay(`report:${t.id}:${now}`,`Progress on "${t.name}": ${nf(+t.done||0,0)} of ${nf(+t.target||0,0)} ${unitOfT(t)}. ${deadlineText(T)[0]}.`,t)}
+function autoTick(now=CLK.now()){const A=auto(),cal=calNow(),d=WC.kampalaDay(now);
+  st.tasks.forEach(t=>{if(t.status==='Done')return;const cd=WC.deadlineCountdown(t.due,now,cal);
+    if(A.dueSoon&&cd.valid&&!cd.overdue&&cd.workingHours<=A.soonHours)autoSay(`soon:${t.id}:${d}`,`Deadline near: "${t.name}" is due ${fd(t.due)} ${hhmm(cal.end)}, ${dur(cd.workingHours)} of working time left.`,t);
+    if(A.overdue&&cd.valid&&cd.overdue)autoSay(`overdue:${t.id}:${d}`,`Deadline passed: "${t.name}" was due ${fd(t.due)}, ${dur(-cd.workingHours)} of working time ago. Agree a new date or add help.`,t);
+    if(A.checks)verifyTask(t,now,cal).checks.filter(c=>c.key!=='overdue').forEach(c=>autoSay(`check:${c.key}:${t.id}:${d}`,`Status check, "${t.name}": ${c.finding}. Next step: ${c.next}.`,t));
+    if(A.waiting&&+(t.coWait||{}).allowed>0){const T=twCalc(t,now);if(T.tau.statement&&T.tau.statement!==WC.OPERATORS.co_tau_wait.ok&&T.tau.statement!=='Not enough data')autoSay(`wait:${t.id}:${d}`,`coτ, "${t.name}": ${T.tau.statement}. Next step: ${WC.OPERATOR_TEXT[T.tau.statement][1]}.`,t)}});
+  if(A.summaries&&WC.isWorkday(d,cal)&&WC.workState(now,cal).state==='after hours'){const say=(kind,label)=>{const{P,R}=periodRows(kind,'owner',d,now,cal),T=P.total;
+      autoSay(`sum:${kind}:${R.from}`,`${label} ${fd(R.from)}${R.to!==R.from?' – '+fd(R.to):''}: ${nf(T.timedHours||0,1)} h timed, ${nf(T.reported||0,0)} units reported, ${T.deliveredOnTime||0} delivered on time, ${T.deliveredLate||0} late, ${T.deliveredUnknown?T.deliveredUnknown+' delivered with no finish time, ':''}${T.overdueOpen||0} overdue, ${T.dueAhead||0} still due.`)};
+    say('day','Work day summary');const nextWork=k=>{let x=WC.addDays(d,1);for(let i=0;i<14&&!WC.isWorkday(x,cal);i++)x=WC.addDays(x,1);return WC.periodRange(x,k).from!==WC.periodRange(d,k).from};
+    if(nextWork('week'))say('week','Work week summary');if(nextWork('month'))say('month','Work month summary')}}
+// Theatre mode: a full-screen outlook for leads.
+let TH={on:false,anchor:null};
+function renderTheatre(){if(!TH.on)return;const now=CLK.now(),cal=calNow(),kind=st.thKind||'week',by=st.thBy||'team',anchor=TH.anchor||WC.kampalaDay(now),{R,P,rows,each}=periodRows(kind,by,anchor,now,cal);
+  $('thKind').value=kind;$('thBy').value=by;$('thSub').textContent=`${kFmt(now,{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'})} ${kTime(now)} Kampala · ${workLine(now,cal)}`;
+  const T=P.total;$('thTotals').innerHTML=`<b>${kind==='day'?'Work day':kind==='week'?'Work week':'Work month'} ${esc(fd(R.from))}${R.to!==R.from?' – '+esc(fd(R.to)):''}</b> · ${nf(T.scheduledHours||0,1)} h scheduled · ${nf(T.timedHours||0,1)} h timed · ${T.dueInPeriod||0} due · <span style="color:var(--ok)">${T.deliveredOnTime||0} on time</span> · <span style="color:${T.deliveredLate?'var(--bad)':'inherit'}">${T.deliveredLate||0} late</span>${T.deliveredUnknown?` · ${T.deliveredUnknown} delivered, time not recorded`:''} · <span style="color:${T.overdueOpen?'var(--bad)':'inherit'}">${T.overdueOpen||0} overdue</span>`;
+  $('thGrid').innerHTML=rows.map(r=>{const ok=r.rho&&r.rho.statement===WC.OPERATORS.co_rho_load.ok,nd=!r.rho||r.rho.statement==='Not enough data',col=nd?'var(--mute)':ok?'var(--ok)':'var(--bad)';
+    const next=r.tasksIn.filter(t=>t.status!=='Done'&&t.due).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,3).map(t=>{const cd=WC.deadlineCountdown(t.due,now,cal);return`<li>${esc(t.name)} · <span style="color:${cd.overdue?'var(--bad)':'inherit'}">${cd.overdue?'deadline passed':`${cd.calendarDays} d, ${dur(cd.workingHours)} working left`}</span></li>`}).join('');
+    return`<section class="card" data-th-tile="${esc(r.group)}" style="border-left:6px solid ${col};margin:0"><h3 style="margin:0;font-size:20px">${esc(r.group)}</h3>
+      <p style="margin:6px 0;font-size:22px;font-weight:600;color:${col}">${r.rho?esc(r.rho.statement):'Past period'}</p>
+      <p style="margin:0">${dur(r.scheduledHours)} scheduled${r.cap!=null?` of ${dur(r.cap)} available`:''} · ${r.tasks} task${r.tasks===1?'':'s'}${r.people>1?` · ${r.people} people`:''}</p>
+      <p style="margin:4px 0 0">${r.dueInPeriod} due · ${r.deliveredOnTime} on time ·${r.deliveredUnknown?` ${r.deliveredUnknown} delivered, time not recorded ·`:''} <span style="color:${r.deliveredLate?'var(--bad)':'inherit'}">${r.deliveredLate} late</span> · <span style="color:${r.overdueOpen?'var(--bad)':'inherit'}">${r.overdueOpen} overdue</span>${r.wvu?` · ${nf(r.wvu,1)} WVU`:''}</p>
+      ${r.checks?`<p style="margin:4px 0 0;color:var(--bad)">${r.checks} status check${r.checks>1?'s':''} to clear</p>`:''}${next?`<ul class="chk" style="margin-top:6px">${next}</ul>`:''}</section>`}).join('')||'<p class="note">No tasks.</p>'}
+function thShow(on){TH.on=on;$('theatre').hidden=!on;document.body.style.overflow=on?'hidden':'';if(on){TH.anchor=CKD||null;renderTheatre();$('thClose').focus()}else $('thOpen').focus()}
+$('thOpen').addEventListener('click',()=>thShow(true));$('thClose').addEventListener('click',()=>thShow(false));
+document.addEventListener('keydown',e=>{if(TH.on&&e.key==='Escape')thShow(false)});
+$('thPrev').addEventListener('click',()=>{const k=st.thKind||'week',a=TH.anchor||WC.kampalaDay(CLK.now());TH.anchor=k==='day'?WC.addDays(a,-1):k==='week'?WC.addDays(a,-7):WC.addDays(WC.periodRange(a,'month').from,-1);renderTheatre()});
+$('thNext').addEventListener('click',()=>{const k=st.thKind||'week',a=TH.anchor||WC.kampalaDay(CLK.now());TH.anchor=k==='day'?WC.addDays(a,1):k==='week'?WC.addDays(a,7):WC.addDays(WC.periodRange(a,'month').to,1);renderTheatre()});
+$('thKind').addEventListener('change',e=>{st.thKind=e.target.value;renderTheatre();save()});$('thBy').addEventListener('change',e=>{st.thBy=e.target.value;renderTheatre();save()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ckv]');if(!b)return;st.ckv=b.dataset.ckv;renderCalendar();save()});
+document.addEventListener('change',e=>{const el=e.target;if(!el||!el.dataset)return;
+  if(el.dataset.ckl){st.ckL={...ckL(),[el.dataset.ckl]:el.checked?1:0};renderCalendar();save()}
+  else if(el.dataset.am){st.auto={...auto(),[el.dataset.am]:el.checked};renderAuto();save()}
+  else if(el.id==='amSoon'||el.id==='amEvery'){const v=Math.round(+el.value);if(v>0){st.auto={...auto(),[el.id==='amSoon'?'soonHours':'reportEvery']:v};render()}}
+  else if(el.id==='psKind'||el.id==='psBy'){st[el.id]=el.value;renderCalendar();save()}
+  else if(el.dataset.rv){const t=st.tasks.find(x=>String(x.id)===el.dataset.rv);if(!t)return;t.review={decision:el.value,at:CLK.now()};logL(t,el.value?`Delivery review: ${el.value}`:'Delivery review cleared');if(el.value==='Needs rework')notify(`"${t.name}" needs rework after its delivery review.`,'review');render()}});
+
 // Report card: task and project. Built once as rows, shown as HTML and copied as plain text.
 function reportRows(t,now,cal){const T=taskTime(t,now,cal),out=[],st2=[];
   const L=t.lift?liftResult(t):null,CR=coResult(t),TW=twCalc(t,now);

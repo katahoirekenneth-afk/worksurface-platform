@@ -53,3 +53,55 @@ test('finish estimate: work left shared by people on the work calendar, with hou
  const fut=C.finishEstimate({now,startDay:'2027-01-05',remainingHours:4,cal});a.equal(new Date(fut.finish).toISOString(),'2027-01-05T09:00:00.000Z');
  a.equal(C.finishEstimate({now,remainingHours:-1,cal}).valid,false);
 });
+
+test('auto-schedule: one item at a time per owner, earliest due first, on working hours only',()=>{
+ const now=at('2026-12-30T10:00:00');
+ const S=C.scheduleWork([{id:'b',owner:'Lead',hours:4,dueDay:'2027-01-08'},{id:'a',owner:'Lead',hours:8,dueDay:'2026-12-31'},{id:'c',owner:'Clerk',hours:6,people:2,dueDay:'2026-12-30'}],{now,cal});
+ const it=Object.fromEntries(S.items.map(x=>[x.id,x]));
+ a.equal(new Date(it.a.finish).toISOString(),'2026-12-31T07:00:00.000Z','6 h today, 2 h tomorrow → Thu 10:00 Kampala');a.equal(it.a.late,false);
+ a.equal(new Date(it.b.start).toISOString(),'2026-12-31T07:00:00.000Z','b waits for a');a.equal(it.b.finishDay,'2026-12-31');
+ a.equal(new Date(it.c.finish).toISOString(),'2026-12-30T10:00:00.000Z','6 h shared by 2 people = 3 h: 10:00–13:00 Kampala');
+ a.equal(it.c.late,false);
+ const day1=S.blocks.filter(k=>k.day==='2026-12-30'&&k.owner==='Lead');a.equal(day1.reduce((s,k)=>s+k.hours,0),6);
+ a.equal(S.blocks.filter(k=>k.id==='c').reduce((s,k)=>s+k.workHours,0),6,'work hours count both people');
+ a.deepEqual([S.owners.Lead.items,S.owners.Lead.late],[2,0]);
+ const late=C.scheduleWork([{id:'x',owner:'A',hours:20,dueDay:'2026-12-31'}],{now,cal}).items[0];a.equal(late.late,true);a.equal(late.slackHours,-6);
+ const fut=C.scheduleWork([{id:'y',owner:'A',hours:2,startDay:'2027-01-05'}],{now,cal}).items[0];a.equal(new Date(fut.start).toISOString(),'2027-01-05T05:00:00.000Z');
+});
+test('periods: day, Monday-to-Sunday week, month',()=>{
+ a.deepEqual(C.periodRange('2026-12-30','week'),{from:'2026-12-28',to:'2027-01-03'});
+ a.deepEqual(C.periodRange('2027-02-10','month'),{from:'2027-02-01',to:'2027-02-28'});
+ a.deepEqual(C.periodRange('2026-12-30','day'),{from:'2026-12-30',to:'2026-12-30'});
+ a.throws(()=>C.periodRange('2026-12-30','year'),/day, week or month/);
+});
+test('period status: scheduled, timed and reported work, and deadlines met, missed or ahead, by group',()=>{
+ const now=at('2026-12-30T10:00:00');
+ const blocks=C.scheduleWork([{id:1,owner:'Lead',hours:10,dueDay:'2027-01-04'}],{now,cal}).blocks;
+ const P=C.periodStatus({...C.periodRange('2026-12-30','week'),now,cal,blocks,tasks:[
+  {id:1,group:'Stores',dueDay:'2027-01-04',sess:[{d:'2026-12-29',min:90},{d:'2026-12-20',min:60}],log:[{d:'2026-12-27',v:100},{d:'2026-12-29',v:160},{d:'2026-12-30',v:170}]},
+  {id:2,group:'Stores',dueDay:'2026-12-29',done:false},
+  {id:3,group:'Finance',dueDay:'2026-12-31',done:true,finishedAt:at('2026-12-30T09:00:00')},
+  {id:4,group:'Finance',dueDay:'2026-12-28',done:true,finishedAt:at('2026-12-29T09:00:00')}]});
+ const S=P.groups.find(g=>g.group==='Stores'),F=P.groups.find(g=>g.group==='Finance');
+ a.equal(S.timedHours,1.5);a.equal(S.reported,70);a.equal(S.overdueOpen,1);a.equal(S.dueInPeriod,1);
+ a.equal(S.scheduledHours,10,'Wed 6 h + Thu 4 h');
+ a.deepEqual([F.deliveredOnTime,F.deliveredLate,F.deliveredUnknown],[1,1,0]);
+ const U=C.periodStatus({from:'2026-12-28',to:'2027-01-03',now,cal,tasks:[{id:9,group:'X',dueDay:'2026-12-29',done:true}]}).groups[0];a.deepEqual([U.deliveredOnTime,U.deliveredUnknown],[0,1],'no finish time: not counted as on time');a.equal(P.total.dueInPeriod,3,'task 1 is due next week');
+ a.equal(P.workingHoursEach,32,'Mon to Thu: Fri 1 Jan is a holiday');a.equal(P.workingHoursLeftEach,14);a.equal(P.current,true);
+});
+test('status checks: the recorded status must agree with the numbers and dates',()=>{
+ const now=at('2026-12-30T10:00:00'),k=r=>r.checks.map(c=>c.key);
+ a.deepEqual(k(C.verifyStatus({status:'Done',done:5,target:10,now,cal})),['done_short']);
+ a.deepEqual(k(C.verifyStatus({status:'In progress',done:10,target:10,now,cal})),['count_complete']);
+ a.deepEqual(k(C.verifyStatus({status:'Not started',startDay:'2026-12-29',now,cal})),['late_start']);
+ a.deepEqual(k(C.verifyStatus({status:'Not started',startDay:'2026-12-31',now,cal})),[]);
+ a.deepEqual(k(C.verifyStatus({status:'In progress',lastReport:at('2026-12-28T09:00:00'),now,cal})),['no_report']);
+ a.deepEqual(k(C.verifyStatus({status:'In progress',lastReport:at('2026-12-29T09:00:00'),now,cal})),[],'14 h ≤ 16 h');
+ a.deepEqual(k(C.verifyStatus({status:'Blocked',missing:[],dueDay:'2026-12-29',now,cal})),['blocked_no_reason','overdue']);
+ a.equal(C.verifyStatus({status:'Done',done:10,target:10,dueDay:'2026-12-01',now,cal}).ok,true);
+});
+test('delivery review: on time, or late in working hours',()=>{
+ const r=C.deliveryReview({dueDay:'2026-12-29',finishedAt:at('2026-12-30T10:00:00'),cal});a.deepEqual([r.onTime,r.lateHours],[false,2]);
+ const o=C.deliveryReview({dueDay:'2026-12-31',finishedAt:at('2026-12-30T15:00:00'),cal});a.deepEqual([o.onTime,o.earlyHours],[true,10]);
+ a.equal(C.deliveryReview({dueDay:'',finishedAt:1,cal}).known,false);
+});

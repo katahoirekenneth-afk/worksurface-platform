@@ -33,6 +33,13 @@ class Clock(unittest.TestCase):
         self.assertEqual(W.calc("holidayName", "2027-03-26", {}), "Good Friday")
         self.assertEqual(W.calc("workState", self.NOW, {})["state"], "working")
 
+    def test_schedule_and_checks(self):
+        S = W.calc("scheduleWork", [{"id": "a", "owner": "Lead", "hours": 8, "dueDay": "2026-12-31"}], {"now": self.NOW, "cal": {}})
+        self.assertEqual([S["items"][0]["finishDay"], S["items"][0]["late"]], ["2026-12-31", False])
+        self.assertEqual(W.calc("periodRange", "2026-12-30", "week"), {"from": "2026-12-28", "to": "2027-01-03"})
+        v = W.calc("verifyStatus", {"status": "Done", "done": 5, "target": 10, "now": self.NOW, "cal": {}})
+        self.assertEqual([c["key"] for c in v["checks"]], ["done_short"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -424,10 +424,120 @@
     return { valid: true, finish, finishDay: kampalaDay(finish), deadline, slackHours, onTime: finish <= deadline };
   }
 
+  // ---------------- Scheduling, period summaries, status checks, delivery review (30/12/2026) ----------------
+  // Auto-schedule: each owner works one item at a time, earliest due date first, on the work calendar.
+  // items: [{ id, owner, hours (standard hours left), people (working on it together), startDay, dueDay }].
+  // A block is wall-clock time on the calendar; workHours = block hours × people.
+  const MAX_BLOCKS = 5000;
+  function scheduleWork(items, { now, cal } = {}) {
+    const c = cal && cal.windows ? cal : workCalendar(cal || {});
+    requireNumber('Now', now);
+    const list = (Array.isArray(items) ? items : []).filter((x) => x && Number.isFinite(x.hours) && x.hours > 0)
+      .map((x, i) => ({ ...x, i, people: x.people > 0 ? x.people : 1, owner: String(x.owner || 'No owner') }))
+      .sort((a, b) => String(a.dueDay || '9999').localeCompare(String(b.dueDay || '9999')) || a.i - b.i);
+    const cursor = new Map(), blocks = [], out = [];
+    for (const it of list) {
+      let t = Math.max(cursor.get(it.owner) ?? now, validDay(it.startDay) ? kampalaMs(it.startDay, c.start) : now);
+      let left = (it.hours / it.people) * 3600000, first = null, day = kampalaDay(t);
+      for (let n = 0; n < MAX_DAYS && left > 1; n++, day = addDays(day, 1)) {
+        if (!isWorkday(day, c)) continue;
+        for (const [ws, we] of c.windows) {
+          const from = Math.max(t, kampalaMs(day, ws)), to = kampalaMs(day, we);
+          if (to <= from || left <= 1) continue;
+          const end = Math.min(to, from + left);
+          if (blocks.length < MAX_BLOCKS) blocks.push({ id: it.id, owner: it.owner, day, start: from, end,
+            hours: (end - from) / 3600000, workHours: ((end - from) / 3600000) * it.people });
+          if (first == null) first = from;
+          left -= end - from; t = end;
+        }
+      }
+      if (left > 1) throw new Error('Schedule is more than ' + MAX_DAYS + ' days long');
+      cursor.set(it.owner, t);
+      const deadline = validDay(it.dueDay) ? kampalaMs(it.dueDay, c.end) : null;
+      out.push({ id: it.id, owner: it.owner, start: first, finish: t, finishDay: kampalaDay(t), late: deadline != null && t > deadline,
+        slackHours: deadline == null ? null : t <= deadline ? workingHoursBetween(t, deadline, c) : -workingHoursBetween(deadline, t, c) });
+    }
+    const owners = {};
+    for (const o of out) { const w = owners[o.owner] = owners[o.owner] || { items: 0, late: 0, finish: null }; w.items++; if (o.late) w.late++; w.finish = Math.max(w.finish ?? 0, o.finish); }
+    return { blocks, items: out, owners };
+  }
+  // Day, work week (Monday to Sunday) or month around a day. 'to' is the last day, inclusive.
+  function periodRange(day, kind) {
+    if (!validDay(day)) throw new Error('Period needs a date');
+    if (kind === 'day') return { from: day, to: day };
+    if (kind === 'week') { const from = addDays(day, -((weekday(day) + 6) % 7)); return { from, to: addDays(from, 6) }; }
+    if (kind === 'month') { const from = day.slice(0, 8) + '01', next = addDays(from, 32).slice(0, 8) + '01'; return { from, to: addDays(next, -1) }; }
+    throw new Error('Period is day, week or month');
+  }
+  // Totals for a period, by group (owner role, team, project or task).
+  // tasks: [{ id, group, dueDay, done (true when finished), finishedAt (ms), sess: [{ d, min }], log: [{ d, v }] }]
+  // blocks: from scheduleWork. Counts work, never rates a person.
+  function periodStatus({ from, to, now, cal, tasks = [], blocks = [] }) {
+    const c = cal && cal.windows ? cal : workCalendar(cal || {});
+    if (!validDay(from) || !validDay(to) || to < from) throw new Error('Period needs a start and end date');
+    const a = kampalaMs(from), b = kampalaMs(addDays(to, 1)), today = kampalaDay(now);
+    const inP = (d) => typeof d === 'string' && d >= from && d <= to;
+    const G = new Map(), g = (k) => { if (!G.has(k)) G.set(k, { group: k, tasks: 0, scheduledHours: 0, timedHours: 0, reported: 0,
+      dueInPeriod: 0, deliveredOnTime: 0, deliveredLate: 0, deliveredUnknown: 0, overdueOpen: 0, dueAhead: 0 }); return G.get(k); };
+    const grp = new Map(tasks.map((t) => [String(t.id), String(t.group || 'No group')])), byTask = {};
+    for (const t of tasks) {
+      const r = g(String(t.group || 'No group')), me = byTask[t.id] = { reported: 0, timedHours: 0 }; r.tasks++;
+      for (const x of Array.isArray(t.sess) ? t.sess : []) if (inP(x && x.d)) me.timedHours += (+x.min || 0) / 60;
+      const L = (Array.isArray(t.log) ? t.log : []).filter((p) => p && typeof p.d === 'string').slice().sort((p, q) => p.d.localeCompare(q.d));
+      for (let i = 0; i < L.length; i++) if (inP(L[i].d)) me.reported += Math.max(0, (+L[i].v || 0) - (i ? +L[i - 1].v || 0 : 0));
+      r.timedHours += me.timedHours; r.reported += me.reported;
+      if (inP(t.dueDay)) {
+        r.dueInPeriod++;
+        const deadline = kampalaMs(t.dueDay, c.end);
+        if (t.done) { if (!Number.isFinite(t.finishedAt)) r.deliveredUnknown++; else if (t.finishedAt > deadline) r.deliveredLate++; else r.deliveredOnTime++; }
+        else if (now > deadline) r.overdueOpen++; else r.dueAhead++;
+      }
+    }
+    for (const k of blocks) {
+      if (!k || k.end <= a || k.start >= b) continue;
+      const part = (Math.min(k.end, b) - Math.max(k.start, a)) / (k.end - k.start);
+      g(grp.get(String(k.id)) || String(k.owner || 'No group')).scheduledHours += (k.workHours ?? k.hours) * part;
+    }
+    const groups = [...G.values()], total = groups.reduce((s, r) => { for (const k in r) if (typeof r[k] === 'number') s[k] = (s[k] || 0) + r[k]; return s; }, { group: 'All' });
+    return { from, to, workingHoursEach: workingHoursBetween(a, b, c), workingHoursLeftEach: now >= b ? 0 : workingHoursBetween(Math.max(now, a), b, c),
+      past: today > to, current: today >= from && today <= to, groups, total, byTask };
+  }
+  // Does a task's recorded status agree with its numbers and dates? Each check gives a plain finding and a next step.
+  const STATUS_CHECKS = Object.freeze({
+    done_short: ['Marked done before all the work was counted', 'Count the rest or correct the target'],
+    count_complete: ['All the work is counted but the task is not marked done', 'Check it and mark it done'],
+    late_start: ['The start date has passed and the task has not started', 'Start it, or move the start date'],
+    no_report: ['No progress report for longer than the agreed interval', 'Ask for a progress report'],
+    blocked_no_reason: ['Blocked with no missing item named', 'Name what is missing'],
+    overdue: ['Past its deadline and not done', 'Agree a new date or add help'],
+  });
+  function verifyStatus({ status, done = 0, target = 0, startDay, dueDay, lastReport, missing = [], now, cal, reportEveryHours = 16 }) {
+    const c = cal && cal.windows ? cal : workCalendar(cal || {}), out = [], add = (key, detail) => out.push({ key, finding: STATUS_CHECKS[key][0], next: STATUS_CHECKS[key][1], detail: detail || '' });
+    const isDone = status === 'Done', counted = target > 0 && done >= target;
+    if (isDone && target > 0 && done < target) add('done_short', `${done} of ${target} counted`);
+    if (!isDone && counted) add('count_complete', `${done} of ${target} counted`);
+    if (status === 'Not started' && validDay(startDay) && workingHoursBetween(kampalaMs(startDay, c.start), now, c) > 0) add('late_start');
+    if (status === 'In progress' && Number.isFinite(lastReport) && reportEveryHours > 0) {
+      const h = workingHoursBetween(lastReport, now, c); if (h > reportEveryHours) add('no_report', `${Math.round(h * 10) / 10} working hours since the last report`);
+    }
+    if (status === 'Blocked' && !(Array.isArray(missing) && missing.length)) add('blocked_no_reason');
+    if (!isDone && validDay(dueDay) && now > kampalaMs(dueDay, c.end)) add('overdue');
+    return { ok: out.length === 0, checks: out };
+  }
+  // After the deadline: delivered on time, or how late in working hours.
+  function deliveryReview({ dueDay, finishedAt, cal }) {
+    const c = cal && cal.windows ? cal : workCalendar(cal || {});
+    if (!validDay(dueDay) || !Number.isFinite(finishedAt)) return { known: false };
+    const deadline = kampalaMs(dueDay, c.end), late = finishedAt > deadline;
+    return { known: true, onTime: !late, lateHours: late ? workingHoursBetween(deadline, finishedAt, c) : 0,
+      earlyHours: late ? 0 : workingHoursBetween(finishedAt, deadline, c) };
+  }
+
   return Object.freeze({ VERSION, requireNumber, scoreJob, calculatePay, equityShares, taskProgress, handoff, planSummary,
     skillFactor, learningExponent, learningHours, principal, workValueUnits, priceStack,
     OPERATORS, OPERATOR_TEXT, operatorStatement, standardMinutes, FM_TABLE, liftingLimit, liftingCheck,
     oldestWait, handoffFlow, WORK_ENERGY_CLASSES, STANDARD_BODY_AREA, workloadLift,
     kampalaDay, kampalaMs, addDays, dayDiff, weekday, easterSunday, UG_FIXED_HOLIDAYS, ugandaHolidays, WORK_CALENDAR, workCalendar,
-    holidayName, isWorkday, dailyWorkHours, workingHoursBetween, addWorkingHours, workState, deadlineCountdown, elapsedSince, finishEstimate });
+    holidayName, isWorkday, dailyWorkHours, workingHoursBetween, addWorkingHours, workState, deadlineCountdown, elapsedSince, finishEstimate,
+    scheduleWork, periodRange, periodStatus, STATUS_CHECKS, verifyStatus, deliveryReview });
 });
