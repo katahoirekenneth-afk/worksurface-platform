@@ -140,3 +140,7 @@ Everything is in `~/.worksurface/worksurface.db` (SQLite): `projects`, `files`, 
 - Files whose names suggest passwords, tokens or keys are skipped, and common secrets inside files are hidden (see Sensitive text). Neither check is complete, so keep private folders out of the scan.
 - `--host 0.0.0.0` lets other devices connect, but traffic is unencrypted and everyone with the token has full access. It is not a multi-user system.
 - With 16 GB of memory you can try `export WS_MODEL=qwen3.5:9b`.
+
+## Team server (built, not yet deployed)
+
+`team_server.py` runs the same analysis for every signed-in member of REI's organizations on one machine. Sign-in, organizations and roles come from Supabase, and each organization has its own folder and database. See `docs/QWEN_HOSTING_PLAN.md` for the plan, set-up and open questions, and run its tests with `python3 test_team_server.py`.

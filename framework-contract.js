@@ -16,7 +16,15 @@ const NOTATION=Object.freeze({
   j_output:Object.freeze({symbol:'j_output',meaning:'output/revenue channel',provenance:PROVENANCE.USER_FRAMEWORK}),
   lambda_flow:Object.freeze({symbol:'λ_flow',meaning:'handoffs per declared time unit',unitRequired:true,provenance:PROVENANCE.ASSISTANT}),
   lambda_value:Object.freeze({symbol:'λ_value',meaning:'positive output-to-input value ratio j_output/i_input',unit:'ratio',provenance:PROVENANCE.ASSISTANT}),
-  lambda_fold:Object.freeze({symbol:'λ_fold',meaning:'geometric fold-location parameter',provenance:PROVENANCE.USER_FRAMEWORK})
+  lambda_fold:Object.freeze({symbol:'λ_fold',meaning:'geometric fold-location parameter',provenance:PROVENANCE.USER_FRAMEWORK}),
+  // Co-series operators (SDD 30/12/2026). Names shared with the co-series mathematics; limits here are planning choices.
+  co_pi_cycle:Object.freeze({symbol:'coπ',meaning:'actual time ÷ standard time',unit:'ratio',provenance:PROVENANCE.USER_FRAMEWORK}),
+  co_lambda_flow:Object.freeze({symbol:'coλ',meaning:'accepted handoffs per day ÷ target per day',unit:'ratio',provenance:PROVENANCE.USER_FRAMEWORK}),
+  co_sigma_spread:Object.freeze({symbol:'coσ',meaning:'process spread 6s ÷ allowed spread (1/Cp)',unit:'ratio',provenance:PROVENANCE.USER_FRAMEWORK}),
+  co_tau_wait:Object.freeze({symbol:'coτ',meaning:'age of oldest open task ÷ allowed age',unit:'ratio',provenance:PROVENANCE.USER_FRAMEWORK}),
+  co_rho_load:Object.freeze({symbol:'coρ',meaning:'workload hours ÷ capacity hours',unit:'ratio',provenance:PROVENANCE.USER_FRAMEWORK}),
+  co_upsilon_return:Object.freeze({symbol:'coϒ',meaning:'output value j_output ÷ input cost i_input',unit:'ratio',provenance:PROVENANCE.USER_FRAMEWORK}),
+  lifting_check:Object.freeze({symbol:'Lifting',meaning:'load ÷ NIOSH recommended weight limit',unit:'ratio',provenance:PROVENANCE.STANDARD})
 });
 const OUTPUT_POLICY=Object.freeze({
   tensor:Object.freeze({classification:'USER FRAMEWORK — PROVISIONAL',authority:'diagnostic-only',canonical:false}),

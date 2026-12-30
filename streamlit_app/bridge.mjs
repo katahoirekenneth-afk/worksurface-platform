@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const C = require(join(root, 'calc-core.js'));
-const CALC = new Set(['scoreJob', 'taskProgress', 'handoff', 'planSummary',
+const CALC = new Set(['operatorStatement', 'standardMinutes', 'scoreJob', 'taskProgress', 'handoff', 'planSummary',
   'skillFactor', 'learningExponent', 'learningHours', 'principal', 'workValueUnits', 'priceStack']);
 
 import { payrollShadow, staffing, staffingSamples, projectPreview, cyclePriority } from '../portal/pilot-core.mjs';

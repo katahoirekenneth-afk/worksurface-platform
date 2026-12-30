@@ -24,6 +24,8 @@ If a change on `main` adds a script or stylesheet to `index.html`, add that file
 - Formulas live only in `calc-core.js`. Pages call `window.WorksurfaceCalc`; `tests/calc-adoption.test.cjs` fails if a page copies a formula back in.
 - The Streamlit app (`streamlit_app/`) gets every number through `streamlit_app/bridge.mjs` from `calc-core.js` and the guarded Guide engine. Do not port formulas to Python.
 - `analyzer/` is the File Analyzer that runs on the user's own computer (Qwen through Ollama). Pages talk to it only through `portal/file-guide-panel.mjs` (browser) or `streamlit_app/file_guide.py` (loopback only), and must show file content as text, never HTML or Markdown.
+- `analyzer/team_server.py` is the multi-user edition: Supabase sign-in, one folder and database per organization, roles from `rei_integration_members`. Never give it a secret key.
+- Co-series operators: `operatorStatement` in `calc-core.js` (SDD `docs/CO_SERIES_OPERATORS_SDD.md`). Screens show the statement, reason and next step, never the angle or a combined score, and never about a named worker.
 - Licence: MIT (`LICENSE`); O*NET data stays CC BY 4.0 (`NOTICE.md`).
 - `parts/` holds earlier blocks that were spliced into `index.html`. Do not treat them as current.
 - When talking to the user, say the artifact was "updated", not "published".

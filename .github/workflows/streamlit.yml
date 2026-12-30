@@ -28,9 +28,12 @@ jobs:
           python-version: '3.12'
       - name: File Analyzer tests (stand-in for Ollama, no model)
         working-directory: analyzer
-        run: python test_worksurface.py -v
+        run: |
+          python test_worksurface.py -v
+          python test_team_server.py -v
       - name: Same tests on Python 3.9, the oldest the README supports
         working-directory: analyzer
         run: |
           pip install uv
           uv run --no-project --python 3.9 python test_worksurface.py -v
+          uv run --no-project --python 3.9 python test_team_server.py -v

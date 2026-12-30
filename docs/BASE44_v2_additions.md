@@ -595,3 +595,6 @@ Add a static welcome page, searchable master index, fourteen feature guides and 
 ### 30/12/2026 — Artifact 1798595641-c891: File guide analyses files as they arrive
 - `portal/file-guide-panel.mjs` updated to match `main`: an "Add files for analysis" picker, files added with the Library's "Add local files" also sent to the File guide when it is connected, a live "analysing …" line, and a Sensitive mark on files whose passwords or keys were hidden.
 - The artifact preview still cannot call the owner's computer, so uploads from the artifact point to the File guide on the live site.
+
+### 30/12/2026 — Artifact 1798600278-bc01: co-series operators (step 1)
+- `calc-core.js` and `framework-contract.js` updated to match `main`: `operatorStatement`, `OPERATORS`, `OPERATOR_TEXT` and `standardMinutes`, and the seven operator keys registered (SDD `docs/CO_SERIES_OPERATORS_SDD.md`). No screen uses them yet, so the app looks and behaves the same.

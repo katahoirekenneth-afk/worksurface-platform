@@ -154,6 +154,50 @@
     return { soc: socC, supC, oh: ohC, cost, fxb, ctg, budget, mg: margin, price: budget + margin };
   }
 
+  // Co-series operators (SDD "Worksurface co-series operators", 30/12/2026, step 1 of its build order).
+  // Each compares one measured value with one allowed value in the same unit, turns the ratio into an angle
+  // (from 0° up to 90°; 45° means measured = allowed) and returns a plain statement. Screens show the statement,
+  // its reason and next step, never the angle or a score. The caller checks the coσ sample size (at least 50 from a
+  // stable process) and the lifting exclusions before calling. Limits are planning choices, not the co-series constants.
+  const OPERATORS = Object.freeze({
+    co_pi_cycle:       Object.freeze({ symbol: 'coπ', limit: 45, side: 'max', ok: 'On standard', not: 'Slower than standard' }),
+    co_lambda_flow:    Object.freeze({ symbol: 'coλ', limit: 45, side: 'min', ok: 'Flowing',     not: 'Flow too slow' }),
+    co_sigma_spread:   Object.freeze({ symbol: 'coσ', limit: 45, side: 'max', ok: 'Steady',      not: 'Too uneven' }),
+    co_tau_wait:       Object.freeze({ symbol: 'coτ', limit: 45, side: 'max', ok: 'On time',     not: 'Waiting too long' }),
+    co_rho_load:       Object.freeze({ symbol: 'coρ', limit: 40, side: 'max', ok: 'Healthy',     not: 'Not worth it' }),
+    co_upsilon_return: Object.freeze({ symbol: 'coϒ', limit: 45, side: 'min', ok: 'Paying back', not: 'Not paying back' }),
+    lifting_check:     Object.freeze({ symbol: 'Lifting', limit: 45, side: 'max', ok: 'Within limit', not: 'Unsafe' }),
+  });
+  // Reason line and next step shown under each statement that needs action (SDD, screen behaviour).
+  const OPERATOR_TEXT = Object.freeze({
+    'Slower than standard': Object.freeze(['Tasks are taking longer than the agreed time', 'Check the method, tools and training']),
+    'Flow too slow': Object.freeze(['Fewer handoffs than planned are being accepted', 'Find the team where work is stopping']),
+    'Too uneven': Object.freeze(['Task times vary more than the agreed range', 'Compare the fastest and slowest cases']),
+    'Waiting too long': Object.freeze(['The oldest task has passed its allowed time', 'Assign it or escalate it today']),
+    'Not worth it': Object.freeze(['Too much work for the capacity planned', 'Add people, extend the time or reduce the work']),
+    'Not paying back': Object.freeze(['Output is worth less than it costs', 'Review price, cost or scope']),
+    'Unsafe': Object.freeze(['The load is above the recommended limit', 'Stop, then use equipment or split the load']),
+    'Not enough data': Object.freeze(['A value is missing or invalid', 'Show which value to enter']),
+  });
+  function operatorStatement(key, measured, allowed) {
+    const op = Object.prototype.hasOwnProperty.call(OPERATORS, key) ? OPERATORS[key] : null;
+    if (!op) throw new Error('Unknown operator: ' + key);
+    const valid = Number.isFinite(measured) && Number.isFinite(allowed) && measured >= 0 && allowed > 0;
+    if (!valid) return { key, statement: 'Not enough data', theta: null };
+    const theta = Math.atan(measured / allowed) * 180 / Math.PI;
+    const pass = op.side === 'max' ? theta <= op.limit + 1e-9 : theta >= op.limit - 1e-9;
+    return { key, statement: pass ? op.ok : op.not, theta };
+  }
+  // ILO work study standard time H (minutes) = observed × rating ÷ 100 × (1 + allowance ÷ 100).
+  // H must come from an earlier time study than the actual times it is compared with (coπ rule).
+  function standardMinutes(observed, rating, allowance) {
+    requireNumber('Observed time', observed, { above: true });
+    requireNumber('Rating', rating, { above: true });
+    requireNumber('Allowance', allowance);
+    return observed * (rating / 100) * (1 + allowance / 100);
+  }
+
   return Object.freeze({ VERSION, requireNumber, scoreJob, calculatePay, equityShares, taskProgress, handoff, planSummary,
-    skillFactor, learningExponent, learningHours, principal, workValueUnits, priceStack });
+    skillFactor, learningExponent, learningHours, principal, workValueUnits, priceStack,
+    OPERATORS, OPERATOR_TEXT, operatorStatement, standardMinutes });
 });

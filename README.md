@@ -29,6 +29,8 @@ The [research laboratory](lab/README.md) adds a dependency-free Python reference
 
 [`analyzer/`](analyzer/README.md) reads files on your own computer with a private Qwen 3.5 model through Ollama, automatically as they arrive (uploads from the panel, the app's Library and Studio, and watched folders), hides passwords and keys from the model, stores summaries and quoted facts in SQLite there, links files to projects and tasks, and suggests form entries. Files are never uploaded or changed. Connect it from portal page 11, the app's Library view, or Studio page 11 run locally.
 
+Plans: [docs/QWEN_HOSTING_PLAN.md](docs/QWEN_HOSTING_PLAN.md) (one Qwen server for the team; `analyzer/team_server.py` is built and tested, not deployed) and [docs/CO_SERIES_OPERATORS_SDD.md](docs/CO_SERIES_OPERATORS_SDD.md) (co-series operators; step 1 is in `calc-core.js`).
+
 ## Licence
 
 MIT (see [LICENSE](LICENSE)). The O*NET subset keeps its CC BY 4.0 licence, and the Guide engine's DeepCubeA notice is kept: see [NOTICE.md](NOTICE.md).

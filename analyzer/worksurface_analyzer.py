@@ -8,7 +8,7 @@ worksurface over a small HTTP API. Your original files are never changed.
 
 Python 3.9+. No required packages. Optional: pypdf (PDF), openpyxl (Excel).
 """
-import argparse, contextlib, hashlib, hmac, html, json, math, os, re, secrets
+import argparse, contextlib, contextvars, hashlib, hmac, html, json, math, os, re, secrets
 import sqlite3, sys, threading, time, urllib.error, urllib.request, zipfile
 import xml.etree.ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -16,6 +16,9 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 HOME = Path(os.environ.get("WS_HOME", Path.home() / ".worksurface"))
+# The team server (team_server.py) points each request at one organization's own folder; locally it stays HOME.
+HOME_VAR = contextvars.ContextVar("ws_home", default=None)
+def home(): return HOME_VAR.get() or HOME
 CFG = {
     "ollama": os.environ.get("WS_OLLAMA", "http://127.0.0.1:11434"),
     "model": os.environ.get("WS_MODEL", "qwen3.5:4b"),
@@ -74,8 +77,8 @@ CREATE TABLE IF NOT EXISTS history(
 # ---------------------------------------------------------------- database
 @contextlib.contextmanager
 def db():
-    HOME.mkdir(parents=True, exist_ok=True, mode=0o700)
-    c = sqlite3.connect(HOME / "worksurface.db", timeout=30)
+    h = home(); h.mkdir(parents=True, exist_ok=True, mode=0o700)
+    c = sqlite3.connect(h / "worksurface.db", timeout=30)
     c.row_factory = sqlite3.Row
     c.execute("PRAGMA foreign_keys=ON"); c.execute("PRAGMA journal_mode=WAL")
     c.executescript(SCHEMA)
@@ -92,7 +95,7 @@ def migrate(c):
     if c.execute("PRAGMA user_version").fetchone()[0] >= SCHEMA_VERSION: return
     sql = c.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='links'").fetchone()[0]
     if "'beta'" in sql:
-        with contextlib.closing(sqlite3.connect(HOME / f"backup-before-candidate-rename-{time.strftime('%Y%m%d-%H%M%S')}.db")) as o:
+        with contextlib.closing(sqlite3.connect(home() / f"backup-before-candidate-rename-{time.strftime('%Y%m%d-%H%M%S')}.db")) as o:
             c.backup(o)
         c.execute("PRAGMA foreign_keys=OFF")
         try:
