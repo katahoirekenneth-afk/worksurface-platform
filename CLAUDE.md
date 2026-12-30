@@ -27,6 +27,7 @@ If a change on `main` adds a script or stylesheet to `index.html`, add that file
 - `analyzer/team_server.py` is the multi-user edition: Supabase sign-in, one folder and database per organization, roles from `rei_integration_members`. Never give it a secret key.
 - Co-series operators: `operatorStatement` in `calc-core.js` (SDD `docs/CO_SERIES_OPERATORS_SDD.md`). Screens show the statement, reason and next step, never the angle or a combined score, and never about a named worker.
 - Time and dates: one clock. Use the `calc-core.js` time functions (`workCalendar`, `deadlineCountdown`, `elapsedSince`, `finishEstimate`, `workingHoursBetween`, `workState`) with `CLK.now()` and `calNow()` in `index.html`; do not add another `new Date()` calculation. Kampala time, UTC+3. Estimated finishes come from `schedNow()` (`scheduleWork`); automatic messages go through `autoSay` into the in-app notifications only, once per key.
+- The employee portal (`katahoirekenneth-afk/company-website-rholambdapsi`) ships this app and `calc-core.js` as one web package. After a change here lands on `main`, run `node scripts/sync-worksurface.mjs <this checkout>` in the portal and commit there; its `tests/worksurface-package.test.mjs` checks the copies.
 - Licence: MIT (`LICENSE`); O*NET data stays CC BY 4.0 (`NOTICE.md`).
 - `parts/` holds earlier blocks that were spliced into `index.html`. Do not treat them as current.
 - When talking to the user, say the artifact was "updated", not "published".
