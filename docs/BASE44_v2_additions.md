@@ -602,3 +602,7 @@ Add a static welcome page, searchable master index, fourteen feature guides and 
 ### 30/12/2026 — Artifact 1798600725-6f66: coρ and coπ in the Measure view
 - New "Cycle time and workload (coπ, coρ)" card in Measure for the selected task: statement, reason and next step from `calc-core.js`, never the angle; hours above 8 a day flagged and not counted as capacity; labelled sample figures (SDD hotel rooms example).
 - Work-study factor now uses `WorksurfaceCalc.standardMinutes`. Test: `tests/browser-co-operators.cjs` (400 and 1280 px).
+
+### 30/12/2026 — Artifact 1798601658-f62e: lifting check in the Measure view
+- `calc-core.js`: `liftingLimit` and `liftingCheck` (revised NIOSH equation; multipliers checked against the CCOHS tables).
+- Measure: "Lifting check" card before the coρ/coπ card, with exclusions, the factors that lower the limit most, labelled sample figures, and an Unsafe line at the top of the coρ/coπ card when the lift is over the limit.

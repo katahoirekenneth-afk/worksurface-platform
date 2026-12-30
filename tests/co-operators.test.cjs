@@ -46,3 +46,29 @@ test('the seven operator keys are registered, and bare λ is still refused',()=>
  a.equal(F.validateNotation({symbols:Object.keys(C.OPERATORS)}).pass,true);
  a.equal(F.validateNotation({symbols:['λ']}).pass,false);
 });
+
+// Lifting check: revised NIOSH equation. Expected values are from the formulas, checked against the CCOHS tables.
+const ideal={h:25,v:75,d:25,a:0,f:0.2,duration:'1',coupling:'good'};
+test('lifting: SDD example, 50 kg with every multiplier at 1, RWL 23 kg, Unsafe at 65.3°',()=>{
+ const r=C.liftingCheck(50,ideal);a.equal(r.rwl,23);a.equal(r.statement,'Unsafe');a.equal(r.theta.toFixed(1),'65.3');
+ a.equal(C.liftingCheck(20,ideal).statement,'Within limit');a.equal(C.liftingCheck(23,ideal).statement,'Within limit');
+});
+test('lifting multipliers match the published tables',()=>{
+ const m=x=>C.liftingLimit({...ideal,...x}).multipliers;
+ a.equal(m({h:40}).hm.toFixed(3),'0.625');a.equal(m({h:60}).hm.toFixed(2),'0.42');a.equal(m({h:64}).hm,0);
+ a.equal(m({v:0}).vm.toFixed(3),'0.775');a.equal(m({v:175}).vm.toFixed(2),'0.70');a.equal(m({v:176}).vm,0);
+ a.equal(m({d:40}).dm.toFixed(2),'0.93');a.equal(m({d:100}).dm.toFixed(3),'0.865');a.equal(m({d:176}).dm,0);
+ a.equal(m({a:90}).am.toFixed(3),'0.712');a.equal(m({a:136}).am,0);
+ a.equal(m({f:6,duration:'8',v:70}).fm,0.27);a.equal(m({f:10,duration:'8',v:70}).fm,0);a.equal(m({f:10,duration:'8',v:80}).fm,0.13);
+ a.equal(m({f:3.5}).fm,0.84,'between rows uses the next higher frequency');a.equal(m({f:0.05}).fm,1);a.equal(m({f:16}).fm,0);
+ a.equal(m({coupling:'fair',v:70}).cm,0.95);a.equal(m({coupling:'fair',v:80}).cm,1);a.equal(m({coupling:'poor'}).cm,0.9);
+});
+test('lifting: CCOHS worked example, 6 s between lifts for over an hour, RWL about 2 kg',()=>{
+ const r=C.liftingLimit({h:25,v:75,d:25,a:90,f:10,duration:'8',coupling:'good'});a.equal(r.rwl.toFixed(2),'2.13');
+ a.equal(C.liftingCheck(10,{h:25,v:75,d:25,a:90,f:10,duration:'8',coupling:'good'}).statement,'Unsafe');
+});
+test('lifting: out of range gives RWL 0 and any load is Unsafe; missing values are named',()=>{
+ const r=C.liftingCheck(5,{...ideal,h:70});a.equal(r.rwl,0);a.equal(r.statement,'Unsafe');
+ const n=C.liftingCheck(undefined,{...ideal,coupling:'sticky',duration:'12'});a.equal(n.statement,'Not enough data');a.deepEqual(n.missing,['load','duration','coupling']);
+ a.equal(C.liftingCheck(10,{...ideal,h:-1}).statement,'Not enough data');a.equal(C.liftingCheck(10,{...ideal,a:'0'}).statement,'Not enough data');
+});

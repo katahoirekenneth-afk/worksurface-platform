@@ -213,13 +213,14 @@ Start with coρ and coπ, because people-needed calculations come first and both
 
 1. Add the function and its tests to `calc-core.js`, and register the names. **Done 30/12/2026.**
 2. Add coρ and coπ to the Measure view with sample data clearly labelled. **Done 30/12/2026.**
-3. Add the lifting check for the engineering firm's sites and the hotel's stores.
+3. Add the lifting check for the engineering firm's sites and the hotel's stores. **Done 30/12/2026.**
 4. Add coτ and coλ from the handoff and task records.
 5. Add coσ once a task type has 50 measurements, and coϒ once output values are being accepted with evidence.
 6. Run a pilot in both organizations, then review every limit against the results.
 
 ## Open decisions
 
+- [ ] Lifting check: the SDD has no statement for a lift the equation does not cover. The app shows "Not covered by this check" and asks for a safety officer. Approve or change that wording.
 - [ ] coρ wording: keep "Not worth it", or use "Not worth it as planned"? A profitable project that is short of staff would show "Not worth it" beside "Paying back".
 - [ ] Approve or change the proposed statements for the other five operators.
 - [ ] Who sets and signs off the coλ, coτ and coσ limits in each organization?
@@ -245,7 +246,16 @@ Start with coρ and coπ, because people-needed calculations come first and both
 - the app's work-study factor now uses `standardMinutes`, so the ILO formula lives only in `calc-core.js`;
 - inputs are kept with the task in the browser (not yet in `operator_measurements`).
 
-**Not done yet** (later build steps): the `operator_measurements` table, the lifting multipliers (RWL), and reading coτ and coλ from task records.
+**Step 3 is done** (30/12/2026). `calc-core.js` has `liftingLimit` (the six NIOSH multipliers and RWL) and `liftingCheck` (statement from `operatorStatement`); the Measure view has a "Lifting check" card before the coρ/coπ card:
+- multipliers: HM = 25/H (1 at 25 cm or less, 0 above 63 cm), VM = 1 − 0.003|V − 75| (0 above 175 cm), DM = 0.82 + 4.5/D (1 at 25 cm or less, 0 above 175 cm), AM = 1 − 0.0032A (0 above 135°), FM from the NIOSH frequency table by lifts per minute, session length and V below or from 75 cm, CM good/fair/poor. Checked against the CCOHS published tables (HM, VM, DM, AM, FM and CM rows all match to two decimals);
+- a frequency between table rows uses the next higher row (more protective, as CCOHS allows);
+- any multiplier of 0 gives a limit of 0 kg, so any load is "Unsafe", with a note naming the ranges;
+- "Unsafe" shows the reason, the SDD next step, and which one or two factors lower the limit most;
+- ticking an exclusion (one-handed, seated or kneeling, unstable load, carrying/pushing/pulling, shift over 8 h) replaces the statement with "Not covered by this check" and asks for a safety officer's assessment;
+- when the lift is Unsafe, the coρ/coπ card opens with an Unsafe line, so Unsafe always comes first;
+- sample figures (50 kg bag, ideal posture) are labelled until marked as own measurements; Studio can call `liftingCheck` through the bridge.
+
+**Not done yet** (later build steps): the `operator_measurements` table, and reading coτ and coλ from task records.
 
 **Notes for the owner:**
 - The coσ row says "Added to file upload worksurface analyzer for consistency test". The analyzer does not compute coσ yet: it needs a decision on which measurements in an uploaded file count (for example a CSV column of task times with its USL and LSL). It is listed as a question in `docs/QWEN_HOSTING_PLAN.md`.

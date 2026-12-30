@@ -411,6 +411,25 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
       <p class="note" style="margin-top:8px">Benchmarks are ILOSTAT national means for Uganda; see Standards for sources.</p>
     </div>
   </div>
+  <div class="card" id="liftCard" style="margin-top:16px"><h2 id="liftH">Lifting check</h2>
+    <p class="note">For a two-handed lift by someone standing. Compares the load with the recommended weight limit from the revised NIOSH lifting equation (23 kg under ideal conditions, reduced for reach, height, travel, twisting, how often and grip; ISO 11228-1:2021 is the international reference). It is a safety check on the task, separate from workload, and is shown before the other statements.</p>
+    <p id="liftSample" class="note" style="margin-top:6px;color:var(--warn)" hidden></p>
+    <form class="rf" onsubmit="return false" style="margin-top:8px">
+      <label>Load, kg<input data-lift="load" type="number" min="0" step="any" placeholder="e.g. 50"></label>
+      <label>Hands from the body: horizontal reach, cm<input data-lift="h" type="number" min="0" step="any" placeholder="25 or less is best"></label>
+      <label>Hand height at the start, cm<input data-lift="v" type="number" min="0" step="any" placeholder="75 is best"></label>
+      <label>Vertical travel of the load, cm<input data-lift="d" type="number" min="0" step="any" placeholder="25 or less is best"></label>
+      <label>Twist of the body, degrees<input data-lift="a" type="number" min="0" max="180" step="any" placeholder="0 is best"></label>
+      <label>Lifts per minute<input data-lift="f" type="number" min="0" step="any" placeholder="e.g. 0.2 (one every 5 min)"></label>
+      <label>Lifting time in one session<select data-lift="duration"><option value="">Choose</option><option value="1">1 hour or less</option><option value="2">1 to 2 hours</option><option value="8">2 to 8 hours</option></select></label>
+      <label>Grip on the load<select data-lift="coupling"><option value="">Choose</option><option value="good">Good: handles or cut-outs</option><option value="fair">Fair: can grip with fingers curled</option><option value="poor">Poor: bulky, loose or slippery</option></select></label>
+    </form>
+    <fieldset style="margin-top:8px;border:0;padding:0"><legend class="note">The equation does not cover (tick any that apply):</legend>
+      <div id="liftEx" style="margin-top:4px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 16px"><label class="row" style="font-size:15px;min-height:40px"><input type="checkbox" style="width:20px;height:20px;min-height:0;margin:0;flex:none" data-liftx="one"> One-handed</label><label class="row" style="font-size:15px;min-height:40px"><input type="checkbox" style="width:20px;height:20px;min-height:0;margin:0;flex:none" data-liftx="seat"> Seated or kneeling</label><label class="row" style="font-size:15px;min-height:40px"><input type="checkbox" style="width:20px;height:20px;min-height:0;margin:0;flex:none" data-liftx="unstable"> Unstable load (liquid, people, shifting contents)</label><label class="row" style="font-size:15px;min-height:40px"><input type="checkbox" style="width:20px;height:20px;min-height:0;margin:0;flex:none" data-liftx="carry"> Carrying, pushing or pulling</label><label class="row" style="font-size:15px;min-height:40px"><input type="checkbox" style="width:20px;height:20px;min-height:0;margin:0;flex:none" data-liftx="long"> Shift over 8 hours</label></div></fieldset>
+    <div id="liftOut" style="margin-top:8px"></div>
+    <p class="note" id="liftRwl" style="margin-top:6px"></p>
+    <div class="tools" style="margin-top:8px"><button id="liftSampleBtn">Load sample figures (50 kg cement bag)</button><button id="liftOwn">Mark as our own measurements</button><button id="liftClear">Clear</button></div>
+  </div>
   <div class="card" id="coCard" style="margin-top:16px"><h2 id="coH">Cycle time and workload (coπ, coρ)</h2>
     <p class="note">Two co-series checks on the selected task. coπ compares this period's time per unit with the standard time from an earlier time study. coρ compares the work planned with the hours the team has; it passes up to 84% of capacity, so work does not pile up. Each shows a statement, the reason and a next step. They describe the task, never a person, and never approve pay or discipline.</p>
     <p id="coSample" class="note" style="margin-top:6px;color:var(--warn)" hidden></p>
@@ -422,6 +441,7 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
       <label>Available working hours each in a day<input id="coHrs" data-co="hrs" type="number" min="0" step="any" placeholder="e.g. 7.5"></label>
     </form>
     <p class="note" id="coStd" style="margin-top:6px"></p>
+    <p id="coUnsafe" style="margin-top:8px;color:var(--bad);font-weight:600" hidden></p>
     <div class="ed" id="coOut" style="margin-top:8px"></div>
     <p class="note" id="coLaw" style="margin-top:8px;color:var(--bad)" hidden></p>
     <div class="tools" style="margin-top:8px"><button id="coSampleBtn">Load sample figures (hotel rooms)</button><button id="coOwn">Mark as our own measurements</button><button id="coClear">Clear</button></div>
@@ -1537,7 +1557,7 @@ function renderMeasure(){const C=calcCfg(),cur=C.cur||'UGX',O=agg(st.tasks);tmRe
   // people: holders' certificates too
   const H={};st.wvu.filter(live).forEach(c=>{const k=String(c.holder).trim();H[k]=(H[k]||0)+(+c.wvu||0)});
   $('msPpl').textContent=(MSC==='ppl'?'Each task\'s work value is shared equally among the people on it (accountable and responsible). Position rank comes from the role in the Start roster. ':'')+(Object.keys(H).length?'Certified work value by holder: '+Object.entries(H).map(([k,v])=>`${k} ${nf(v,1)} WVU`).join(' · ')+'.':'No certificates yet: certified value appears here per holder once tasks close at step 105.');
-  renderTaskCalc();renderOrgRates();renderStdCalc();renderCo();renderRegress()}
+  renderTaskCalc();renderOrgRates();renderStdCalc();renderLift();renderCo();renderRegress()}
 const fmtC=(n,c)=>(c?c+' ':'')+Math.round(+n||0).toLocaleString('en-GB');
 function renderTaskCalc(){const t=sel();if(!t){$('mcH').textContent='Task calculator';return}const p=prof(t),C=calcCfg(),cur=C.cur||'UGX',m=measure(t),R=m.plan,E=m.earn;
   $('mcH').textContent='Task calculator · '+t.name;
@@ -1693,6 +1713,7 @@ function renderCo(){const t=sel();if(!t)return;const R=coResult(t),c=R.c;$('coH'
   $('coOwn').hidden=!c.sample;
   $('coStd').textContent=R.H==null?`Standard time uses the rating (${R.rating}%) and allowances (${R.allow}%) set in Template and work-study standard above. It must come from a time study done before this period.`
     :`Standard time ${nf(R.H,1)} min per unit, from ${nf(c.obs,1)} min observed × ${R.rating}% rating × (1 + ${R.allow}% allowances). It must come from a time study done before this period.`+(R.need!=null&&R.cap!=null?` Work planned: ${nf(R.need,1)} h; hours available: ${nf(R.cap,1)} h.`:'');
+  {const LR=liftResult(t);$('coUnsafe').hidden=LR.statement!=='Unsafe';$('coUnsafe').textContent=LR.statement==='Unsafe'?'Unsafe: the lifting check above is over the limit. Deal with that first, whatever these statements say.':''}
   $('coOut').innerHTML=coBlock('co_rho_load','Does the work fit the capacity?',R.rho,R.missRho)+coBlock('co_pi_cycle','Is the task taking the right time?',R.pi,R.missPi);
   $('coLaw').hidden=!R.over;$('coLaw').textContent=R.over?`${nf(R.hrsEach,1)} h each is above the normal ${CO_DAY_LIMIT}-hour working day (Employment Act 2006). Only ${CO_DAY_LIMIT} h each is counted as capacity; the extra hours need an overtime agreement and are not spare capacity.`:''}
 document.addEventListener('change',e=>{const el=e.target.closest&&e.target.closest('[data-co]');if(!el)return;const t=sel();if(!t)return;const k=el.dataset.co,v=el.value.trim()===''?null:+el.value;
@@ -1700,6 +1721,35 @@ document.addEventListener('change',e=>{const el=e.target.closest&&e.target.close
 $('coSampleBtn').addEventListener('click',()=>{const t=sel();if(!t)return;t.co={...CO_SAMPLE,sample:true};t.wv={...prof(t),...(t.wv||{}),rating:90,allow:9};logL(t,'Co-series sample figures loaded (SDD hotel rooms example; rating 90%, allowances 9%)');render()});
 $('coOwn').addEventListener('click',()=>{const t=sel();if(!t||!t.co)return;t.co={...t.co};delete t.co.sample;logL(t,'Co-series figures marked as own measurements');render()});
 $('coClear').addEventListener('click',()=>{const t=sel();if(!t)return;delete t.co;logL(t,'Co-series inputs cleared');render()});
+
+// ---------- Lifting check (co-series SDD build step 3): revised NIOSH equation in calc-core.js ----------
+const LIFT_FIELDS={load:'load',h:'horizontal reach',v:'hand height at the start',d:'vertical travel',a:'twist angle',f:'lifts per minute',duration:'lifting time in one session',coupling:'grip'};
+const LIFT_EX={one:'one-handed lifts',seat:'seated or kneeling lifts',unstable:'unstable loads',carry:'carrying, pushing or pulling',long:'shifts over 8 hours'};
+const LIFT_PART={hm:'the reach (bring the load closer to the body)',vm:'the starting height (start nearer waist height)',dm:'the vertical travel (shorten it)',am:'the twisting (turn the feet, not the back)',fm:'how often and how long (fewer lifts or more breaks)',cm:'the grip (add handles)'};
+const LIFT_SAMPLE={load:50,h:25,v:75,d:25,a:0,f:0.2,duration:'1',coupling:'good'};
+function liftResult(t){const L=t.lift||{},ex=(L.ex||[]).filter(k=>LIFT_EX[k]);
+  if(ex.length)return{L,ex,statement:'Not covered by this check'};
+  const num=k=>typeof L[k]==='number'?L[k]:undefined;
+  return{L,ex,...WC.liftingCheck(num('load'),{h:num('h'),v:num('v'),d:num('d'),a:num('a'),f:num('f'),duration:L.duration,coupling:L.coupling})}}
+function renderLift(){const t=sel();if(!t)return;const R=liftResult(t),L=R.L;$('liftH').textContent='Lifting check · '+t.name;
+  document.querySelectorAll('[data-lift]').forEach(el=>{if(document.activeElement!==el)el.value=L[el.dataset.lift]??''});
+  document.querySelectorAll('[data-liftx]').forEach(el=>el.checked=R.ex.includes(el.dataset.liftx));
+  $('liftSample').hidden=!L.sample;$('liftSample').textContent=L.sample?'Sample figures from the SDD example (50 kg cement bag, ideal posture). Replace them with this task\'s own measurements.':'';$('liftOwn').hidden=!L.sample;
+  const nd=R.statement==='Not enough data',nc=R.statement==='Not covered by this check',bad=R.statement==='Unsafe',col=nd||nc?'var(--mute)':bad?'var(--bad)':'var(--ok)';
+  let why;if(nc)why=`The lifting equation does not cover ${R.ex.map(k=>LIFT_EX[k]).join(', ')}. Ask a safety officer to assess this task.`;
+  else if(nd)why=`Enter the ${R.missing.map(k=>LIFT_FIELDS[k]).join(', ')}.`;
+  else if(bad){const tx=WC.OPERATOR_TEXT.Unsafe,m=R.multipliers,low=Object.keys(m).filter(k=>m[k]<0.95).sort((x,y)=>m[x]-m[y]).slice(0,2);
+    why=`${esc(tx[0])}. Next step: ${esc(tx[1])}: use a trolley, a hoist or smaller loads.`+(low.length?` The limit is lowered most by ${low.map(k=>LIFT_PART[k]).join(' and ')}.`:'')}
+  else why='No action needed.';
+  $('liftOut').innerHTML=`<div class="cert" data-lift-op style="border-left-color:${col}"><div class="ch"><b>Lifting · Is the load within the recommended limit?</b></div><p data-lift-statement style="font-size:20px;font-weight:600;margin:6px 0;color:${col}">${esc(R.statement)}</p><p class="note">${why}</p></div>`;
+  $('liftRwl').textContent=R.rwl==null||nc?'':R.rwl===0?'Recommended weight limit: 0 kg. One value is outside the range the equation allows (reach over 63 cm, start above 175 cm, travel over 175 cm, twist over 135° or too many lifts), so no load is within limit as set up.':`Recommended weight limit for this lift: ${nf(R.rwl,1)} kg; load ${nf(L.load,1)} kg.`}
+document.addEventListener('change',e=>{const t=sel();if(!t)return;const el=e.target.closest&&e.target.closest('[data-lift],[data-liftx]');if(!el)return;const L={...(t.lift||{})};
+  if(el.dataset.liftx){const s=new Set(L.ex||[]);el.checked?s.add(el.dataset.liftx):s.delete(el.dataset.liftx);L.ex=[...s];logL(t,`Lifting check: ${LIFT_EX[el.dataset.liftx]} ${el.checked?'ticked':'cleared'}`)}
+  else{const k=el.dataset.lift,raw=el.value.trim(),v=el.tagName==='SELECT'?raw:+raw;if(raw===''||(typeof v==='number'&&!Number.isFinite(v)))delete L[k];else L[k]=v;logL(t,`Lifting check: ${LIFT_FIELDS[k]} ${raw===''?'cleared':'set to '+raw}`)}
+  t.lift=L;render()});
+$('liftSampleBtn').addEventListener('click',()=>{const t=sel();if(!t)return;t.lift={...LIFT_SAMPLE,sample:true};logL(t,'Lifting check sample figures loaded (SDD 50 kg cement bag)');render()});
+$('liftOwn').addEventListener('click',()=>{const t=sel();if(!t||!t.lift)return;t.lift={...t.lift};delete t.lift.sample;logL(t,'Lifting check figures marked as own measurements');render()});
+$('liftClear').addEventListener('click',()=>{const t=sel();if(!t)return;delete t.lift;logL(t,'Lifting check cleared');render()});
 
 // ---------- Regression card ----------
 let RGcache={};

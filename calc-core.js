@@ -197,7 +197,52 @@
     return observed * (rating / 100) * (1 + allowance / 100);
   }
 
+  // Lifting check: revised NIOSH lifting equation (metric), with ISO 11228-1:2021 as the international reference.
+  // RWL = 23 kg × HM × VM × DM × AM × FM × CM. Out-of-range values give a multiplier of 0, so no load is within limit.
+  // The caller checks the exclusions first: one-handed, seated or kneeling, unstable loads, carrying, pushing or
+  // pulling, and shifts over 8 hours. Frequencies between table rows use the next higher row (more protective).
+  // FM columns: [≤1 h V<75, ≤1 h V≥75, ≤2 h V<75, ≤2 h V≥75, ≤8 h V<75, ≤8 h V≥75]; rows are lifts per minute.
+  const FM_TABLE = Object.freeze([
+    [0.2, [1.00, 1.00, 0.95, 0.95, 0.85, 0.85]], [0.5, [0.97, 0.97, 0.92, 0.92, 0.81, 0.81]],
+    [1, [0.94, 0.94, 0.88, 0.88, 0.75, 0.75]], [2, [0.91, 0.91, 0.84, 0.84, 0.65, 0.65]],
+    [3, [0.88, 0.88, 0.79, 0.79, 0.55, 0.55]], [4, [0.84, 0.84, 0.72, 0.72, 0.45, 0.45]],
+    [5, [0.80, 0.80, 0.60, 0.60, 0.35, 0.35]], [6, [0.75, 0.75, 0.50, 0.50, 0.27, 0.27]],
+    [7, [0.70, 0.70, 0.42, 0.42, 0.22, 0.22]], [8, [0.60, 0.60, 0.35, 0.35, 0.18, 0.18]],
+    [9, [0.52, 0.52, 0.30, 0.30, 0.00, 0.15]], [10, [0.45, 0.45, 0.26, 0.26, 0.00, 0.13]],
+    [11, [0.41, 0.41, 0.00, 0.23, 0.00, 0.00]], [12, [0.37, 0.37, 0.00, 0.21, 0.00, 0.00]],
+    [13, [0.00, 0.34, 0.00, 0.00, 0.00, 0.00]], [14, [0.00, 0.31, 0.00, 0.00, 0.00, 0.00]],
+    [15, [0.00, 0.28, 0.00, 0.00, 0.00, 0.00]],
+  ].map(r => Object.freeze([r[0], Object.freeze(r[1])])));
+  const LIFT_DURATIONS = Object.freeze({ '1': 0, '2': 2, '8': 4 });
+  const LIFT_COUPLING = Object.freeze({ good: [1.00, 1.00], fair: [0.95, 1.00], poor: [0.90, 0.90] });
+  // h: hands from the point between the ankles (cm); v: hand height at the start (cm); d: vertical travel (cm);
+  // a: twist angle (degrees); f: lifts per minute; duration: '1', '2' or '8' hours of lifting; coupling: good, fair or poor.
+  function liftingLimit({ h, v, d, a, f, duration, coupling } = {}) {
+    const fin = x => typeof x === 'number' && Number.isFinite(x) && x >= 0;
+    const missing = Object.entries({ h, v, d, a, f }).filter(([, x]) => !fin(x)).map(([k]) => k);
+    if (!(duration in LIFT_DURATIONS)) missing.push('duration');
+    if (!Object.prototype.hasOwnProperty.call(LIFT_COUPLING, coupling)) missing.push('coupling');
+    if (missing.length) return { rwl: null, missing };
+    const hm = h <= 25 ? 1 : h > 63 ? 0 : 25 / h;
+    const vm = v > 175 ? 0 : 1 - 0.003 * Math.abs(v - 75);
+    const dm = d <= 25 ? 1 : d > 175 ? 0 : 0.82 + 4.5 / d;
+    const am = a > 135 ? 0 : 1 - 0.0032 * a;
+    const row = FM_TABLE.find(r => f <= r[0] + 1e-9);
+    const fm = row ? row[1][LIFT_DURATIONS[duration] + (v < 75 ? 0 : 1)] : 0;
+    const cm = LIFT_COUPLING[coupling][v < 75 ? 0 : 1];
+    const multipliers = { hm, vm, dm, am, fm, cm };
+    return { rwl: 23 * hm * vm * dm * am * fm * cm, multipliers, missing: [] };
+  }
+  function liftingCheck(load, task) {
+    const L = liftingLimit(task), miss = [...L.missing];
+    if (!(typeof load === 'number' && Number.isFinite(load) && load >= 0)) miss.unshift('load');
+    if (miss.length) return { key: 'lifting_check', statement: 'Not enough data', theta: null, rwl: L.rwl, missing: miss };
+    if (L.rwl === 0) return { key: 'lifting_check', statement: load > 0 ? 'Unsafe' : 'Within limit', theta: null, rwl: 0,
+      multipliers: L.multipliers, missing: [] };
+    return { ...operatorStatement('lifting_check', load, L.rwl), rwl: L.rwl, multipliers: L.multipliers, missing: [] };
+  }
+
   return Object.freeze({ VERSION, requireNumber, scoreJob, calculatePay, equityShares, taskProgress, handoff, planSummary,
     skillFactor, learningExponent, learningHours, principal, workValueUnits, priceStack,
-    OPERATORS, OPERATOR_TEXT, operatorStatement, standardMinutes });
+    OPERATORS, OPERATOR_TEXT, operatorStatement, standardMinutes, FM_TABLE, liftingLimit, liftingCheck });
 });

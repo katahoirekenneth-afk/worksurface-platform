@@ -30,10 +30,27 @@ const files=new Map([['/','index.html'],['/framework-contract.js','framework-con
    await page.locator('#coOwn').click();assert.equal(await page.locator('#coSample').isVisible(),false);
    await page.reload({waitUntil:'domcontentloaded'});await page.locator('#guxAll').click();await page.locator('[data-tab=measure]').click();
    assert.equal(await st('co_rho_load'),'Healthy','inputs kept with the task');
+   // Lifting check: before coρ/coπ, Unsafe first, NIOSH limit, exclusions.
+   assert.ok(await page.evaluate(()=>document.getElementById('liftCard').compareDocumentPosition(document.getElementById('coCard'))&Node.DOCUMENT_POSITION_FOLLOWING),'lifting card comes first');
+   const ls=()=>page.locator('[data-lift-statement]').textContent(),lc=()=>page.locator('#liftCard').textContent();
+   await page.locator('#liftClear').click();assert.equal(await ls(),'Not enough data');assert.match(await lc(),/Enter the load, horizontal reach/);
+   await page.locator('#liftSampleBtn').click();assert.equal(await ls(),'Unsafe');
+   assert.match(await lc(),/Sample figures/);assert.match(await lc(),/Recommended weight limit for this lift: 23(\.0)? kg; load 50(\.0)? kg/);assert.match(await lc(),/use a trolley, a hoist or smaller loads/);
+   assert.doesNotMatch(await lc(),/°\s*$|65\.3/,'no angle');
+   assert.equal(await page.locator('#coUnsafe').isVisible(),true,'Unsafe shown first in the coρ/coπ card too');
+   const set=async(k,v)=>{const el=page.locator(`[data-lift=${k}]`);await el.fill(String(v));await el.dispatchEvent('change')};
+   await set('load',20);assert.equal(await ls(),'Within limit');assert.equal(await page.locator('#coUnsafe').isVisible(),false);
+   await set('h',50);assert.equal(await ls(),'Unsafe');assert.match(await lc(),/lowered most by the reach/);
+   await set('h',70);assert.match(await lc(),/Recommended weight limit: 0 kg/);
+   await page.locator('[data-liftx=carry]').check();assert.equal(await ls(),'Not covered by this check');assert.match(await lc(),/Ask a safety officer/);
+   await page.locator('[data-liftx=carry]').uncheck();await set('h',25);
+   await page.locator('[data-lift=coupling]').selectOption('poor');assert.match(await lc(),/limit for this lift: 20\.7 kg/);
+   await page.locator('#liftCard').scrollIntoViewIfNeeded();
+   if(process.env.SHOT)await page.locator('#liftCard').screenshot({path:process.env.SHOT+'-lift-'+width+'.png'});
    await page.locator('#coCard').scrollIntoViewIfNeeded();
    if(process.env.SHOT)await page.locator('#coCard').screenshot({path:process.env.SHOT+'-'+width+'.png'});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+'px overflow');
-   assert.deepEqual(errors,[]);await page.close();console.log('PASS co-series Measure '+width+'px');
+   assert.deepEqual(errors,[]);await page.close();console.log('PASS co-series and lifting Measure '+width+'px');
   }
  }finally{if(browser)await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
