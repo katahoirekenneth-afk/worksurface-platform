@@ -154,7 +154,7 @@ class Automatic(unittest.TestCase):
         (folder / "late.md").write_text("hotel rooms guests buffalo\nclient: Folder Client\n")   # a file dropped in a folder
         wk.request()
         self.wait(lambda: any(x["path"].endswith("late.md") for x in W.orbit_list(self.pid)))
-        self.assertFalse(W.status()["scanning"])
+        self.wait(lambda: not W.status()["scanning"])   # the run finishes after its last file is saved
 
     def test_sensitive_text_is_hidden_and_held_back(self):
         root = W.HOME / "s"; root.mkdir()
@@ -199,5 +199,14 @@ class Automatic(unittest.TestCase):
                 self.assertEqual(c.execute("SELECT COUNT(*) FROM files").fetchone()[0], 1)
             self.assertEqual(list(W.HOME.glob("backup-before-candidate-rename-*.db")), [])   # nothing to rename here
         finally: W.HOME = home
+
+class BackupCommand(unittest.TestCase):
+    def test_backup_finishes_and_copies(self):
+        import os, subprocess, sys as _s, tempfile as _t
+        home = _t.mkdtemp()
+        r = subprocess.run([_s.executable, str(Path(__file__).with_name("worksurface_analyzer.py")), "backup"],
+                           env={**os.environ, "WS_HOME": home}, capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(len(list(Path(home).glob("backup-*.db"))), 1)
 
 if __name__ == "__main__": unittest.main()

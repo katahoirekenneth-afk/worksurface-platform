@@ -83,6 +83,10 @@ def db():
     c.execute("PRAGMA foreign_keys=ON"); c.execute("PRAGMA journal_mode=WAL")
     c.executescript(SCHEMA)
     migrate(c)
+    if c.in_transaction: c.commit()
+    # Take the write lock at the start. A transaction that reads first and writes later is refused at once in WAL mode
+    # (no waiting) if another thread wrote in between; BEGIN IMMEDIATE waits its turn instead (timeout 30 s).
+    c.execute("BEGIN IMMEDIATE")
     try:
         with c: yield c          # commits on success, rolls back on error
     finally:
@@ -530,7 +534,10 @@ def main():
             print("Orbits recalculated at threshold", CFG["threshold"])
         elif a.cmd == "backup":
             d = HOME / f"backup-{time.strftime('%Y%m%d-%H%M%S')}.db"
-            with db() as c, contextlib.closing(sqlite3.connect(d)) as o: c.backup(o)
+            with db(): pass   # create or update the database first
+            # A plain connection with no open transaction, so the copy is not blocked by db()'s write lock.
+            with contextlib.closing(sqlite3.connect(home() / "worksurface.db", timeout=30)) as c, \
+                 contextlib.closing(sqlite3.connect(d)) as o: c.backup(o)
             print("Saved", d)
         elif a.cmd == "serve":
             tok = token()
