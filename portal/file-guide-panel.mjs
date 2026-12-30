@@ -110,6 +110,7 @@ export async function mount(root) {
   const statusLine = h('p', { 'data-fg-status': '' });
   const files = h('input', { type: 'file', multiple: true, name: 'fg-files', style: 'font-size:16px;max-width:100%', on: { change: () => { send([...files.files]); files.value = ''; } } });
   const upBox = h('div', { 'aria-live': 'polite', 'data-fg-uploads': '' });
+  const recentBox = h('div', { 'data-fg-recent': '' });
   const scanBtn = h('button', { type: 'button', class: 'btn', style: BTN, on: { click: scan } }, 'Update from folders');
   const pick = h('select', { name: 'fg-project', style: FIELD, on: { change: () => { pid = Number(pick.value); showOrbit(); } } });
   const orbitBox = h('div', {});
@@ -122,6 +123,9 @@ export async function mount(root) {
   body.append(
     h('div', { style: 'display:flex;flex-wrap:wrap;gap:10px;align-items:center' }, statusLine, scanBtn),
     h('div', { style: 'margin:6px 0 12px' }, label('Add files for analysis (a copy is kept on that computer and read at once)', files), upBox),
+    h('h3', {}, 'Recently read files'),
+    h('p', { class: 'muted', style: 'font-size:14px' }, 'Every file Qwen has read, with its summary, whether or not it matches a project yet.'),
+    recentBox,
     h('div', { style: GRID }, label('Project or task', pick)),
     h('details', { style: 'margin:10px 0' }, h('summary', {}, 'Add a project or task'),
       h('form', { style: GRID + ';margin-top:8px', on: { submit: (e) => { e.preventDefault(); addProject(); } } },
@@ -147,6 +151,8 @@ export async function mount(root) {
     scanBtn.disabled = !!s.scanning;
     files.disabled = s.uploads === false;
     if (s.uploads === false) upBox.replaceChildren(h('p', { class: 'muted' }, 'Uploads are switched off on that computer: put files in a watched folder instead.'));
+    root.dataset.fgConnected = '1';
+    await showRecent();
     if (quiet) { await showOrbit(); return s; }
     projects = await call('/projects');
     pick.replaceChildren(...projects.map((p) => h('option', { value: p.id }, `${p.name} (${p.kind})`)));
@@ -157,6 +163,25 @@ export async function mount(root) {
     await showOrbit();
     if (s.scanning) follow();
     return s;
+  }
+
+  // Recently read files: the summary of each, or why it could not be read. Text only.
+  async function showRecent() {
+    let list;
+    try { list = await call('/files?limit=15'); } catch (e) { return recentBox.replaceChildren(h('p', { class: 'muted' }, 'This File guide is older and cannot list files; update analyzer/ on that computer.')); }
+    if (!Array.isArray(list) || !list.length) return recentBox.replaceChildren(h('p', { class: 'muted' }, 'No files read yet.'));
+    const failed = list.some((f) => f.status === 'error');
+    recentBox.replaceChildren(
+      h('ul', { style: 'list-style:none;padding:0;margin:0;display:grid;gap:8px' }, ...list.map((f) => h('li', { 'data-fg-file': f.name, style: 'border:1px solid var(--line,#ddd);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere' },
+        h('b', {}, f.name),
+        f.status === 'error'
+          ? h('p', { role: 'alert', style: 'margin:4px 0 0', 'data-fg-error': '' }, `Could not be summarised: ${f.error || 'unknown reason'}`)
+          : h('p', { style: 'margin:4px 0 0', 'data-fg-summary': '' }, f.summary || '(no summary)'),
+        f.status === 'ok' && h('p', { class: 'muted', style: 'margin:4px 0 0;font-size:14px' },
+          (f.topics && f.topics.length ? `Topics: ${f.topics.join(', ')}. ` : '')
+          + (f.project ? `Linked to ${f.project} (${ORBIT[f.orbit] || f.orbit}).` : 'Not linked to a project yet: add a project or task whose description matches it.')
+          + (f.sensitive && f.sensitive.length ? ` Sensitive text hidden (${f.sensitive.join(', ')}).` : ''))))),
+      failed && h('button', { type: 'button', class: 'btn', style: BTN + ';margin-top:8px', 'data-fg-retry': '', on: { click: scan } }, 'Try again'));
   }
 
   // Follow the automatic analysis until the File guide is idle again.
@@ -200,7 +225,7 @@ export async function mount(root) {
     try { await call('/scan', {}); msg.replaceChildren('Updating from the folders named when the File guide started. Each new or changed file takes a while on a laptop; press Refresh later.'); }
     catch (e) { fail(e); }
     scanBtn.disabled = true;
-    setTimeout(() => refresh().catch(() => {}), 3000);
+    setTimeout(() => { refresh(true).catch(() => {}); follow(); }, 1500);
   }
 
   async function addProject() {

@@ -8,7 +8,7 @@ worksurface over a small HTTP API. Your original files are never changed.
 
 Python 3.9+. No required packages. Optional: pypdf (PDF), openpyxl (Excel).
 """
-import argparse, contextlib, contextvars, hashlib, hmac, html, json, math, os, re, secrets
+import argparse, contextlib, contextvars, hashlib, socket, hmac, html, json, math, os, re, secrets
 import sqlite3, sys, threading, time, urllib.error, urllib.request, zipfile
 import xml.etree.ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -124,6 +124,7 @@ def log(c, action, detail):
 # ---------------------------------------------------------------- Ollama
 class ModelError(RuntimeError): pass
 class ModelOffline(ModelError): pass
+class ModelMissing(ModelOffline): pass   # Ollama runs but the model is not installed: files wait, nothing is marked failed
 
 def ollama(path, body, timeout=None):
     r = urllib.request.Request(CFG["ollama"] + path, json.dumps(body).encode(),
@@ -131,9 +132,22 @@ def ollama(path, body, timeout=None):
     try:
         with urllib.request.urlopen(r, timeout=timeout or CFG["timeout"]) as f: return json.load(f)
     except urllib.error.HTTPError as e:
-        raise ModelError(f"Ollama error {e.code}: {e.read(300).decode(errors='replace')}")
-    except (urllib.error.URLError, OSError) as e:
-        raise ModelOffline(f"Cannot reach Ollama at {CFG['ollama']} ({e}). Is it running?")
+        text = e.read(300).decode(errors='replace')
+        if e.code == 404 and "not found" in text.lower():
+            m = body.get("model", "")
+            raise ModelMissing(f"The model {m} is not installed in Ollama, so files are waiting. "
+                               f"On this computer run: ollama pull {m}") from None
+        raise ModelError(f"Ollama error {e.code}: {text}")
+    except (TimeoutError, socket.timeout) as e:
+        raise ModelError(f"Qwen did not finish within {timeout or CFG['timeout']} s. Try a smaller model "
+                         f"(WS_MODEL=qwen3.5:2b-q4_K_M) or a longer limit (WS_TIMEOUT), then Try again.") from None
+    except urllib.error.URLError as e:
+        if isinstance(e.reason, (TimeoutError, socket.timeout)):
+            raise ModelError(f"Qwen did not finish within {timeout or CFG['timeout']} s. Try a smaller model "
+                             f"(WS_MODEL=qwen3.5:2b-q4_K_M) or a longer limit (WS_TIMEOUT), then Try again.") from None
+        raise ModelOffline(f"Cannot reach Ollama at {CFG['ollama']} ({e.reason}). Is it running?") from None
+    except OSError as e:
+        raise ModelOffline(f"Cannot reach Ollama at {CFG['ollama']} ({e}). Is it running?") from None
 
 def embed(texts, query=False, timeout=None):
     if not texts: return []
@@ -373,6 +387,24 @@ def suggest(project_id, field, typed="", limit=5):
         if k not in out or out[k]["score"] < s: out[k] = item
     return {"mode": mode, "options": sorted(out.values(), key=lambda o: -o["score"])[:limit]}
 
+def recent_files(limit=20):
+    """The latest files read or tried, with their summary or the reason they could not be read, and any project link."""
+    with db() as c:
+        rows = c.execute("""SELECT f.id, f.path, f.status, f.summary, f.topics, f.error, f.sensitive, f.updated,
+          (SELECT p.name FROM links l JOIN projects p ON p.id=l.project_id WHERE l.file_id=f.id AND l.orbit!='outside'
+           ORDER BY (l.orbit='confirmed') DESC, l.score DESC LIMIT 1) project,
+          (SELECT l.orbit FROM links l WHERE l.file_id=f.id AND l.orbit!='outside'
+           ORDER BY (l.orbit='confirmed') DESC, l.score DESC LIMIT 1) orbit
+          FROM files f WHERE f.status IN ('ok','error') ORDER BY f.updated DESC LIMIT ?""", (max(1, min(100, limit)),)).fetchall()
+    out = []
+    for r in rows:
+        d = dict(r); d["name"] = Path(d.pop("path")).name
+        for k in ("topics", "sensitive"):
+            try: d[k] = json.loads(d[k] or "[]")
+            except ValueError: d[k] = []
+        out.append(d)
+    return out
+
 def orbit_list(project_id):
     with db() as c:
         return [dict(r, sensitive=json.loads(r["sensitive"] or "[]")) for r in c.execute("""SELECT f.id file_id,f.path,f.doc_type,f.summary,f.coverage,ROUND(l.score,3) score,l.orbit,f.sensitive
@@ -470,6 +502,7 @@ def make_handler(tok, origins, roots, worker=None, inbox=None):
                 if r == ("POST", "/projects"):
                     return self.reply(201, {"id": add_project(str(body["name"]), str(body.get("description", "")), str(body.get("kind", "project")))})
                 if r == ("GET", "/orbit"): return self.reply(200, orbit_list(int(q["project"])))
+                if r == ("GET", "/files"): return self.reply(200, recent_files(int(q.get("limit", 20))))
                 if r == ("POST", "/orbit"):
                     set_orbit(int(body["file_id"]), int(body["project_id"]), body["orbit"]); return self.reply(200, {"ok": True})
                 if r == ("GET", "/suggest"):

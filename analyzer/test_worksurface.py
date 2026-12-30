@@ -200,6 +200,48 @@ class Automatic(unittest.TestCase):
             self.assertEqual(list(W.HOME.glob("backup-before-candidate-rename-*.db")), [])   # nothing to rename here
         finally: W.HOME = home
 
+class WhyNotSummarised(unittest.TestCase):
+    """31/12/2026: an upload that was not summarised must say why, and a summarised file must be visible."""
+    def setUp(self):
+        self.old = (W.HOME, W.CFG["ollama"], W.CFG["timeout"]); W.HOME = Path(tempfile.mkdtemp(dir=T.name)); W.CFG["threshold"] = 0.3
+        self.inbox = W.HOME / "inbox"; self.inbox.mkdir()
+    def tearDown(self): W.HOME, W.CFG["ollama"], W.CFG["timeout"] = self.old
+
+    def test_missing_model_waits_with_the_install_command(self):
+        class NoModel(BaseHTTPRequestHandler):
+            def log_message(self, *a): pass
+            def do_POST(self):
+                self.rfile.read(int(self.headers["Content-Length"])); d = b'{"error":"model \\"qwen3.5:4b\\" not found, try pulling it first"}'
+                self.send_response(404); self.send_header("Content-Length", str(len(d))); self.end_headers(); self.wfile.write(d)
+        _, W.CFG["ollama"] = start(NoModel)
+        (self.inbox / "brief.md").write_text("hotel rooms\nclient: Buffalo Hotel\n")
+        wk = W.Worker([self.inbox], every=0, say=lambda *a: None); wk.once()
+        self.assertIn("ollama pull", W.STATE["problem"]); self.assertIn("not installed", W.STATE["problem"])
+        self.assertEqual(W.status()["files"].get("error", 0), 0, "the file waits; it is not marked as failed")
+        _, W.CFG["ollama"] = start(Fake); wk.once()    # after "ollama pull" the same file is read
+        self.assertIsNone(W.STATE["problem"]); self.assertEqual(W.recent_files()[0]["status"], "ok")
+
+    def test_slow_model_is_a_failure_with_a_reason_not_offline(self):
+        import time
+        class Slow(BaseHTTPRequestHandler):
+            def log_message(self, *a): pass
+            def do_POST(self):
+                self.rfile.read(int(self.headers["Content-Length"])); time.sleep(2)
+                self.send_response(200); self.send_header("Content-Length", "2"); self.end_headers(); self.wfile.write(b"{}")
+        _, W.CFG["ollama"] = start(Slow); W.CFG["timeout"] = 1
+        (self.inbox / "long.md").write_text("hotel rooms\n")
+        W.Worker([self.inbox], every=0, say=lambda *a: None).once()
+        f = W.recent_files()[0]
+        self.assertEqual((f["name"], f["status"]), ("long.md", "error")); self.assertIn("did not finish within 1 s", f["error"])
+
+    def test_summary_shows_even_when_no_project_matches(self):
+        _, W.CFG["ollama"] = start(Fake)
+        (self.inbox / "minutes.md").write_text("board meeting minutes about rainfall\n")
+        W.Worker([self.inbox], every=0, say=lambda *a: None).once()
+        f = W.recent_files()[0]
+        self.assertEqual((f["name"], f["status"], f["project"]), ("minutes.md", "ok", None))
+        self.assertIn("rainfall", f["summary"]); self.assertNotIn("path", f)
+
 class BackupCommand(unittest.TestCase):
     def test_backup_finishes_and_copies(self):
         import os, subprocess, sys as _s, tempfile as _t

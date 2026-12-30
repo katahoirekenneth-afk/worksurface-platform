@@ -47,6 +47,9 @@ class FileGuide(unittest.TestCase):
         self.assertRegex(at.success[0].value, r"\d+ files read .* 1 sensitive .* read automatically")
         self.assertTrue(any(t.startswith("Sensitive: password or secret") for t in self.texts(at)))
         self.assertFalse(any("not-a-real-one" in t for t in self.texts(at)))
+        texts = self.texts(at)   # Recently read files: names and summaries as text, with any project link
+        self.assertIn("hotel-brief.md", texts)
+        self.assertTrue(any(c.value.startswith("Linked to Buffalo Hotel") or "Linked to Buffalo Hotel" in c.value for c in at.caption), [c.value for c in at.caption])
         rows = self.texts(at)
         self.assertTrue(any(t.startswith("hotel-brief.md · Candidate") for t in rows), rows)
         self.assertTrue(any(t.startswith("bridge.txt · Outside") for t in rows), rows)

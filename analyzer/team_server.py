@@ -102,7 +102,8 @@ class Queue:
                 if inbox.is_dir(): W.scan(inbox, lambda *a: None, retry_errors=False)
                 self.problem.pop(org, None)
             except W.ModelOffline as e:
-                self.problem[org] = "The model is not running on the team server; files wait in the queue."
+                self.problem[org] = ("The model is not installed on the team server; files wait in the queue."
+                                     if isinstance(e, W.ModelMissing) else "The model is not running on the team server; files wait in the queue.")
                 print("Model offline:", e, file=sys.stderr); time.sleep(10); self.add(org)
             except Exception as e:
                 print("Analysis stopped:", repr(e), file=sys.stderr)
@@ -194,6 +195,7 @@ def make_handler(auth, queue, origins, max_org_bytes):
                         pid = W.add_project(str(body["name"]), str(body.get("description", "")), str(body.get("kind", "project")))
                         with W.db() as c: W.log(c, "by", f"{me['id']} project {pid}")
                         return self.reply(201, {"id": pid})
+                    if r == ("GET", "/files"): return self.reply(200, W.recent_files(int(q.get("limit", 20))))
                     if r == ("GET", "/orbit"): return self.reply(200, [{**x, "path": Path(x["path"]).name} for x in W.orbit_list(int(q["project"]))])
                     if r == ("POST", "/orbit"):
                         need(DECIDE, "confirm or reject files")

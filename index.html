@@ -1324,7 +1324,7 @@ $('libFilt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');i
 $('libList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){st.cat=st.cat.filter(c=>c.id!==b.dataset.rm);renderLib();save()}});
 $('libFiles').addEventListener('change',async e=>{const t=sel();for(const f of e.target.files){let note=f.type||'file';
   if(/^text\/|json|csv|xml|javascript|python/.test(f.type)||/\.(txt|md|csv|py|js|json|tex)$/i.test(f.name)){try{note=(await f.slice(0,600).text()).trim()}catch(err){}}
-  st.cat.push({id:nid('f'),kind:'file',title:f.name,size:human(f.size),note,...tagHere()});logL(t,'Library: added file '+f.name)}e.target.value='';render();toast('Added to the library')});
+  st.cat.push({id:nid('f'),kind:'file',title:f.name,size:human(f.size),note,...tagHere()});logL(t,'Library: added file '+f.name)}e.target.value='';render();toast(document.querySelector('#fileGuide [data-file-guide][data-fg-connected]')?'Added to the library and sent to the File guide: Qwen summarises it automatically.':'Added to the library only, not summarised. Connect the File guide in this Library view to have Qwen read files you add.')});
 $('libAdd').addEventListener('click',()=>{const u=$('libUrl').value.trim(),ti=$('libTitle').value.trim(),t=sel();if(!/^https:\/\/[^\s]+\.[^\s]+/.test(u)){$('libRes').textContent='Enter a link that starts with https://';return}
   st.cat.push({id:nid('l'),kind:'link',title:ti||new URL(u).hostname,url:u,note:'',...tagHere()});logL(t,'Library: added link '+(ti||u));$('libUrl').value='';$('libTitle').value='';$('libRes').textContent='';render()});
 let sample=null;(async()=>{try{sample=await window.claude?.use?.('sample')}catch(e){sample=null}if(sample)$('libWeb').hidden=false})();

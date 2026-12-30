@@ -69,9 +69,15 @@ const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; ch
       await fg.locator('[data-fg-uploads]').getByText('received as arrival-'+width+'.md').waitFor();
       await row('arrival-'+width+'.md').getByText('Candidate').waitFor({timeout:20000});
       assert.match(await row('arrival-'+width+'.md').textContent(),/Arrival Client/);
+      // Every file read shows its summary in Recently read files, even one that matches no project.
+      await fg.locator('[name=fg-files]').setInputFiles({name:'minutes-'+width+'.md',mimeType:'text/markdown',buffer:Buffer.from('board meeting minutes about rainfall '+width+'\n')});
+      const rec=fg.locator('[data-fg-recent] li',{hasText:'minutes-'+width+'.md'});
+      await rec.locator('[data-fg-summary]').waitFor({timeout:20000});
+      assert.match(await rec.textContent(),/rainfall/);assert.match(await rec.textContent(),/Not linked to a project yet/);
+      assert.match(await fg.locator('[data-fg-recent] li',{hasText:'hotel-brief.md'}).textContent(),/Linked to/);
       await noOverflow('upload');
       // Add a task; then a reload reconnects from this tab's memory.
-      await fg.getByText('Add a project or task').click();
+      await fg.getByText('Add a project or task',{exact:true}).click();
       await fg.locator('[name=fg-pname]').fill('Bridge works '+width);await fg.locator('[name=fg-pdesc]').fill('bridge steel concrete beams');
       await fg.locator('[name=fg-pkind]').selectOption('task');await fg.getByRole('button',{name:'Add',exact:true}).click();
       await fg.locator('[name=fg-project]').filter({hasText:'Bridge works '+width+' (task)'}).waitFor();
@@ -89,13 +95,17 @@ const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; ch
       await page.goto(base+'index.html');
       await page.locator('#guxAll').click();await page.locator('[data-tab="library"]').click();
       const app=page.locator('#fileGuide [data-file-guide]');
+      await page.locator('#libFiles').setInputFiles({name:'unsent-'+width+'.md',mimeType:'text/markdown',buffer:Buffer.from('nothing\n')});
+      await page.getByText('Added to the library only, not summarised').first().waitFor();
       await app.locator('[name=fg-url]').fill(info.url);await app.locator('[name=fg-token]').fill(info.token);
       await app.getByRole('button',{name:'Connect'}).click();
       await app.locator('[data-fg-status]',{hasText:/files read/}).waitFor();
       await app.locator('[name=fg-project]').selectOption({label:'Buffalo Hotel (project)'});
       // The Library's own "Add local files" also sends the file to the File guide, which reads it at once.
+      // Before connecting, the app says plainly that a Library file is not summarised.
       await page.locator('#libFiles').setInputFiles({name:'library-'+width+'.md',mimeType:'text/markdown',buffer:Buffer.from('hotel rooms guests buffalo\nclient: Library Client '+width+'\n')});
       await app.locator('li[data-file]',{hasText:'library-'+width+'.md'}).getByText('Candidate').waitFor({timeout:20000});
+      await page.getByText('Added to the library and sent to the File guide').first().waitFor();
       assert.match(await page.locator('#libList').textContent(),new RegExp('library-'+width));   // still listed in the Library too
       await noOverflow('app library');
       assert.equal(await page.evaluate(()=>window.__xss),undefined);

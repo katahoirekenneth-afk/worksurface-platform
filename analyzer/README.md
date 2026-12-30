@@ -144,3 +144,15 @@ Everything is in `~/.worksurface/worksurface.db` (SQLite): `projects`, `files`, 
 ## Team server (built, not yet deployed)
 
 `team_server.py` runs the same analysis for every signed-in member of REI's organizations on one machine. Sign-in, organizations and roles come from Supabase, and each organization has its own folder and database. See `docs/QWEN_HOSTING_PLAN.md` for the plan, set-up and open questions, and run its tests with `python3 test_team_server.py`.
+
+## If a file is not summarised
+
+The File guide panel's **Recently read files** list shows every file Qwen has read with its summary, or the reason it could not be read, whether or not it matches a project. Check in this order:
+
+1. **Is the page connected?** Files added in the Library before you connect are kept in the browser only. The app now says "Added to the library only, not summarised" when that happens. Connect with the address and token from `python3 worksurface_analyzer.py token`, then add the file again.
+2. **Are you on a page that can reach your computer?** The Claude artifact preview and the public Streamlit app cannot. Use the live site (`https://katahoirekenneth-afk.github.io/worksurface-platform/guide/library/#file-guide`) or the app opened from your own computer.
+3. **Is the analyzer running?** `python3 worksurface_analyzer.py serve --origin https://katahoirekenneth-afk.github.io` must stay open in a terminal.
+4. **Is Ollama running, with the model installed?** If not, the panel's status line says so in red: "The model qwen3.5:4b is not installed … run: ollama pull qwen3.5:4b". Files wait and are read as soon as the model is there.
+5. **Too slow?** A file that takes longer than `WS_TIMEOUT` seconds (900 by default) is listed as "Could not be summarised: Qwen did not finish within …". Use a smaller model (`WS_MODEL=qwen3.5:2b-q4_K_M`) or a longer limit, then press **Try again**.
+6. **Analysed but not linked?** A summarised file that matches no project shows "Not linked to a project yet". Add a project or task whose description uses the file's words.
+

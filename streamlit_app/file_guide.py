@@ -90,6 +90,35 @@ def render() -> None:
         st.error(str(e))
 
 
+def recent(api) -> None:
+    """Every file Qwen has read, with its summary or why it failed, whether or not it matches a project. Text only."""
+    st.markdown("**Recently read files**")
+    try:
+        files = api("/files?limit=15")
+    except FileGuideError:
+        st.caption("This File guide is older and cannot list files; update analyzer/ on this computer.")
+        return
+    if not files:
+        st.caption("No files read yet.")
+        return
+    for f in files:
+        with st.container(border=True):
+            st.text(f["name"])
+            if f["status"] == "error":
+                st.text(f"Could not be summarised: {f.get('error') or 'unknown reason'}")
+            else:
+                st.text(f.get("summary") or "(no summary)")
+                note = (f"Topics: {', '.join(f['topics'])}. " if f.get("topics") else "") + (
+                    f"Linked to {f['project']} ({ORBIT.get(f.get('orbit'), f.get('orbit'))})." if f.get("project")
+                    else "Not linked to a project yet: add a project or task whose description matches it.")
+                if f.get("sensitive"):
+                    note += f" Sensitive text hidden ({', '.join(f['sensitive'])})."
+                st.caption(note)
+    if any(f["status"] == "error" for f in files) and st.button("Try again", key="fg-retry"):
+        api("/scan", {})
+        st.info("Trying the failed files again. Press Refresh in a moment.")
+
+
 def connected(api) -> None:
     s = api("/status")
     f = s.get("files", {})
@@ -119,6 +148,7 @@ def connected(api) -> None:
                 st.text(f"{up.name}: received as {r['saved']}; analysing automatically. Press Refresh to see it.")
             except FileGuideError as e:
                 st.error(f"{up.name}: not sent. {e}")
+    recent(api)
     projects = api("/projects")
     with st.expander("Add a project or task"):
         name = st.text_input("Name", key="fg-pname")

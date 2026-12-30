@@ -611,3 +611,8 @@ Add a static welcome page, searchable master index, fourteen feature guides and 
 - "Waiting and flow (coτ, coλ)": oldest open task against its allowed hours (task and organization), and forward hand-offs per closed day from the Dynamics log against a target.
 - "Workload lift: work units and energy": WVU from skill level, experience, education and quality grade, beside ISO 8996 energy (kJ) and kJ per WVU per profile. The NIOSH card is now "Physical lifting check (safety)".
 - `calc-core.js`: `oldestWait`, `handoffFlow`, `workloadLift`, `WORK_ENERGY_CLASSES`.
+
+### 30/12/2026 — Artifact 1798612731-08eb: File guide says why a file was not summarised
+- Library: "Added to the library only, not summarised" when the File guide is not connected; "sent to the File guide" when it is.
+- File guide panel: "Recently read files" with each summary or failure reason, linked project or "not linked yet", and Try again.
+- Analyzer: missing model named with the `ollama pull` command (files wait, not failed); a slow model is a failure with its reason, not "offline"; new `GET /files` (also on the team server).
