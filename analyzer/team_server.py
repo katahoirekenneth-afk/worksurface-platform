@@ -163,8 +163,15 @@ def make_handler(auth, queue, origins, max_org_bytes):
                 try:
                     if (m, u.path) == ("POST", "/upload"):
                         need(UPLOAD, "add files")
-                        if size > W.CFG["max_bytes"]: return self.reply(413, {"error": "file is larger than 25 MB"})
+                        if size > W.CFG["max_bytes"]:
+                            self.close_connection = True
+                            return self.reply(413, {"error": "file is larger than 25 MB"})
                         if inbox_bytes(folder) + size > max_org_bytes:
+                            left = size   # read and drop the body (at most 25 MB) so the sender gets the answer
+                            while left > 0:
+                                chunk = self.rfile.read(min(left, 65536))
+                                if not chunk: break
+                                left -= len(chunk)
                             return self.reply(413, {"error": "This organization's file space is full. Ask an admin."})
                         data = self.rfile.read(size)
                         if len(data) != size: raise ValueError("upload was cut off")
