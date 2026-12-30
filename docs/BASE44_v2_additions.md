@@ -598,3 +598,7 @@ Add a static welcome page, searchable master index, fourteen feature guides and 
 
 ### 30/12/2026 — Artifact 1798600278-bc01: co-series operators (step 1)
 - `calc-core.js` and `framework-contract.js` updated to match `main`: `operatorStatement`, `OPERATORS`, `OPERATOR_TEXT` and `standardMinutes`, and the seven operator keys registered (SDD `docs/CO_SERIES_OPERATORS_SDD.md`). No screen uses them yet, so the app looks and behaves the same.
+
+### 30/12/2026 — Artifact 1798600725-6f66: coρ and coπ in the Measure view
+- New "Cycle time and workload (coπ, coρ)" card in Measure for the selected task: statement, reason and next step from `calc-core.js`, never the angle; hours above 8 a day flagged and not counted as capacity; labelled sample figures (SDD hotel rooms example).
+- Work-study factor now uses `WorksurfaceCalc.standardMinutes`. Test: `tests/browser-co-operators.cjs` (400 and 1280 px).

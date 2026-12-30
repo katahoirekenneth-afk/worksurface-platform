@@ -203,7 +203,7 @@ Each statement appears with a reason and a next step, so nobody has to guess wha
 The function passed 20 checks run on 30/12/2026, outside the live app. They cover the worked examples above, exact limits, zero capacity, missing values, negative values, text entered as a number and an unknown operator. Still to test:
 
 - [x] Existing calculation tests still pass after the function is added (30/12/2026, see below)
-- [ ] Statements display correctly at 400 px and 1280 px wide
+- [x] Statements display correctly at 400 px and 1280 px wide (coρ and coπ, 30/12/2026: `tests/browser-co-operators.cjs`)
 - [ ] One organization cannot read another's measurements
 - [ ] Real records from one hotel team and one engineering project
 
@@ -212,7 +212,7 @@ The function passed 20 checks run on 30/12/2026, outside the live app. They cove
 Start with coρ and coπ, because people-needed calculations come first and both rely on the standard-time formula already in the app.
 
 1. Add the function and its tests to `calc-core.js`, and register the names. **Done 30/12/2026.**
-2. Add coρ and coπ to the Measure view with sample data clearly labelled.
+2. Add coρ and coπ to the Measure view with sample data clearly labelled. **Done 30/12/2026.**
 3. Add the lifting check for the engineering firm's sites and the hotel's stores.
 4. Add coτ and coλ from the handoff and task records.
 5. Add coσ once a task type has 50 measurements, and coϒ once output values are being accepted with evidence.
@@ -237,8 +237,15 @@ Start with coρ and coπ, because people-needed calculations come first and both
 
 **Every worked example was re-checked** and matches the SDD: H = 25 × 0.90 × 1.09 = 24.525 min; 28 ÷ 24.525 → 48.8°; 9 ÷ 12 → 36.9°; 13.2 ÷ 16 → 39.5°; 30 ÷ 24 → 51.3°; 19.6 ÷ 22.5 → 41.1° and 19.6 ÷ 30 → 33.2°; 4.8 M ÷ 3.6 M → 53.1°; 50 ÷ 23 → 65.3°. tan 40° = 0.839, so 40° is 84% of capacity. In the single-queue (M/M/1) model the queue wait is ρ ÷ (1 − ρ) service times: 5.25 at 84% and 13.3 at 93%.
 
-**Not done yet** (later build steps): the `operator_measurements` table, the Measure view screens, the lifting multipliers (RWL), and reading coτ and coλ from task records.
+**Step 2 is done** (30/12/2026). The Measure view has a "Cycle time and workload (coπ, coρ)" card for the selected task:
+- inputs: observed study minutes, this period's actual minutes, quantity to do in a day, people, and available working hours each in a day; rating and allowances come from the existing work-study card;
+- statements, reasons and next steps come from `calc-core.js`; the screen shows standard time and hours planned against hours available, never the angle;
+- hours above 8 a day are flagged in red and only 8 are counted as capacity;
+- "Load sample figures (hotel rooms)" fills the SDD example and stays labelled as sample until marked as own measurements;
+- the app's work-study factor now uses `standardMinutes`, so the ILO formula lives only in `calc-core.js`;
+- inputs are kept with the task in the browser (not yet in `operator_measurements`).
+
+**Not done yet** (later build steps): the `operator_measurements` table, the lifting multipliers (RWL), and reading coτ and coλ from task records.
 
 **Notes for the owner:**
-- The working app still computes ILO standard time inline in `index.html` (setup view). Step 2 should switch it to `standardMinutes` so the formula lives only in `calc-core.js`.
 - The coσ row says "Added to file upload worksurface analyzer for consistency test". The analyzer does not compute coσ yet: it needs a decision on which measurements in an uploaded file count (for example a CSV column of task times with its USL and LSL). It is listed as a question in `docs/QWEN_HOSTING_PLAN.md`.

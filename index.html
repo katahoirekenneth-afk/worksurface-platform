@@ -411,6 +411,21 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
       <p class="note" style="margin-top:8px">Benchmarks are ILOSTAT national means for Uganda; see Standards for sources.</p>
     </div>
   </div>
+  <div class="card" id="coCard" style="margin-top:16px"><h2 id="coH">Cycle time and workload (coπ, coρ)</h2>
+    <p class="note">Two co-series checks on the selected task. coπ compares this period's time per unit with the standard time from an earlier time study. coρ compares the work planned with the hours the team has; it passes up to 84% of capacity, so work does not pile up. Each shows a statement, the reason and a next step. They describe the task, never a person, and never approve pay or discipline.</p>
+    <p id="coSample" class="note" style="margin-top:6px;color:var(--warn)" hidden></p>
+    <form class="rf" onsubmit="return false" style="margin-top:8px">
+      <label>Time study: observed minutes per unit<input id="coObs" data-co="obs" type="number" min="0" step="any" placeholder="e.g. 25"></label>
+      <label>This period: average actual minutes per unit<input id="coAct" data-co="act" type="number" min="0" step="any" placeholder="e.g. 28"></label>
+      <label>Quantity to do in a day<input id="coQty" data-co="qty" type="number" min="0" step="any" placeholder="e.g. 48"></label>
+      <label>People on the task<input id="coPpl" data-co="ppl" type="number" min="0" step="1" placeholder="e.g. 3"></label>
+      <label>Available working hours each in a day<input id="coHrs" data-co="hrs" type="number" min="0" step="any" placeholder="e.g. 7.5"></label>
+    </form>
+    <p class="note" id="coStd" style="margin-top:6px"></p>
+    <div class="ed" id="coOut" style="margin-top:8px"></div>
+    <p class="note" id="coLaw" style="margin-top:8px;color:var(--bad)" hidden></p>
+    <div class="tools" style="margin-top:8px"><button id="coSampleBtn">Load sample figures (hotel rooms)</button><button id="coOwn">Mark as our own measurements</button><button id="coClear">Clear</button></div>
+  </div>
   <div class="card" style="margin-top:16px"><h2 id="rgH">Progress regression</h2>
     <p class="note">Tests the task's output per period against two models: a steady rate (flat Poisson) and a learning or adoption curve (sech bell). The likelihood-ratio test picks one, flags unusual periods and sets next period's target band. It needs at least 8 periods.</p>
     <p class="note" id="rgSrc" style="margin-top:6px"></p>
@@ -1495,7 +1510,7 @@ const projOf=t=>(t.project!=null&&t.project!==''?t.project:PROJ0[t.name])||'No p
 const hoursQ=WC.learningHours;
 function wvCalc(t,q){const p=prof(t),C=calcCfg(),g=ISCO.find(x=>x[0]===String(p.isco))||ISCO[3],sl=g[2],req=REQ[sl],gap=Math.max(0,req-(+p.edu)),exp=Math.max(0,+p.exp||0);
   const {c,sup}=WC.skillFactor(exp,gap),b=WC.learningExponent(p.lr),loc=Math.max(0.01,+p.locf||1),rate=+C.rates[sl]||0,r1=+C.rates[1]||0;
-  const ws=Math.max(0.5,Math.min(1.5,(+p.rating||100)/100))*(1+Math.max(0,p.allow==null?9:+p.allow)/100),H=hoursQ(Math.max(0,+p.t1||0),b,q)*ws,P=WC.principal(H,rate,c,loc),wvu=WC.workValueUnits(P,r1,loc);
+  const ws=WC.standardMinutes(1,Math.max(50,Math.min(150,+p.rating||100)),p.allow==null?9:Math.max(0,+p.allow||0)),H=hoursQ(Math.max(0,+p.t1||0),b,q)*ws,P=WC.principal(H,rate,c,loc),wvu=WC.workValueUnits(P,r1,loc);
   const {soc,supC,oh,cost,fxb,ctg,budget,mg,price}=WC.priceStack(P,sup,C);
   return{p,g,sl,req,gap,c,sup,b,loc,rate,ws,H,P,wvu,soc,supC,oh,cost,fxb,ctg,budget,mg,price}}
 function trackHist(){const td=iso(TODAY);st.tasks.forEach(t=>{if(!Array.isArray(t.hist))t.hist=[{d:'',v:+t.done||0}];const L=t.hist[t.hist.length-1];if(L.v!==(+t.done||0)){if(L.d===td)L.v=+t.done||0;else t.hist.push({d:td,v:+t.done||0});if(t.hist.length>60)t.hist=t.hist.slice(-60)}})}
@@ -1522,7 +1537,7 @@ function renderMeasure(){const C=calcCfg(),cur=C.cur||'UGX',O=agg(st.tasks);tmRe
   // people: holders' certificates too
   const H={};st.wvu.filter(live).forEach(c=>{const k=String(c.holder).trim();H[k]=(H[k]||0)+(+c.wvu||0)});
   $('msPpl').textContent=(MSC==='ppl'?'Each task\'s work value is shared equally among the people on it (accountable and responsible). Position rank comes from the role in the Start roster. ':'')+(Object.keys(H).length?'Certified work value by holder: '+Object.entries(H).map(([k,v])=>`${k} ${nf(v,1)} WVU`).join(' · ')+'.':'No certificates yet: certified value appears here per holder once tasks close at step 105.');
-  renderTaskCalc();renderOrgRates();renderStdCalc();renderRegress()}
+  renderTaskCalc();renderOrgRates();renderStdCalc();renderCo();renderRegress()}
 const fmtC=(n,c)=>(c?c+' ':'')+Math.round(+n||0).toLocaleString('en-GB');
 function renderTaskCalc(){const t=sel();if(!t){$('mcH').textContent='Task calculator';return}const p=prof(t),C=calcCfg(),cur=C.cur||'UGX',m=measure(t),R=m.plan,E=m.earn;
   $('mcH').textContent='Task calculator · '+t.name;
@@ -1652,6 +1667,39 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tplapply]'
 $('mcRate').addEventListener('change',e=>{const t=sel();if(t)wvPatch(t,'rating',Math.max(50,Math.min(150,+e.target.value||100)))});
 $('mcAllow').addEventListener('change',e=>{const t=sel();if(t)wvPatch(t,'allow',Math.max(0,Math.min(60,+e.target.value||0)))});
 $('mcTT').addEventListener('change',e=>{const t=sel();if(t)wvPatch(t,'ttype',e.target.value)});$('mcNov').addEventListener('change',e=>{const t=sel();if(t)wvPatch(t,'novelty',e.target.value)});
+
+// ---------- Co-series operators coπ and coρ (SDD docs/CO_SERIES_OPERATORS_SDD.md, build step 2) ----------
+// Statement, reason and next step only: no angle, no score, nothing about a named person.
+const CO_FIELDS={obs:'observed study minutes per unit',act:'average actual minutes per unit',qty:'quantity to do in a day',ppl:'people on the task',hrs:'available working hours each in a day'};
+const CO_SAMPLE={obs:25,act:28,qty:48,ppl:3,hrs:7.5};
+const CO_DAY_LIMIT=8; // Uganda Employment Act 2006: normal working day. Hours above it are never counted as capacity.
+function coResult(t){const c=t.co||{},p=prof(t),num=k=>typeof c[k]==='number'&&Number.isFinite(c[k])?c[k]:null;
+  const rating=Math.max(50,Math.min(150,+p.rating||100)),allow=p.allow==null?9:Math.max(0,+p.allow||0);
+  const H=num('obs')>0?WC.standardMinutes(num('obs'),rating,allow):null;
+  const hrsEach=num('hrs'),capEach=hrsEach==null?null:Math.min(hrsEach,CO_DAY_LIMIT);
+  const need=H!=null&&num('qty')!=null?num('qty')*H/60:null,cap=num('ppl')!=null&&capEach!=null?num('ppl')*capEach:null;
+  const pi=H==null||num('act')==null?{statement:'Not enough data'}:WC.operatorStatement('co_pi_cycle',num('act'),H);
+  const rho=need==null||cap==null?{statement:'Not enough data'}:WC.operatorStatement('co_rho_load',need,cap);
+  const missPi=['obs','act'].filter(k=>k==='obs'?!(num(k)>0):num(k)==null||num(k)<0);
+  const missRho=['obs','qty','ppl','hrs'].filter(k=>k==='obs'?!(num(k)>0):k==='ppl'||k==='hrs'?!(num(k)>0):num(k)==null||num(k)<0);
+  return{c,rating,allow,H,need,cap,hrsEach,over:hrsEach!=null&&hrsEach>CO_DAY_LIMIT,pi,rho,missPi,missRho}}
+function coBlock(key,title,r,miss){const op=WC.OPERATORS[key],ok=r.statement===op.ok,nd=r.statement==='Not enough data',tx=WC.OPERATOR_TEXT[r.statement];
+  const col=nd?'var(--mute)':ok?'var(--ok)':'var(--bad)';
+  const why=nd?`Enter the ${miss.map(k=>CO_FIELDS[k]).join(', ')}.`:ok?'No action needed.':`${esc(tx[0])}. Next step: ${esc(tx[1])}.`;
+  return`<div class="cert" data-co-op="${key}" style="border-left-color:${col}"><div class="ch"><b>${esc(op.symbol)} · ${esc(title)}</b></div><p data-co-statement style="font-size:20px;font-weight:600;margin:6px 0;color:${col}">${esc(r.statement)}</p><p class="note">${why}</p></div>`}
+function renderCo(){const t=sel();if(!t)return;const R=coResult(t),c=R.c;$('coH').textContent='Cycle time and workload (coπ, coρ) · '+t.name;
+  document.querySelectorAll('[data-co]').forEach(el=>{if(document.activeElement!==el)el.value=c[el.dataset.co]??''});
+  $('coSample').hidden=!c.sample;$('coSample').textContent=c.sample?'Sample figures from the SDD example (48 hotel rooms). Replace them with this task\'s own measurements before acting on the statements.':'';
+  $('coOwn').hidden=!c.sample;
+  $('coStd').textContent=R.H==null?`Standard time uses the rating (${R.rating}%) and allowances (${R.allow}%) set in Template and work-study standard above. It must come from a time study done before this period.`
+    :`Standard time ${nf(R.H,1)} min per unit, from ${nf(c.obs,1)} min observed × ${R.rating}% rating × (1 + ${R.allow}% allowances). It must come from a time study done before this period.`+(R.need!=null&&R.cap!=null?` Work planned: ${nf(R.need,1)} h; hours available: ${nf(R.cap,1)} h.`:'');
+  $('coOut').innerHTML=coBlock('co_rho_load','Does the work fit the capacity?',R.rho,R.missRho)+coBlock('co_pi_cycle','Is the task taking the right time?',R.pi,R.missPi);
+  $('coLaw').hidden=!R.over;$('coLaw').textContent=R.over?`${nf(R.hrsEach,1)} h each is above the normal ${CO_DAY_LIMIT}-hour working day (Employment Act 2006). Only ${CO_DAY_LIMIT} h each is counted as capacity; the extra hours need an overtime agreement and are not spare capacity.`:''}
+document.addEventListener('change',e=>{const el=e.target.closest&&e.target.closest('[data-co]');if(!el)return;const t=sel();if(!t)return;const k=el.dataset.co,v=el.value.trim()===''?null:+el.value;
+  const co={...(t.co||{})};if(v==null||!Number.isFinite(v))delete co[k];else co[k]=v;t.co=co;logL(t,`Co-series input: ${CO_FIELDS[k]} ${v==null?'cleared':'set to '+v}`);render()});
+$('coSampleBtn').addEventListener('click',()=>{const t=sel();if(!t)return;t.co={...CO_SAMPLE,sample:true};t.wv={...prof(t),...(t.wv||{}),rating:90,allow:9};logL(t,'Co-series sample figures loaded (SDD hotel rooms example; rating 90%, allowances 9%)');render()});
+$('coOwn').addEventListener('click',()=>{const t=sel();if(!t||!t.co)return;t.co={...t.co};delete t.co.sample;logL(t,'Co-series figures marked as own measurements');render()});
+$('coClear').addEventListener('click',()=>{const t=sel();if(!t)return;delete t.co;logL(t,'Co-series inputs cleared');render()});
 
 // ---------- Regression card ----------
 let RGcache={};

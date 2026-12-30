@@ -33,3 +33,4 @@ jobs:
       - run: node tests/browser-portal.cjs
       - run: node tests/browser-evidence-integration.cjs
       - run: node tests/browser-file-guide.cjs
+      - run: node tests/browser-co-operators.cjs
