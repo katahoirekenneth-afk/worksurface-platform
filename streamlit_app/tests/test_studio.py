@@ -17,7 +17,10 @@ def call(op,**q):
 class Studio(unittest.TestCase):
     def test_number_register_and_search(self):
         d=call("catalog")
-        self.assertEqual([p["number"] for p in d["register"]["pages"]],[f"{i:02d}" for i in range(1,21)])
+        numbers=[p["number"] for p in d["register"]["pages"]]
+        # Pages 01 to 20 were adopted by the owner; later pages are appended in order (21: economic bulletin).
+        self.assertGreaterEqual(len(numbers),21)
+        self.assertEqual(numbers,[f"{i:02d}" for i in range(1,len(numbers)+1)])
         self.assertEqual([p["route"] for p in d["register"]["pages"]],[p["route"] for p in d["catalog"]])
         self.assertEqual(call("rank",query="12",intent="",group="")["rows"][0]["entry"]["number"],"12")
 

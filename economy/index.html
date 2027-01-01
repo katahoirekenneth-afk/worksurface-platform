@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Uganda economic bulletin</title>
+<meta name="claude:search" content="A monthly economic bulletin for Uganda with a business cost tracker and price marketplace. Readers see official figures explained for their line of work, plan start-up and daily running costs, log spending, test whether a plan pays back, compare regions, and check prices on local and international marketplaces.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#f1f2f3;--card:#fff;--ink:#16191d;--mute:#555d66;--line:#d3d7dc;--hot:#f26b1d;--hot-t:#a83f06;--band:#16191d;--band-t:#fff;--soft:#fde8db;--good:#0b6b45}
+:root[data-theme=dark]{color-scheme:dark;--bg:#05070c;--card:#0f1520;--ink:#eef2f6;--mute:#a3afbd;--line:#263142;--hot:#00d1ff;--hot-t:#5fe1ff;--band:#0f1520;--band-t:#eef2f6;--soft:#082a36;--good:#4fd6a0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#05070c;--card:#0f1520;--ink:#eef2f6;--mute:#a3afbd;--line:#263142;--hot:#00d1ff;--hot-t:#5fe1ff;--band:#0f1520;--band-t:#eef2f6;--soft:#082a36;--good:#4fd6a0}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.w{max-width:1180px;margin:auto;padding:0 18px}h1,h2,h3,p{margin:0}h2{font-size:clamp(25px,4vw,34px);line-height:1.12;letter-spacing:-.02em}h3{font-size:19px;line-height:1.25}
+a{color:var(--hot-t)}button,select,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:block;padding:10px 0;border-top:1px solid var(--line)}.stack td{display:block;border:0!important;padding:2px 0!important;text-align:left!important}}[hidden]{display:none!important}section{padding:44px 0}.m{color:var(--mute)}.s{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><link rel="stylesheet" href="costs.css">
+</head><body>
+<style>
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;padding:34px 0 40px;align-items:start}
+h1{font-size:clamp(34px,5.4vw,58px);line-height:1.03;letter-spacing:-.035em;font-weight:750;text-wrap:balance}
+.lead p{margin-top:18px;max-width:60ch;font-size:17px}
+.b{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.b i{display:block;height:20px;background:var(--mute);opacity:.55;border-radius:2px}.b.up i{background:var(--hot);opacity:1}.b.all{font-weight:700}.b b{text-align:right;font-variant-numeric:tabular-nums}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;height:130px;align-items:end;margin-top:26px;position:relative}
+.steps div{display:flex;align-items:end;background:var(--mute);border-radius:2px 2px 0 0;color:var(--bg);padding:4px 6px;font-weight:700;font-size:15px}.steps .o{background:var(--hot);color:#16191d}
+.steps hr{position:absolute;left:0;right:0;margin:0;border:0;border-top:2px dashed var(--ink)}
+.mon{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;font-size:14px;padding:4px 6px}
+@media(max-width:820px){.lead{grid-template-columns:minmax(0,1fr);gap:28px}}
+</style>
+<div class="w"><div class="top" style="align-items:center"><b><a href="../index.html?view=economy" style="color:inherit">Worksurface</a> · Uganda economic bulletin</b><div class="views" role="group" aria-label="View"><button type="button" data-v="news" aria-pressed="true">News</button><button type="button" data-v="costs" aria-pressed="false">Cost tracker</button></div></div></div>
+<main id="news-view"><header class="w"><p class="m s" id="meta" style="padding-top:14px;font-size:14px">Loading the latest issue…</p>
+<div class="lead"><div><h1 id="head">Uganda economic bulletin</h1><p id="sum"></p><div class="steps" id="steps" role="img"></div><div class="mon" id="mon" aria-hidden="true"></div><p class="s m" style="margin-top:6px;font-size:14px" id="stepN"></p></div>
+<div><h3 id="prH" style="margin-bottom:12px"></h3><div id="bars"></div><p class="s m" style="font-size:14px" id="prS"></p></div></div></header>
+<style>
+.you{background:var(--band);color:var(--band-t)}.you a{color:inherit}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 28px}
+.chips button{min-height:44px;padding:0 15px;border:1px solid #7c8794;background:none;border-radius:6px;cursor:pointer}.chips [aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#16191d;font-weight:700}
+.yg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px}.yg>div>p{font-size:clamp(20px,2.6vw,26px);line-height:1.35}
+.fx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}.fx b{display:block;font-size:clamp(20px,2.7vw,30px);line-height:1.1;letter-spacing:-.02em}.fx span{font-size:14px;opacity:.85}
+.yg ol{margin:10px 0 0;padding-left:1.3em}.yg li{padding:6px 0}.act{min-height:44px;padding:0 16px;border:0;border-radius:6px;background:var(--hot);color:#16191d;font-weight:700;cursor:pointer;margin-top:16px}
+.you .s{opacity:.85;margin-top:16px;font-size:14px}@media(max-width:820px){.yg{grid-template-columns:minmax(0,1fr);gap:26px}}
+</style>
+<section class="you"><div class="w"><h2>What it means for your work</h2><div class="chips" id="chips" role="group" aria-label="Choose your line of work"></div>
+<div class="yg" id="you" aria-live="polite"></div></div></section>
+<style>
+.cg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;margin-top:22px}.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.f label{font-size:14px;display:block}.f input,.f select{width:100%;min-height:44px;margin-top:4px;padding:0 10px;font-size:16px;background:var(--card);border:1px solid var(--mute);border-radius:6px}.f .full{grid-column:1/-1}
+.out{background:var(--card);border-radius:8px;padding:22px}.out strong{display:block;font-size:30px;line-height:1.1;letter-spacing:-.02em;margin:4px 0 12px}.out dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;margin:16px 0 0}.out dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:820px){.cg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="calc"><div class="w"><h2>Did your prices keep up with your costs?</h2><p class="m" style="margin-top:8px;max-width:70ch">This is the worksurface coϒ check, output value ÷ input cost, with official price changes filled in. The starting numbers are made-up examples. Replace them with your own from a year ago.</p>
+<div class="cg"><form class="f" id="cf"></form><div class="out" id="co" aria-live="polite"></div></div></div></section>
+<style>
+.news{background:var(--card)}.nh{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap}.nh label{font-size:15px;display:flex;gap:8px;align-items:center;min-height:44px}.nh input{width:20px;height:20px;accent-color:var(--hot)}
+.it{display:grid;grid-template-columns:6.5em minmax(0,1.5fr) minmax(0,1fr);gap:8px 26px;padding:22px 0;border-top:1px solid var(--line)}.it:first-child{border-top:2px solid var(--ink)}.it .k{color:var(--hot-t);font-weight:700;font-size:14px}.it p{margin-top:6px;max-width:66ch}.it aside{font-size:15px}.it aside b{display:block;font-size:14px}.it aside div+div{margin-top:10px}
+@media(max-width:760px){.it{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="news"><div class="w"><div class="nh"><h2>The news behind it</h2><label><input type="checkbox" id="only" checked>Only my line of work</label></div><div id="items" style="margin-top:18px"></div></div></section>
+<style>
+.g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:20px}.g div{border-top:3px solid var(--good);padding-top:12px}.g .no{border-color:var(--hot)}.g b{display:block;font-size:21px;line-height:1.2;margin:2px 0 6px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;margin-top:40px}.two ul{padding-left:1.1em;margin:10px 0 0}.two li{padding:4px 0}
+@media(max-width:820px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}@media(max-width:440px){.g{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section><div class="w"><h2>The country against its own targets</h2><div class="g" id="gs"></div>
+<div class="two"><div><h3>Where the REI framework is used</h3><ul><li>The price calculator uses coϒ, where α is net gain and β is cost.</li><li>The four checks above use the same rule: measured ÷ allowed.</li><li>“Who gains” and “Who pays” follow the α and β reading of each story.</li></ul></div>
+<div><h3>Where it is not used</h3><ul><li>Forecasts here come from the named institutions. The zeta and co-series constants have not been tested against Ugandan economic data, so they set no figure or limit.</li><li>coσ needs at least 50 stable measurements, which this issue does not have.</li><li>coρ would call government interest “Healthy” at 42% of revenue. That is not a sound test of debt, so it is left out.</li></ul></div></div></div></section>
+<style>.cal{margin-top:18px}.cal div{display:grid;grid-template-columns:9em minmax(0,1fr) minmax(0,1.4fr);gap:4px 22px;padding:13px 0;border-top:1px solid var(--line)}@media(max-width:700px){.cal div{grid-template-columns:minmax(0,1fr)}}
+footer ul{padding-left:1.1em}footer li{padding:3px 0;overflow-wrap:anywhere}</style>
+<section class="news"><div class="w"><h2>What to watch in 2027</h2><div class="cal" id="cal"></div></div></section>
+<footer><section><div class="w"><h2>Sources and gaps</h2><div class="two" style="margin-top:14px"><div><h3>Sources</h3><ul id="srcs"></ul></div><div><h3>What this issue could not confirm</h3><ul id="gaps"></ul><p class="s m" style="margin-top:14px">“Our reading” and the suggested actions are the editor’s, not the agencies’. This is general information, not personal financial, tax or legal advice. Rapid Engineering Institute is independent of every agency listed.</p></div></div></div></section></footer>
+</main>
+<main id="cost-view" hidden><section style="padding-bottom:20px!important"><div class="w"><h2>What will it cost, and is it worth it?</h2><p class="m">Plan an organization, a project or a single task. Official Ugandan rates are filled in, and you add your own quantities.</p><p class="warn" id="cWait">Opening your plans…</p></div></section>
+<div id="cBody" hidden><div class="w"><div class="row" style="justify-content:space-between"><div class="row"><button type="button" class="btn go" data-new="org">New organization</button><button type="button" class="btn" data-new="project">New project</button><button type="button" class="btn" data-new="task">New task</button></div><label class="row s">Sort by <select id="cSort" class="cin"><option value="new">Newest</option><option value="start">One-time cost</option><option value="day">Daily cost</option><option value="ret">Best return</option></select></label></div><div class="pl" id="cList"></div><p class="s m" id="cState" role="status" style="margin:12px 0 26px"></p></div>
+<section class="sumb"><div class="w"><h2 id="cName"></h2><p id="cEx"></p><div class="four" id="cFour"></div><p id="cLive" style="margin-top:18px"></p><div class="jump"><button type="button" data-to="s-plan">Plan</button><button type="button" data-to="s-day">Daily log</button><button type="button" data-to="s-worth">Is it worth it?</button><button type="button" data-to="s-price">Check prices</button><button type="button" data-to="s-reg">Regions</button><button type="button" data-to="s-nat">National outlook</button></div></div></section>
+<section id="s-plan"><div class="w"><h2>Your plan</h2><p class="warn" id="cBad" role="alert"></p><form id="cf2" class="fm"></form><div class="row" style="margin-top:18px"><button type="button" class="btn" id="cCopy">Duplicate</button><button type="button" class="btn" id="cDel">Delete</button></div><div class="c2"><div><h3 id="cStartH"></h3><div id="cStart" style="margin-top:10px"></div></div><div><h3 id="cRunH"></h3><div id="cRun" style="margin-top:10px"></div></div></div><p class="warn" id="cVat"></p></div></section>
+<section class="news" id="s-day"><div class="w"><h2>Daily log</h2><div class="c2"><div><form id="tkF" class="fm" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0"><label>Date<input type="date" id="tkDate"></label><label>Type<select id="tkType"><option value="cost">Cost</option><option value="sale">Sale</option></select></label><label id="tkGrpL">Kind of cost<select id="tkGrp"><option value="materials">Materials and stock</option><option value="pay">Staff pay</option><option value="fuel">Fuel</option><option value="power">Electricity</option><option value="water">Water</option><option value="rent">Rent</option><option value="start">One-time cost</option><option value="other">Other</option></select></label><label>Amount, UGX<input type="number" id="tkAmt" min="0" step="any" inputmode="decimal"></label><label class="wide">Note<input id="tkNote" maxlength="120"></label><div class="wide row"><button class="btn go">Add entry</button><button type="button" class="btn" id="tkCsv">Export log</button></div></form><p id="tkMsg" role="status"></p></div><div id="tkOut"></div></div><table class="tb"><tbody id="tkList"></tbody></table><p class="s m" id="tkMore"></p></div></section>
+<section id="s-worth"><div class="w"><h2>Is it worth it?</h2><p class="m">This uses your coϒ rule, value ÷ cost, after allowing for time. Money later counts for less than money now.</p><div id="cWorth"></div></div></section>
+<section class="news" id="s-price"><div class="w"><h2>Price marketplace</h2><p class="m">Pick a cost from your plan, search the marketplaces, then save the prices you find. The tracker checks your budget against them.</p>
+<div class="c2"><div><div class="fm" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0"><label>Cost to check<select id="pkItem"></select></label><label>Search words<input id="pkQ" maxlength="80"></label></div>
+<form id="qF" class="fm" style="grid-template-columns:repeat(2,minmax(0,1fr))"><h3>Save a quote</h3><label>Seller or marketplace<input id="qSel" maxlength="80"></label><label>Price for the full quantity<input id="qPrice" type="number" min="0" step="any" inputmode="decimal"></label><label>Currency<select id="qCur"><option>UGX</option><option>USD</option></select></label><label class="row" style="min-height:44px;margin-top:20px"><input type="checkbox" id="qAb" style="width:20px;min-height:20px;margin:0"> Comes from abroad</label><div class="wide fm" id="qImp" hidden style="grid-template-columns:repeat(2,minmax(0,1fr));margin:0"><label>Freight and insurance, same currency<input id="qShip" type="number" min="0" step="any" inputmode="decimal"></label><label>Import duty, %<input id="qDuty" type="number" min="0" step="any" inputmode="decimal"><small>Often 0, 10, 25 or 35. Check the item with the revenue authority.</small></label><small class="wide">We add 18% VAT, 6% withholding tax, a 1.5% infrastructure levy and a 1% declaration fee. Some can be claimed back, and some goods are exempt. Clearing and inland transport are extra.</small></div><div class="wide"><button class="btn go">Save quote</button> <span id="qMsg" role="status"></span></div></form></div><div id="pkOut"></div></div>
+<div class="mk" id="mkAds" style="margin-top:26px"></div><div id="mkList"></div><p class="s m" style="margin-top:14px">Links open the other site. We do not read its prices, take payment or vouch for its sellers, and no one pays to be in this list.</p></div></section>
+<section id="s-reg"><div class="w"><h2>Would another region be cheaper?</h2><div id="cReg"></div></div></section>
+<section class="news" id="s-nat"><div class="w"><h2>National cost outlook</h2><p class="m">Use these to plan the next 12 months.</p><table class="tb stack"><thead><tr><th>Cost</th><th>Outlook</th><th>Basis</th></tr></thead><tbody id="cOut"></tbody></table><div id="cBench" style="margin-top:30px;max-width:74ch"></div>
+<details style="margin-top:28px"><summary style="min-height:44px;cursor:pointer"><b>Every rate used, with its source</b></summary><table class="tb stack"><thead><tr><th>Rate</th><th>Value</th><th>Source</th></tr></thead><tbody id="cRates"></tbody></table></details><p class="s m" style="margin-top:20px">Rates were checked on 01/01/2027. They do not update on their own. General information, not financial, tax or legal advice.</p></div></section></div></main>
+<script src="../calc-core.js"></script><script src="economy-core.js"></script><script src="costs-core.js"></script><script src="costs-ui.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pc=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%';
+const boot=F=>{
+ const E=WorksurfaceEconomy,bad=E.validateFeed(F);if(bad.length)throw Error(bad[0]);
+ const sl=a=>'Source: '+a.map(k=>`<a href="${esc(F.sources[k][1])}">${esc(F.sources[k][0])}</a>`).join('; ');
+ $('meta').textContent=`Issue ${F.issue} · ${F.date} · data to ${F.data_to}`;$('head').textContent=F.headline;$('sum').textContent=F.summary;
+ const T=F.trend,mx=Math.max(...T.points.map(p=>p[1]));
+ $('steps').innerHTML=T.points.map(p=>`<div class="${p[1]>T.target?'o':''}" style="height:${p[1]/mx*100}%">${p[1]}</div>`).join('')+`<hr style="bottom:${T.target/mx*100}%">`;
+ $('steps').setAttribute('aria-label',T.title+': '+T.points.map(p=>p.join(' ')).join(', '));$('mon').innerHTML=T.points.map(p=>`<span>${esc(p[0])}</span>`).join('');
+ $('stepN').innerHTML=`${esc(T.title)}. The dashed line is the ${T.target}% target. ${sl(T.src)}`;
+ const P=F.prices,pm=Math.max(...P.rows.map(r=>Math.abs(r[1])));$('prH').textContent=P.title;
+ $('bars').innerHTML=P.rows.map(r=>`<div class="b ${r[1]>0?'up':''} ${r[0]==='All prices'?'all':''}"><span>${esc(r[0])}</span><i style="width:${Math.abs(r[1])/pm*100}%"></i><b>${pc(r[1])}</b></div>`).join('');$('prS').innerHTML='Grey bars are price falls. '+sl(P.src);
+ let me=F.readers.some(r=>r.id===location.hash.slice(1))?location.hash.slice(1):'';
+ try{me=me||localStorage.getItem('ws-economy-reader')||''}catch{}
+ if(!F.readers.some(r=>r.id===me))me='hotel';
+ $('chips').innerHTML=F.readers.map(r=>`<button type="button" data-r="${r.id}">${esc(r.name)}</button>`).join('');
+ const news=()=>{const L=F.items.filter(i=>!$('only').checked||i.for.includes(me));
+  $('items').innerHTML=L.map(i=>`<article class="it"><span class="k">${esc(i.scale)}</span><div><h3>${esc(i.title)}</h3><p>${esc(i.body)}</p><p class="s m">${i.calc?'Working: '+esc(i.calc)+'. ':''}${sl(i.src)}</p></div><aside>${i.gain?`<div><b>Who gains (α)</b>${esc(i.gain)}</div>`:''}<div><b>Who pays (β)</b>${esc(i.pay)}</div></aside></article>`).join('')||'<p>No stories for this line of work in this issue. Untick the box to see the rest.</p>'};
+ const show=()=>{const r=F.readers.find(x=>x.id===me);document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===me));
+  $('you').innerHTML=`<div><p>${esc(r.lead)}</p><div class="fx">${r.facts.map(f=>`<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('')}</div><div class="s">${r.calc?'Working: '+esc(r.calc)+(/[.]$/.test(r.calc)?' ':'. '):''}${sl(r.src)}</div></div><div><h3>Our reading: what to do next</h3><ol>${r.do.map(d=>`<li>${esc(d)}</li>`).join('')}</ol><button type="button" class="act" id="cp">Copy this briefing to share</button></div>`;
+  $('cp').onclick=async e=>{const t=[`*${F.headline}*`,`Uganda economic bulletin, issue ${F.issue}, ${F.date}. For: ${r.name}`,'',r.lead,'',...r.facts.map(f=>`• ${f[0]}: ${f[1]}`),'','What to do next',...r.do.map((d,i)=>`${i+1}. ${d}`),'','Sources',...r.src.map(k=>F.sources[k][0]+' '+F.sources[k][1]),'','General information, not financial advice.'].join('\n');
+   try{await navigator.clipboard.writeText(t);e.target.textContent='Copied. Paste it into WhatsApp or email'}catch{e.target.textContent='Copying is blocked here. Open the page on its own'}};news()};
+ $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;me=b.dataset.r;try{localStorage.setItem('ws-economy-reader',me)}catch{}history.replaceState(null,'','#'+me);show()};
+ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(F.readers.some(r=>r.id===h)){me=h;show()}});$('only').onchange=news;show();
+ const K=F.calculator,nf=(id,l,v,a='')=>`<label>${esc(l)}<input id="${id}" type="number" inputmode="decimal" step="any" min="0" value="${v}" ${a}></label>`;
+ $('cf').innerHTML=`<label class="full">Start from an example<select id="c-pre">${Object.entries(K.presets).map(([k,p])=>`<option value="${k}">${esc(p[0])}</option>`).join('')}</select></label>${nf('c-sales','Sales a year ago, UGX million',0)}${nf('c-cost','Costs a year ago, UGX million',0)}<label class="full">How much you have raised prices since, %<input id="c-price" type="number" inputmode="decimal" step="any"></label>${Object.keys(K.labels).map(k=>nf('c-'+k,`${K.labels[k]}, % of costs (now ${pc(K.rises[k])})`,0,'max="100"')).join('')}`;
+ const num=i=>$(i).value.trim()===''?NaN:Number($(i).value),mm=v=>(v<0?'−':'')+'UGX '+Math.abs(v).toFixed(1)+'m';
+ const run=()=>{const sh={};Object.keys(K.labels).forEach(k=>sh[k]=num('c-'+k));const r=E.costSqueeze({sales:num('c-sales'),cost:num('c-cost'),priceRise:num('c-price'),shares:sh,rises:K.rises});
+  if(r.error){$('co').innerHTML=`<span>Result</span><strong>Not enough data</strong><p>${esc(r.error)}</p>`;return}
+  const nm=k=>k==='other'?'wages, rent and everything else':K.labels[k].toLowerCase(),d=r.gainNow-r.gainBefore;
+  $('co').innerHTML=`<span>At today’s costs</span><strong>${esc(r.now)}</strong><p>Your costs rose about ${r.costRise.toFixed(1)}%. ${Math.abs(d)<.05?'Your gain is about the same.':`Your yearly gain is ${d<0?'down':'up'} by ${mm(Math.abs(d))}.`} The biggest push came from ${esc(nm(r.biggest))}.</p><dl><dt>Gain a year ago</dt><dd>${mm(r.gainBefore)}</dd><dt>Gain now</dt><dd>${mm(r.gainNow)}</dd><dt>Price change needed to break even</dt><dd>${r.breakEvenRise===null?'—':pc(r.breakEvenRise)}</dd><dt>Price rise needed to keep last year’s return</dt><dd>${pc(r.keepRise)}</dd></dl><p class="s m" style="margin-top:14px">Assumes you sell the same quantity. The other ${r.otherShare.toFixed(0)}% of costs rises at the ${K.rises.other}% core rate. Dollar goods use the exchange rate change to November only. ${sl(K.src)}</p>`};
+ const put=k=>{const p=K.presets[k];$('c-sales').value=p[1];$('c-cost').value=p[2];$('c-price').value=p[3];Object.keys(K.labels).forEach(x=>$('c-'+x).value=p[4][x]||0);run()};
+ const snap=()=>Object.fromEntries([...$('cf').elements].map(e=>[e.id,e.value]));
+ $('cf').onsubmit=e=>e.preventDefault();$('c-pre').onchange=e=>put(e.target.value);$('cf').addEventListener('input',e=>{if(e.target.id!=='c-pre')run()});put('hotel');
+ const H=window.claude?.hot;H?.snapshot?.(()=>({c:snap()}));H?.ready?.(d=>{if(d?.c){Object.entries(d.c).forEach(([i,v])=>{if($(i))$(i).value=v});run()}});
+ $('gs').innerHTML=F.gauges.map(g=>{const q=E.gauge(g);return`<div class="${q.pass?'':'no'}"><span class="s m">${esc(g.name)}</span><b>${esc(q.text)}</b><p class="s">${g.measured.toLocaleString('en-UG')} against ${g.allowed.toLocaleString('en-UG')} ${esc(g.unit)} (${esc(g.against)}). ${esc(g.note||'')}</p></div>`}).join('');
+ $('cal').innerHTML=F.calendar.map(c=>`<div><b>${esc(c[0])}</b><span>${esc(c[1])}</span><span class="m">${esc(c[2])}</span></div>`).join('');
+ $('srcs').innerHTML=Object.values(F.sources).map(s=>`<li><a href="${esc(s[1])}">${esc(s[0])}</a> <span class="m">(${esc(s[2])})</span></li>`).join('');$('gaps').innerHTML=F.gaps.map(g=>`<li>${esc(g)}</li>`).join('');
+};
+const view=()=>{const c=location.hash==='#costs';$('news-view').hidden=c;$('cost-view').hidden=!c;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='costs')===c));if(c){WorksurfaceCostsUI.start();WorksurfaceCostsUI.clock()}};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{history.replaceState(null,'',b.dataset.v==='costs'?'#costs':'#home');view();scrollTo(0,0)});addEventListener('hashchange',view);view();
+fetch('feed.json').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(boot).catch(e=>{$('meta').textContent='This issue could not load';$('sum').textContent='Reload the page to try again. Details: '+e.message});
+}</script></body></html>

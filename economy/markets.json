@@ -1,0 +1,23 @@
+{
+ "schema":"rei-markets/1","checked":"01/01/2027",
+ "import":{"duty":25,"vat":18,"wht":6,"levy":1.5,"idf":1,"src":["https://uccvip.com/blog/uganda-used-car-import-guide-2026","Used-car import guide citing Uganda Revenue Authority rules, October 2026"]},
+ "markets":[
+  {"id":"jumia","name":"Jumia Uganda","where":"Uganda","offers":"New electronics, appliances, household goods and small equipment, with delivery.","url":"https://www.jumia.ug/","q":"https://www.jumia.ug/catalog/?q={q}"},
+  {"id":"jiji","name":"Jiji Uganda","where":"Uganda","offers":"New and used vehicles, machines, generators, furniture and property from individual sellers.","care":"Classified ads. Inspect before you pay.","url":"https://jiji.ug/","q":"https://jiji.ug/search?query={q}"},
+  {"id":"kikuubo","name":"Kikuubo Online","where":"Uganda","offers":"Wholesale groceries and shop stock.","url":"https://kikuuboonline.com/"},
+  {"id":"zzimba","name":"Zzimba Online","where":"Uganda","offers":"Cement, steel, roofing, plumbing and equipment hire from several vendors. Takes quote requests.","url":"https://zzimbaonline.com/"},
+  {"id":"jengo","name":"Jengo","where":"Uganda","offers":"Cement, iron bars, paint, roofing and tools, with listed prices.","url":"https://jengo.ug/","q":"https://jengo.ug/?post_type=product&s={q}"},
+  {"id":"alibaba","name":"Alibaba","where":"International","offers":"Factory and wholesale machines, parts and equipment, mostly from China.","care":"Prices usually leave out freight. Many have a minimum order.","url":"https://www.alibaba.com/","q":"https://www.alibaba.com/trade/search?SearchText={q}"},
+  {"id":"mic","name":"Made-in-China","where":"International","offers":"Industrial machines and supplies from Chinese manufacturers.","care":"Prices usually leave out freight.","url":"https://www.made-in-china.com/"},
+  {"id":"amazon","name":"Amazon","where":"International","offers":"Consumer and office goods, books and tools.","care":"Check that the seller ships to Uganda.","url":"https://www.amazon.com/","q":"https://www.amazon.com/s?k={q}"},
+  {"id":"ebay","name":"eBay","where":"International","offers":"New, used and refurbished equipment and spare parts.","care":"Check that the seller ships to Uganda.","url":"https://www.ebay.com/","q":"https://www.ebay.com/sch/i.html?_nkw={q}"},
+  {"id":"ppda","name":"Government price guide (PPDA)","where":"Price guide","offers":"Indicative prices for items government buys often, August 2026. It reports that government pays 24.5% more than shops on average.","url":"https://www.ppda.go.ug/research-reports/"},
+  {"id":"farmgain","name":"Farmgain Africa","where":"Price guide","offers":"Maize, beans and other crop prices by market, with monthly outlooks.","url":"https://farmgainafrica.org/insights-reports/"},
+  {"id":"ratin","name":"RATIN","where":"Price guide","offers":"Grain prices across East Africa, from the regional grain council.","url":"https://ratin.net/"},
+  {"id":"siteworks","name":"SiteWorksUG","where":"Price guide","offers":"Building material price index and a directory of contractors and suppliers.","url":"https://siteworksug.com/"}
+ ],
+ "ads":[
+  {"label":"From our own team","title":"OmniDeal by Kasoko Works","text":"Register as a buyer, seller, rider or broker for the Kasoko marketplace.","url":"https://omnideal-kasokoworks.base44.app"},
+  {"label":"Ad space","title":"This space is free","text":"Suppliers can advertise here. Every paid ad will be marked “Paid ad” and will never change a price check."}
+ ]
+}

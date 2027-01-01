@@ -1,0 +1,28 @@
+const test=require('node:test'),assert=require('node:assert');
+const C=require('../economy/costs-core.js'),R=require('../economy/rates.json');
+const near=(a,b,t=1)=>assert.ok(Math.abs(a-b)<=t,`${a} vs ${b}`);
+const plan=(k,o={})=>{const I=R.industries[k];return{kind:'org',industry:k,region:'kampala',form:'name',grade:1,capital:5e6,power:I.power,days:26,length:3,growth:5,loan:0,...I.ex,items:I.start.map(s=>({name:s[0],amount:s[1],cur:s[2]})),...o}};
+test('every rate has a known source',()=>assert.deepEqual(C.validateRates(R),[]));
+test('water estimate and power outlook recompute',()=>{near(5168*5096/4307,6115);near(12.6/562.1*100,2.24,.01)});
+test('start cost: company fees by capital',()=>{const s=c=>C.startLines(plan('shop',{form:'company',capital:c,items:[]}),R).reduce((a,l)=>a+l.amount,0);assert.equal(s(5e6),35000+105000+78750);assert.equal(s(10e6),35000+150000+78750)});
+test('dollar items use the official rate',()=>near(C.startLines(plan('farm',{form:'none',items:[{name:'x',amount:100,cur:'USD'}]}),R)[0].amount,418580));
+test('shop running cost by hand, VAT paid on utilities when unregistered',()=>near(C.summary(plan('shop'),R).run,600000*1.1+11e6+150*562.1*1.18+5*6115*1.18+30*6987+800000+250000));
+test('VAT is not a cost once registered',()=>{const a=plan('factory'),l=C.runLines(a,R).find(x=>x.key==='power');assert.ok(C.vatRegistered(a,R));near(l.amount,6000*363.8)});
+test('break-even sales give zero gain',()=>{const p=plan('food'),s=C.summary(p,R),x=s.breakEvenDay*26,share=p.materials/p.income;near(x-(s.run-p.materials)-x*share,0)});
+test('URA table boundaries',()=>{const t=(s,x)=>C.incomeTax(s,5e6,x,R);assert.equal(t(10e6),0);near(t(30e6),80000);near(t(50e6),180000);near(t(80e6),360000);near(t(150e6),850000);near(t(160e6),1.5e6);near(t(20e6,true),1.5e6)});
+test('task return is value over cost',()=>{const p=plan('build',{kind:'task',items:[],staff:0,kwh:0,water:0,diesel:0,petrol:0,rent:0,other:0,materials:100,income:150,days:5});const c=C.costBenefit(p,R);near(c.ratio,1.5,1e-9);assert.equal(c.statement,'Paying back');assert.equal(C.costBenefit({...p,income:90},R).statement,'Not paying back')});
+test('zero discount, one year: matches plain arithmetic',()=>{const p=plan('shop',{discount:0,length:1}),s=C.summary(p,R),c=C.costBenefit(p,R),y=c.years[0];near(c.net,y.cash,.01);near(y.cash,12*(p.income-s.run)-s.start-y.tax,.01)});
+test('interest counts in cash, not twice in the return test',()=>{const a=C.costBenefit(plan('shop'),R),b=C.costBenefit(plan('shop',{loan:1e7}),R);near(a.net,b.net,.01);near(a.years[0].gain-b.years[0].gain,1.75e6)});
+test('cost outlook steps',()=>{assert.equal(C.grow(12,R),1);near(C.grow(13,R),1.08,1e-9);near(C.grow(25,R),1.134,1e-9)});
+test('region saving is payroll only and home is zero',()=>{const r=C.regions(plan('shop'),R);near(r.find(x=>x.home).saving,0);near(r.find(x=>x.id==='acholi').saving,660000*(1-120/250))});
+test('tracking: gap, start items apart, no early forecast',()=>{const p=plan('shop'),run=C.summary(p,R).run,e=[{date:'2027-01-05',type:'cost',group:'start',amount:9e6},{date:'2027-01-10',type:'cost',group:'materials',amount:4e6},{date:'2027-01-10',type:'sale',amount:5e6},{date:'2027-01-12',type:'cost',amount:7e6},{date:'2026-12-30',type:'cost',amount:1e6}];
+ const t=C.track(p,e,'2027-01-10',R);near(t.running,4e6);near(t.gap,run*10/31-4e6);near(t.monthEnd,12.4e6);assert.equal(t.today,4e6);assert.equal(C.track(p,e,'2027-01-05',R).monthEnd,null)});
+test('no income gives no verdict; negatives are reported',()=>{assert.equal(C.costBenefit(plan('shop',{income:''}),R).statement,'Not enough data');assert.deepEqual(C.problems(plan('shop',{rent:-1})),['rent'])});
+test('benchmark shares add to 100',()=>Object.keys(R.industries).forEach(k=>{const b=C.benchmark(plan(k),R);near(b.staff+b.supplies+b.rest,100,1e-9)}));
+test('every example runs',()=>Object.keys(R.industries).forEach(k=>{const c=C.costBenefit(plan(k),R);console.log(k,Math.round(C.summary(plan(k),R).run),c.ratio.toFixed(2),c.payback);assert.ok(c.ratio>0)}));
+
+const M=require('../economy/markets.json');
+test('markets: links, places and labelled ads',()=>assert.deepEqual(C.validateMarkets(M),[]));
+test('landed cost by hand: 100 dollars plus 20 freight at 25% duty',()=>{const c=120*4185.8;near(C.landed({price:100,ship:20,cur:'USD',abroad:true},R,M).total,c*(1.25*1.18+.06+.025));near(C.landed({price:100,ship:20,cur:'UGX'},R,M).total,120);near(C.landed({price:100,cur:'UGX',abroad:true,duty:0},R,M).total,126.5)});
+test('price check: needs two fresh quotes, uses the middle one',()=>{const q=(price,date='2027-01-01')=>({price,cur:'UGX',date}),k=(b,a)=>C.priceCheck(b,a,'2027-01-10',R,M);
+ assert.equal(k(100,[q(100)]).text,'Get another quote');assert.equal(k(100,[q(100),q(100,'2026-11-01')]).text,'Get another quote');assert.equal(k(100,[q(90),q(100),q(300)]).text,'In line with quotes');assert.equal(k(80,[q(100),q(100)]).text,'Budget looks low');assert.equal(k(120,[q(100),q(100)]).text,'Budget looks high');assert.equal(k(0,[q(1),q(1)]).text,'No budget set')});

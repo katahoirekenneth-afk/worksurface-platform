@@ -6,7 +6,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const files = new Map([['/','index.html'],['/calc-core.js','calc-core.js'],['/ladder-core.js','ladder-core.js'],['/integrity-core.js','integrity-core.js'],['/framework-contract.js','framework-contract.js'],['/dynamics-core.js','dynamics-core.js'],['/v2/web/workfield.js','v2/web/workfield.js'],['/v2/web/theme.js','v2/web/theme.js'],['/v2/web/gux.css','v2/web/gux.css'],['/gux-legacy.js','gux-legacy.js'],['/gux-legacy.css','gux-legacy.css']]);
+const files = new Map([['/','index.html'],['/calc-core.js','calc-core.js'],['/economy/economy-core.js','economy/economy-core.js'],['/economy/feed.json','economy/feed.json'],['/economy/rates.json','economy/rates.json'],['/ladder-core.js','ladder-core.js'],['/integrity-core.js','integrity-core.js'],['/framework-contract.js','framework-contract.js'],['/dynamics-core.js','dynamics-core.js'],['/v2/web/workfield.js','v2/web/workfield.js'],['/v2/web/theme.js','v2/web/theme.js'],['/v2/web/gux.css','v2/web/gux.css'],['/gux-legacy.js','gux-legacy.js'],['/gux-legacy.css','gux-legacy.css']]);
 (async () => {
   const server = http.createServer((req,res) => {
     const f = files.get(new URL(req.url,'http://localhost').pathname);
@@ -23,7 +23,7 @@ const files = new Map([['/','index.html'],['/calc-core.js','calc-core.js'],['/la
       page.on('pageerror',e=>errors.push(e.message));
       await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
       const tabs=await page.locator('[data-tab]').evaluateAll(els=>els.map(el=>el.dataset.tab));
-      assert.equal(tabs.length,17);
+      assert.equal(tabs.length,18);assert.ok(tabs.includes('economy'));
       await page.locator('[data-gux-theme]').selectOption('light');
       assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
       // Phones start with the hub collapsed and no bottom bar; hub names match the tab buttons.

@@ -97,10 +97,10 @@ class App(unittest.TestCase):
         self.assertTrue(m["Price"].startswith("UGX "))
 
     def test_numbered_pages(self):
-        for page in ["07","08","09","12","13","17","18"]:
+        for page in ["07","08","09","12","13","17","18","21"]:
             self.go(page)
             self.assertFalse(self.at.error, self.at.error)
-        self.assertEqual(len(self.at.selectbox(key="ws_page").options),20)
+        self.assertEqual(len(self.at.selectbox(key="ws_page").options),21)
 
     def test_intake_public_sample(self):
         self.go("12")

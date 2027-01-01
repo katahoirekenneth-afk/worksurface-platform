@@ -365,5 +365,24 @@
     "process": "Existing working view calculations and local draft state",
     "outputs": "Draft output and explicit cross-page snapshot",
     "standard": "integrity"
+  },
+  {
+    "id": "economy",
+    "number": "21",
+    "route": "economy/index.html",
+    "title": "Economic bulletin and cost tracker",
+    "group": "Measure & improve",
+    "state": "Issue 1, sources cited",
+    "summary": "Monthly official figures explained by line of work, with a cost tracker and price marketplace",
+    "intents": [
+      "understand",
+      "plan",
+      "measure"
+    ],
+    "keywords": "economy bulletin inflation news feed cost tracker construction cost guest cost hotel marketplace prices UBOS Bank of Uganda",
+    "inputs": "Official statistics with sources, and the user's own quantities and quotes",
+    "process": "coϒ price-and-cost check, measured ÷ allowed national gauges, cost and return calculations from calc-core.js",
+    "outputs": "Briefing per line of work, cost plans, daily log and price checks",
+    "standard": "valuation"
   }
 ]

@@ -533,7 +533,61 @@
       earlyHours: late ? 0 : workingHoursBetween(finishedAt, deadline, c) };
   }
 
-  return Object.freeze({ VERSION, requireNumber, scoreJob, calculatePay, equityShares, taskProgress, handoff, planSummary,
+  // Live cost calculators for the Economy view. Rates come from economy/rates.json (each with a source); quantities and
+  // prices are the user's. Blank or negative entries count as zero and are listed in `problems`. Statements come from coϒ.
+  const amount = v => { const x = Number(v); return v !== '' && v != null && Number.isFinite(x) && x > 0 ? x : 0; };
+  const negatives = (o, keys) => keys.filter(k => o[k] !== '' && o[k] != null && !(Number(o[k]) >= 0));
+  // Construction or engineering job: bill of quantities, crew, plant fuel and power, then overhead, contingency,
+  // price rise to the middle of the job, the cost of carrying the money until paid, and the margin.
+  function constructionEstimate(input, rates) {
+    const p = input || {}, r = rates || {}, L = Array.isArray(p.lines) ? p.lines : [];
+    const problems = negatives(p, ['workers', 'dayPay', 'days', 'dieselPerDay', 'kwh', 'other', 'overheadPct', 'contingencyPct', 'escalationPct', 'months', 'marginPct', 'paymentMonths', 'contractPrice']);
+    L.forEach((l, i) => { if (negatives(l, ['qty', 'price']).length) problems.push(l.name || 'line ' + (i + 1)); });
+    const vatUp = p.vatRegistered ? 1 : 1 + amount(r.vatPct) / 100, days = amount(p.days);
+    const materials = L.reduce((t, l) => t + amount(l.qty) * amount(l.price) * (l.cur === 'USD' ? amount(r.usd) : 1), 0);
+    const labour = amount(p.workers) * amount(p.dayPay) * days, nssf = labour * amount(r.nssfPct) / 100;
+    const plant = amount(p.dieselPerDay) * days * amount(r.diesel), power = amount(p.kwh) * amount(r.power) * vatUp, other = amount(p.other);
+    const direct = materials + labour + nssf + plant + power + other, overhead = direct * amount(p.overheadPct) / 100;
+    const contingency = (direct + overhead) * amount(p.contingencyPct) / 100;
+    const escalation = materials * (Math.pow(1 + amount(p.escalationPct) / 100, amount(p.months) / 24) - 1);
+    const finance = (direct + overhead) * amount(r.loanPct) / 100 * amount(p.paymentMonths) / 12;
+    const cost = direct + overhead + contingency + escalation + finance, price = cost * (1 + amount(p.marginPct) / 100);
+    const vat = p.vatRegistered ? price * amount(r.vatPct) / 100 : 0, contract = amount(p.contractPrice);
+    return { problems, materials, labour, nssf, plant, power, other, direct, overhead, contingency, escalation, finance, cost, price, vat,
+      priceWithVat: price + vat, perDay: days > 0 ? cost / days : null, days,
+      statement: cost > 0 ? operatorStatement('co_upsilon_return', price, cost).statement : 'Not enough data',
+      contract: contract > 0 ? { price: contract, gain: contract - cost, statement: operatorStatement('co_upsilon_return', contract, cost).statement } : null };
+  }
+  // Planned spend by now: the job's cost spread evenly over its working days.
+  function plannedSpend(cost, days, daysGone) {
+    if (!(cost > 0) || !(days > 0) || !Number.isFinite(daysGone)) return null;
+    return cost * Math.min(1, Math.max(0, daysGone) / days);
+  }
+  // Hotel or lodge: cost of one occupied room-night and of one guest, the break-even rate and occupancy, and the
+  // effect of a food price rise. Staff, power, water, generator fuel, rent and other costs are monthly.
+  function guestNightCost(input, rates) {
+    const p = input || {}, r = rates || {};
+    const problems = negatives(p, ['rooms', 'occupancyPct', 'guestsPerRoom', 'nights', 'staff', 'pay', 'kwh', 'diesel', 'water', 'foodPerGuest', 'extras', 'rent', 'other', 'rate', 'foodRisePct']);
+    const occ = Math.min(100, amount(p.occupancyPct)), capacity = amount(p.rooms) * amount(p.nights), roomNights = capacity * occ / 100;
+    const guests = amount(p.guestsPerRoom) || 1, rate = amount(p.rate), vatPct = amount(r.vatPct);
+    const vatRegistered = rate * roomNights * 12 > amount(r.vatFrom), vatUp = vatRegistered ? 1 : 1 + vatPct / 100;
+    const netRate = vatRegistered ? rate / (1 + vatPct / 100) : rate;
+    const pay = amount(p.staff) * amount(p.pay), lines = {
+      staff: pay * (1 + amount(r.nssfPct) / 100), power: amount(p.kwh) * amount(r.power) * vatUp, water: amount(p.water) * amount(r.water) * vatUp,
+      generator: amount(p.diesel) * amount(r.diesel), rent: amount(p.rent), other: amount(p.other) };
+    const fixed = Object.values(lines).reduce((a, b) => a + b, 0), food = amount(p.foodPerGuest) * guests, variable = food + amount(p.extras);
+    const perRoomNight = roomNights > 0 ? fixed / roomNights + variable : null;
+    const foodUp = perRoomNight === null ? null : perRoomNight + food * amount(p.foodRisePct) / 100;
+    const say = c => c !== null && c > 0 && rate > 0 ? operatorStatement('co_upsilon_return', netRate, c).statement : 'Not enough data';
+    return { problems, roomNights, guestNights: roomNights * guests, fixed, lines, food, variable, perRoomNight, vatRegistered, netRate,
+      perGuest: perRoomNight === null ? null : perRoomNight / guests,
+      breakEvenRate: perRoomNight === null ? null : perRoomNight * (vatRegistered ? 1 + vatPct / 100 : 1),
+      breakEvenOccupancy: capacity > 0 && netRate > variable ? fixed / (netRate - variable) / capacity * 100 : null,
+      gainMonth: perRoomNight === null ? null : (netRate - perRoomNight) * roomNights,
+      statement: say(perRoomNight), foodUp, foodUpStatement: say(foodUp) };
+  }
+
+  return Object.freeze({ VERSION, constructionEstimate, plannedSpend, guestNightCost, requireNumber, scoreJob, calculatePay, equityShares, taskProgress, handoff, planSummary,
     skillFactor, learningExponent, learningHours, principal, workValueUnits, priceStack,
     OPERATORS, OPERATOR_TEXT, operatorStatement, standardMinutes, FM_TABLE, liftingLimit, liftingCheck,
     oldestWait, handoffFlow, WORK_ENERGY_CLASSES, STANDARD_BODY_AREA, workloadLift,

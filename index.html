@@ -72,6 +72,13 @@ textarea#doc{width:100%;min-height:420px;font:16px/1.6 Geist,sans-serif;resize:v
 .rv{border-bottom:1px solid var(--line);padding:8px 0;font-size:15px}.rv small{color:var(--mute)}
 form.rf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}form.rf .full{grid-column:1/-1}
 
+.eco-live{margin:10px 0 0;padding-left:1.3em}.eco-live li{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.eco-live li>span.note{font-weight:600;margin-right:4px}
+.eco-do{margin:0;padding-left:1.3em}.eco-do li{padding:6px 0}.eco-do li>span:first-child{display:block}.eco-do li>button{margin-top:6px;min-height:40px;font-size:14px}
+.eco-it{border-top:1px solid var(--line);padding:10px 0}.eco-it h4{margin:2px 0 4px;font-size:16px}.eco-it p{margin:0 0 4px}
+.eco-warn{color:#b3261e;font-weight:600;margin:10px 0 0}.eco-a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit}
+.eco-f label{display:flex;flex-direction:column;gap:4px;font-size:14px}.eco-f label.eco-chk{flex-direction:row;align-items:center;min-height:44px}.eco-f input,.eco-f select{min-height:44px;width:100%}.eco-f .eco-chk input{width:20px;min-height:20px}
+.eco-boq{min-width:560px}.eco-boq select{min-width:86px}.eco-boq td{padding:4px}.eco-boq button{min-height:40px}
+@media(max-width:560px){form.rf.eco-f{grid-template-columns:minmax(0,1fr)}}
 /* Board */
 .bd{display:grid;grid-template-columns:repeat(4,minmax(200px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
 .bc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:320px;display:flex;flex-direction:column;gap:8px}
@@ -183,7 +190,7 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
   <nav aria-label="Public portal" style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0"><a href="welcome/index.html" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">Worksurface home</a><a href="guide/index.html" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">Master index →</a><a href="guide/mission/index.html" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">04 Mission control</a><a href="guide/standards/index.html" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">06 SOPs</a><a href="integration/index.html" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">12 Synthetic lab</a><a href="guide/people/index.html#staffing-preview" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">08 Peak staffing</a><a href="guide/projects/index.html#project-preview" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">07 Project plan</a><a href="guide/cycles/index.html#cycle-preview" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">09 Priority queue</a><a href="guide/value/index.html#payroll-preview" style="color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-weight:600">15 Payroll shadow</a><button type="button" id="shareTaskSummary">Share local task summary</button></nav><p class="note" id="shareTaskNotice" role="status">Page 20 · Local task summary is optional and retained only in this tab; never used as verified learning evidence.</p>
   <div class="card next" id="nextBar"></div>
   <nav class="tabs" role="tablist" aria-label="Sections">
-    <button role="tab" data-tab="start">Start</button><button role="tab" data-tab="tasks">Tasks</button><button role="tab" data-tab="editor">Editor &amp; keyboard</button><button role="tab" data-tab="board">Board</button><button role="tab" data-tab="orbit">β Orbit</button><button role="tab" data-tab="ladder">Ladder</button><button role="tab" data-tab="switch">Switchboard</button><button role="tab" data-tab="measure">Measure</button><button role="tab" data-tab="field">11 dimensions</button><button role="tab" data-tab="calendar">Calendar</button><button role="tab" data-tab="value">Work value</button><button role="tab" data-tab="plan">Planner</button><button role="tab" data-tab="std">Standards</button><button role="tab" data-tab="dynamics">Dynamics</button><button role="tab" data-tab="library">Library</button><button role="tab" data-tab="sphere">Sphere</button><button role="tab" data-tab="guide">Guide</button>
+    <button role="tab" data-tab="start">Start</button><button role="tab" data-tab="tasks">Tasks</button><button role="tab" data-tab="editor">Editor &amp; keyboard</button><button role="tab" data-tab="board">Board</button><button role="tab" data-tab="orbit">β Orbit</button><button role="tab" data-tab="ladder">Ladder</button><button role="tab" data-tab="switch">Switchboard</button><button role="tab" data-tab="measure">Measure</button><button role="tab" data-tab="field">11 dimensions</button><button role="tab" data-tab="calendar">Calendar</button><button role="tab" data-tab="economy">Economy</button><button role="tab" data-tab="value">Work value</button><button role="tab" data-tab="plan">Planner</button><button role="tab" data-tab="std">Standards</button><button role="tab" data-tab="dynamics">Dynamics</button><button role="tab" data-tab="library">Library</button><button role="tab" data-tab="sphere">Sphere</button><button role="tab" data-tab="guide">Guide</button>
   </nav>
 </header>
 <div class="card drawer" id="drawer" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Notifications</h2><button id="readAll">Mark all read</button></div><div id="ntList"></div></div>
@@ -566,6 +573,35 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
   </div>
 </section>
 
+<section class="band" data-pane="economy" hidden>
+  <div class="ed">
+    <div class="card"><h2>Operations headlines</h2>
+      <p class="note">Live: recalculated from your tasks, the calculators below and the latest bulletin every minute, on the one Kampala clock. Each line names where its figure comes from.</p>
+      <p class="note" id="ecoAt" style="margin-top:6px"></p>
+      <ol id="ecoLive" class="eco-live" aria-live="polite"></ol>
+    </div>
+    <div class="card"><h2 id="ecoHead">Economic bulletin</h2>
+      <p class="note" id="ecoMeta">Loading the latest issue…</p>
+      <p id="ecoSum" style="margin:8px 0 0"></p>
+      <div class="tools" id="ecoReaders" role="group" aria-label="Line of work" style="margin-top:12px"></div>
+      <div id="ecoYou"></div>
+      <div class="tools" style="margin-top:12px"><a class="eco-a" href="economy/index.html" target="_blank" rel="noopener">Full bulletin</a><a class="eco-a" href="economy/index.html#costs" target="_blank" rel="noopener">Cost tracker and price marketplace</a></div>
+    </div>
+  </div>
+  <div class="ed" style="margin-top:16px" id="ecoCalcs">
+    <div class="card" id="ecoBuildCard"><h2>Construction cost calculator</h2>
+      <p class="note">For an engineering or building job. Diesel, power, NSSF, VAT and loan rates are the official figures in the rate list. The bill of quantities and prices are yours: the starting figures are made-up examples until you change them.</p>
+      <form class="rf eco-f" id="ecoB" style="margin-top:10px"></form>
+      <div id="ecoBOut" aria-live="polite"></div>
+    </div>
+    <div class="card" id="ecoGuestCard"><h2>Guest cost calculator</h2>
+      <p class="note">For a hotel or lodge: what one occupied room-night and one guest cost you, the rate that breaks even and the occupancy you need. Monthly costs are yours; utility and fuel rates are official. The starting figures are a made-up example lodge.</p>
+      <form class="rf eco-f" id="ecoG" style="margin-top:10px"></form>
+      <div id="ecoGOut" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:12px">General information, not financial, tax or legal advice. Rates were checked on the date shown in the rate list and do not update on their own.</p>
+</section>
 <section class="band" data-pane="value" id="pane-value" hidden>
   <div class="card">
     <h2>Work Value Ledger</h2>
@@ -902,6 +938,7 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
 </main>
 
 <script src="calc-core.js"></script>
+<script src="economy/economy-core.js"></script>
 <script src="ladder-core.js"></script>
 <script src="integrity-core.js"></script>
 <script src="framework-contract.js"></script>
@@ -1124,7 +1161,7 @@ const human=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toF
 function render(){clockWatch();if(st.tab==='keys')st.tab='editor';trackHist();{const o=st.org,el=$('orgTag');el.hidden=!(o&&o.name);if(o&&o.name)el.textContent=o.name+(o.isic?' · ISIC '+o.isic:'')+(o.district?' · '+o.district:'')}document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==st.tab);document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab===st.tab);b.setAttribute('aria-selected',b.dataset.tab===st.tab)});
   $('nRegion').value=N().region;$('nTone').value=N().tone;$('nMax').value=N().max;$('nOwner').checked=!!N().owner;
   scan();renderNext();if(st.tab==='tasks'&&!$('grid').contains(document.activeElement))renderGrid();if(st.tab==='editor'){renderEditor();renderKb()}if(st.tab==='sphere')renderSphere();
-  if(st.tab==='board')renderBoard();if(st.tab==='orbit')renderOrbit();if(st.tab==='ladder')drawLadder();if(st.tab==='library')renderLib();if(st.tab==='measure')renderMeasure();if(st.tab==='calendar')renderCalendar();if(st.tab==='value')renderValue();if(st.tab==='plan')renderPlan();if(st.tab==='std')renderStd();if(st.tab==='dynamics')renderDynamics();if(st.tab==='switch')renderSB();if(st.tab==='start')renderStart();
+  if(st.tab==='board')renderBoard();if(st.tab==='orbit')renderOrbit();if(st.tab==='ladder')drawLadder();if(st.tab==='library')renderLib();if(st.tab==='measure')renderMeasure();if(st.tab==='calendar')renderCalendar();if(st.tab==='economy')renderEconomy();if(st.tab==='value')renderValue();if(st.tab==='plan')renderPlan();if(st.tab==='std')renderStd();if(st.tab==='dynamics')renderDynamics();if(st.tab==='switch')renderSB();if(st.tab==='start')renderStart();
   $('gloss').innerHTML='<thead><tr><th>Maths term</th><th>Say instead</th><th>What it tells you</th></tr></thead><tbody>'+GLOSS.map(g=>`<tr><td class="mono">${esc(g[0])}</td><td><b>${esc(g[1])}</b></td><td>${esc(g[2])}</td></tr>`).join('')+'</tbody>';
   renderNotes();window.WorksurfaceGux?.update();save()}
 // ---------- Sphere tab ----------
@@ -1876,7 +1913,7 @@ function clockTick(){const now=CLK.now(),cal=calNow(),w=WC.workState(now,cal);
   $('clkChip').textContent=`${kFmt(now,{weekday:'short',day:'2-digit',month:'2-digit'})} ${kTime(now)} · ${w.state==='working'?dur(w.leftToday)+' of work left':w.state==='holiday'?w.holiday:w.state}`;
   if(st.tab==='calendar'&&$('ckNow'))$('ckNow').textContent=kFmt(now,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
   const day=WC.kampalaDay(now);if(day!==ckLastDay){ckLastDay=day;TODAY=new Date();TODAY.setHours(0,0,0,0);render();return}
-  if(now-(clockTick.last||0)>=60000){clockTick.last=now;const n0=st.notes.length;try{autoTick(now)}catch(e){}if(st.notes.length!==n0){renderNotes();save()}if(st.tab==='calendar')renderCalendar();if(st.tab==='measure'){renderTw();renderCo()}renderTheatre()}}
+  if(now-(clockTick.last||0)>=60000){clockTick.last=now;const n0=st.notes.length;try{autoTick(now)}catch(e){}if(st.notes.length!==n0){renderNotes();save()}if(st.tab==='calendar')renderCalendar();if(st.tab==='measure'){renderTw();renderCo()}if(st.tab==='economy')renderEcoLive();renderTheatre()}}
 setInterval(clockTick,1000);
 $('clkChip').addEventListener('click',()=>{st.tab='calendar';render();window.WorksurfaceGux?.update()});
 
@@ -2870,6 +2907,102 @@ if(!st.doc){const t=sel();if(t)st.doc=tplText(st.tpl,t)}
 if(!st.org||!st.org.at)st.tab='start';
 // Public guide deep links select an existing view only; no task or approval state changes.
 const portalView=new URLSearchParams(window.location.search).get('view');
+/* Economy view: bulletin news feed, live operations headlines, construction and guest cost calculators.
+   Figures come from economy/feed.json and economy/rates.json (each with a source); formulas from calc-core.js. */
+const ECO={feed:null,rates:null,err:'',loading:false,ask:null};
+const ECO_ISIC={I:'hotel',F:'build',M:'build',H:'move',A:'farm',G:'trade',C:'trade',K:'finance',O:'public',Q:'public',P:'jobs'};
+function ecoLoad(){if(ECO.loading||ECO.feed||ECO.err)return;ECO.loading=true;
+  const get=f=>fetch('economy/'+f).then(r=>{if(!r.ok)throw Error(f+' did not load');return r.json()});
+  Promise.all([get('feed.json'),get('rates.json')]).then(([F,R])=>{const bad=window.WorksurfaceEconomy?WorksurfaceEconomy.validateFeed(F):[];if(bad.length)throw Error(bad[0]);
+    if(!['diesel','power_commercial','water','nssf','vat','vat_from','loan','usd'].every(k=>R.rates&&R.rates[k]&&R.rates[k].value>0))throw Error('rate list is incomplete');ECO.feed=F;ECO.rates=R;ecoDefaults();renderEconomy()})
+   .catch(e=>{ECO.err=e.message||'could not load';renderEconomy()}).finally(()=>{ECO.loading=false})}
+function ecoRates(){const r=ECO.rates.rates;return{diesel:r.diesel.value,power:r.power_commercial.value,water:r.water.value,nssfPct:r.nssf.value,vatPct:r.vat.value,vatFrom:r.vat_from.value,loanPct:r.loan.value,usd:r.usd.value}}
+function ecoDefaults(){const E=st.econ=st.econ||{},h=ECO.rates.industries.hotel.ex;
+  if(!E.job)E.job={example:true,name:'Example: two-classroom block',start:iso(TODAY),lines:[['Cement, 50 kg bags',600,34000],['Steel bars, kg',4000,4800],['Sand, lorry trips',20,250000],['Aggregate, lorry trips',15,350000],['Concrete blocks',6000,1800],['Roofing sheets',120,45000]].map(([name,qty,price])=>({name,qty,price,cur:'UGX'})),
+    workers:12,dayPay:20000,days:66,dieselPerDay:6,kwh:200,other:3000000,overheadPct:10,contingencyPct:5,escalationPct:ECO.rates.outlook.year2,months:3,marginPct:15,paymentMonths:2,vatRegistered:false,contractPrice:''};
+  if(!E.lodge)E.lodge={example:true,rooms:12,occupancyPct:60,guestsPerRoom:1.5,nights:30,staff:h.staff,pay:h.pay,kwh:h.kwh,diesel:h.diesel,water:h.water,foodPerGuest:14000,extras:5000,rent:h.rent,other:h.other,rate:110000,foodRisePct:ECO.feed.calculator.rises.food}}
+function ecoReader(){const F=ECO.feed,ok=id=>F.readers.some(r=>r.id===id),E=st.econ||{},o=st.org||{};return ok(E.reader)?E.reader:ok(ECO_ISIC[o.isic])?ECO_ISIC[o.isic]:'build'}
+const ecoSrc=a=>(a||[]).map(k=>ECO.feed.sources[k]).filter(Boolean).map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join('; ');
+const ecoRSrc=a=>(a||[]).map(k=>ECO.rates.sources[k]).filter(Boolean).map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join('; ');
+function ecoJob(){const j=st.econ.job;return WC.constructionEstimate({...j,lines:j.lines},ecoRates())}
+function ecoLodge(){return WC.guestNightCost(st.econ.lodge,ecoRates())}
+function ecoDaysGone(){const j=st.econ.job,cal=calNow(),e=WC.elapsedSince(j.start,CLK.now(),cal);return e.valid?(e.started?e.workingHours/WC.dailyWorkHours(cal):-1):null}
+function renderEconomy(){if(!$('ecoLive'))return;if(!ECO.feed){ecoLoad();$('ecoMeta').textContent=ECO.err?'The bulletin could not load: '+ECO.err+'. Reload to try again.':'Loading the latest issue…';$('ecoLive').innerHTML='';$('ecoCalcs').hidden=true;return}
+  $('ecoCalcs').hidden=false;const F=ECO.feed,me=ecoReader(),r=F.readers.find(x=>x.id===me);
+  $('ecoHead').textContent=F.headline;$('ecoMeta').textContent=`Economic bulletin · issue ${F.issue} · ${F.date} · data to ${F.data_to}`;$('ecoSum').textContent=F.summary;
+  $('ecoReaders').innerHTML=F.readers.map(x=>`<button type="button" data-eco-r="${esc(x.id)}" aria-pressed="${x.id===me}" class="${x.id===me?'on':''}">${esc(x.name)}</button>`).join('');
+  const items=F.items.filter(i=>i.for.includes(me));
+  $('ecoYou').innerHTML=`<p style="margin:10px 0 0;font-size:17px">${esc(r.lead)}</p><div class="ro">${r.facts.map(f=>`<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('')}</div>
+   <h3 style="margin:14px 0 4px">What to do next</h3><ol class="eco-do">${r.do.map((d,i)=>`<li><span>${esc(d)}</span>${ECO.ask===me+':'+i?`<span class="tools" style="margin:6px 0 0"><button type="button" class="pri" data-eco-ok="${i}">Add as a task</button><button type="button" data-eco-no>Cancel</button></span>`:`<button type="button" data-eco-ask="${i}">Create task</button>`}</li>`).join('')}</ol>
+   <p class="note">${r.calc?'Working: '+esc(r.calc)+'. ':''}Source: ${ecoSrc(r.src)}</p>
+   <h3 style="margin:14px 0 4px">News for this line of work</h3>${items.map(i=>`<article class="eco-it"><span class="note">${esc(i.scale)}</span><h4>${esc(i.title)}</h4><p>${esc(i.body)}</p><p class="note">${i.gain?'Who gains (α): '+esc(i.gain)+'. ':''}Who pays (β): ${esc(i.pay)}. ${i.calc?'Working: '+esc(i.calc)+'. ':''}Source: ${ecoSrc(i.src)}</p></article>`).join('')||'<p class="note">No stories for this line of work in this issue.</p>'}`;
+  const first=['F','M'].includes((st.org||{}).isic)||me==='build'?'ecoBuildCard':me==='hotel'||(st.org||{}).isic==='I'?'ecoGuestCard':'';if(first&&$('ecoCalcs').firstElementChild.id!==first)$('ecoCalcs').prepend($(first));
+  if(!document.activeElement||!$('ecoCalcs').contains(document.activeElement)){ecoFormB();ecoFormG()}ecoOutB();ecoOutG();renderEcoLive()}
+const ecoF=(path,label,v,hint='',a='')=>`<label>${esc(label)}<input type="number" inputmode="decimal" min="0" step="any" data-eco="${path}" value="${esc(v??'')}" ${a}>${hint?`<small class="note">${hint}</small>`:''}</label>`;
+function ecoFormB(){const j=st.econ.job,R=ECO.rates.rates;
+  $('ecoB').innerHTML=`<label class="full">Job name<input data-eco="job.name" maxlength="80" value="${esc(j.name)}"></label><label>Start date<input type="date" data-eco="job.start" value="${esc(j.start)}"></label>${ecoF('job.days','Working days on site',j.days)}
+  <div class="full"><b>Bill of quantities</b><div class="scroll"><table class="vt eco-boq"><thead><tr><th>Item</th><th>Quantity</th><th>Unit price</th><th>Currency</th><th></th></tr></thead><tbody>${j.lines.map((l,i)=>`<tr><td><input aria-label="Item" data-eco="job.lines.${i}.name" maxlength="80" value="${esc(l.name)}"></td><td><input aria-label="Quantity" type="number" min="0" step="any" inputmode="decimal" data-eco="job.lines.${i}.qty" value="${esc(l.qty)}"></td><td><input aria-label="Unit price" type="number" min="0" step="any" inputmode="decimal" data-eco="job.lines.${i}.price" value="${esc(l.price)}"></td><td><select aria-label="Currency" data-eco="job.lines.${i}.cur"><option ${l.cur!=='USD'?'selected':''}>UGX</option><option ${l.cur==='USD'?'selected':''}>USD</option></select></td><td><button type="button" data-eco-rm="${i}" aria-label="Remove ${esc(l.name||'line')}">×</button></td></tr>`).join('')}</tbody></table></div><button type="button" id="ecoAddLine" style="margin-top:6px">Add a line</button> <small class="note">Dollar prices are changed at UGX ${R.usd.value.toLocaleString('en-GB')}. Get fresh quotes in the price marketplace.</small></div>
+  ${ecoF('job.workers','Workers on site',j.workers)}${ecoF('job.dayPay','Pay per worker per day, UGX',j.dayPay,'Employer’s NSSF of '+R.nssf.value+'% is added.')}
+  ${ecoF('job.dieselPerDay','Plant and generator diesel, litres a day',j.dieselPerDay,'UGX '+R.diesel.value.toLocaleString('en-GB')+' a litre.')}${ecoF('job.kwh','Site electricity for the job, kWh',j.kwh,'UGX '+R.power_commercial.value+' a unit, plus VAT if you are not registered.')}
+  ${ecoF('job.other','Transport, hire, permits and other, UGX',j.other)}${ecoF('job.overheadPct','Office overhead, %',j.overheadPct)}${ecoF('job.contingencyPct','Contingency, %',j.contingencyPct)}
+  ${ecoF('job.escalationPct','Yearly price rise, %',j.escalationPct,'Bank of Uganda forecast for the next 12 months. Applied to materials up to the middle of the job.')}${ecoF('job.months','Months the job runs',j.months)}
+  ${ecoF('job.paymentMonths','Months until you are paid',j.paymentMonths,'Money tied up costs the '+R.loan.value+'% average loan rate.')}${ecoF('job.marginPct','Margin, %',j.marginPct)}
+  ${ecoF('job.contractPrice','Contract price already agreed, UGX (optional)',j.contractPrice,'Tests a fixed-price contract against today’s cost.')}<label class="eco-chk"><input type="checkbox" data-eco="job.vatRegistered" ${j.vatRegistered?'checked':''}> Registered for VAT</label>`}
+function ecoFormG(){const g=st.econ.lodge,R=ECO.rates.rates;
+  $('ecoG').innerHTML=`${ecoF('lodge.rooms','Rooms',g.rooms)}${ecoF('lodge.occupancyPct','Occupancy, %',g.occupancyPct,'','max="100"')}${ecoF('lodge.guestsPerRoom','Guests per occupied room',g.guestsPerRoom)}${ecoF('lodge.nights','Nights in the month',g.nights)}
+  ${ecoF('lodge.rate','Room rate charged per night, UGX',g.rate,'Include VAT if you charge it.')}${ecoF('lodge.foodPerGuest','Breakfast and food cost per guest, UGX',g.foodPerGuest)}${ecoF('lodge.extras','Laundry, soap and amenities per room-night, UGX',g.extras)}
+  ${ecoF('lodge.staff','Staff',g.staff)}${ecoF('lodge.pay','Average monthly pay, UGX',g.pay,'Employer’s NSSF of '+R.nssf.value+'% is added.')}
+  ${ecoF('lodge.kwh','Electricity a month, kWh',g.kwh,'UGX '+R.power_commercial.value+' a unit.')}${ecoF('lodge.diesel','Generator diesel a month, litres',g.diesel,'UGX '+R.diesel.value.toLocaleString('en-GB')+' a litre.')}${ecoF('lodge.water','Water a month, m³',g.water,'About UGX '+R.water.value.toLocaleString('en-GB')+' each: an estimate.')}
+  ${ecoF('lodge.rent','Rent a month, UGX',g.rent)}${ecoF('lodge.other','Everything else a month, UGX',g.other)}${ecoF('lodge.foodRisePct','Test a food price rise, %',g.foodRisePct,'Food and soft drinks rose '+ECO.feed.calculator.rises.food+'% in the latest year.')}`}
+const ecoTiles=a=>`<div class="ro">${a.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
+const ecoWhy=s=>{const t=WC.OPERATOR_TEXT[s];return t?`<p class="note">${esc(t[0])}. ${esc(t[1])}.</p>`:''};
+function ecoOutB(){const j=st.econ.job,e=ecoJob(),gone=ecoDaysGone(),spent=gone<0?0:WC.plannedSpend(e.cost,e.days,gone),rows=[['Materials',e.materials],['Labour',e.labour],['Employer’s NSSF',e.nssf],['Plant and generator diesel',e.plant],['Electricity',e.power],['Transport, hire and other',e.other],['Office overhead',e.overhead],['Contingency',e.contingency],['Price rise on materials',e.escalation],['Cost of waiting to be paid',e.finance]];
+  $('ecoBOut').innerHTML=`${e.problems.length?`<p class="eco-warn" role="alert">Amounts cannot be negative. Counted as zero until you correct them: ${esc(e.problems.join(', '))}.</p>`:''}${j.example?'<p class="note" style="margin-top:12px">Example figures. Change any of them to make this your job.</p>':''}
+  ${ecoTiles([[ugx(e.cost),'full cost'],[ugx(e.price),'price to quote'+(j.vatRegistered?', before VAT':'')],[e.perDay==null?'—':ugx(e.perDay),'cost per working day'],[e.statement,'price against cost (coϒ)']])}${ecoWhy(e.statement)}
+  ${j.vatRegistered?`<p class="note">With ${ECO.rates.rates.vat.value}% VAT: ${ugx(e.priceWithVat)}.</p>`:''}
+  ${e.contract?`<p style="margin:10px 0 0"><b>Agreed contract: ${esc(e.contract.statement)}.</b> ${ugx(e.contract.price)} against today’s cost of ${ugx(e.cost)}: ${e.contract.gain>=0?'a gain of '+ugx(e.contract.gain):'a loss of '+ugx(-e.contract.gain)}.</p>${ecoWhy(e.contract.statement)}`:''}
+  <p style="margin:10px 0 0">${spent==null?'Set a start date and working days to see planned spending.':gone<0?`The job starts on ${fd(j.start)}. Planned spending begins then.`:gone===0?`No working hours have passed since the start on ${fd(j.start)}.`:`Planned spending by now: <b>${ugx(spent)}</b>, after ${(Math.round(Math.min(gone,e.days)*10)/10).toLocaleString('en-GB')} of ${e.days} working days.`}</p>
+  <table class="vt" style="margin-top:10px"><tbody>${rows.filter(x=>x[1]>0).map(x=>`<tr><td>${x[0]}</td><td style="text-align:right">${ugx(x[1])}</td></tr>`).join('')}</tbody></table>
+  <p class="note">Rates: ${ecoRSrc(['cpi','uedcl','nssf','tax','boe'])}.</p>
+  <div class="tools" style="margin-top:10px">${ECO.ask==='job'?`<button type="button" class="pri" data-eco-job-ok>Add “${esc(j.name)}” as a task</button><button type="button" data-eco-no>Cancel</button>`:'<button type="button" data-eco-job>Create task with this cost and price</button>'}</div>`}
+function ecoOutG(){const g=ecoLodge(),L=st.econ.lodge,lines=[['Staff and NSSF',g.lines.staff],['Electricity',g.lines.power],['Water (estimate)',g.lines.water],['Generator diesel',g.lines.generator],['Rent',g.lines.rent],['Everything else',g.lines.other]];
+  $('ecoGOut').innerHTML=`${g.problems.length?`<p class="eco-warn" role="alert">Amounts cannot be negative. Counted as zero until you correct them: ${esc(g.problems.join(', '))}.</p>`:''}${L.example?'<p class="note" style="margin-top:12px">Example figures. Change any of them to make this your lodge.</p>':''}
+  ${ecoTiles([[g.perRoomNight==null?'—':ugx(g.perRoomNight),'cost of one occupied room-night'],[g.perGuest==null?'—':ugx(g.perGuest),'cost per guest a night'],[g.breakEvenRate==null?'—':ugx(g.breakEvenRate),'room rate that breaks even'],[g.statement,'your rate against cost (coϒ)']])}${ecoWhy(g.statement)}
+  <p style="margin:10px 0 0">${g.breakEvenOccupancy==null?'At this rate no occupancy covers the cost of each night.':`You need about <b>${Math.ceil(g.breakEvenOccupancy)}%</b> occupancy to cover costs at this rate.`} ${g.gainMonth==null?'':g.gainMonth>=0?`At ${L.occupancyPct}% occupancy you gain about ${ugx(g.gainMonth)} a month.`:`At ${L.occupancyPct}% occupancy you lose about ${ugx(-g.gainMonth)} a month.`}</p>
+  ${g.foodUp==null?'':`<p style="margin:8px 0 0">If food costs rise ${L.foodRisePct}%, a room-night costs ${ugx(g.foodUp)}: <b>${esc(g.foodUpStatement)}</b>.</p>`}
+  ${g.vatRegistered?`<p class="note">Sales pass UGX 300m a year, so the rate is counted without ${ECO.rates.rates.vat.value}% VAT and utilities without VAT.</p>`:''}
+  <table class="vt" style="margin-top:10px"><tbody>${lines.filter(x=>x[1]>0).map(x=>`<tr><td>${x[0]}, a month</td><td style="text-align:right">${ugx(x[1])}</td></tr>`).join('')}<tr><td>Food and amenities per room-night</td><td style="text-align:right">${ugx(g.variable)}</td></tr></tbody></table>
+  <p class="note">Rates: ${ecoRSrc(['uedcl','nwsc','nwsc26','cpi','nssf','tax'])}.</p>`}
+function renderEcoLive(){if(!ECO.feed||!$('ecoLive'))return;const F=ECO.feed,now=CLK.now(),H=[],me=ecoReader(),r=F.readers.find(x=>x.id===me);
+  $('ecoAt').textContent='Updated '+kFmt(now,{hour:'2-digit',minute:'2-digit',hour12:false,day:'2-digit',month:'2-digit',year:'numeric'})+' Kampala time';
+  const open=st.tasks.filter(t=>t.status!=='Done'&&+t.cost>0&&+t.value>0),notPay=open.filter(t=>WC.operatorStatement('co_upsilon_return',+t.value,+t.cost).statement!=='Paying back');
+  if(open.length)H.push(['Tasks',notPay.length?`${notPay.length} of ${open.length} open tasks with a cost and value are not paying back, starting with “${notPay[0].name}”: ${ugx(notPay[0].value)} of value against ${ugx(notPay[0].cost)} of cost.`:`All ${open.length} open tasks with a cost and value are paying back.`,'Your task list']);
+  const e=ecoJob(),gone=ecoDaysGone(),spent=gone<0?null:WC.plannedSpend(e.cost,e.days,gone),j=st.econ.job;
+  if(e.cost>0)H.push(['Construction',`${j.name}: full cost ${ugx(e.cost)}, quote ${ugx(e.price)} (${e.statement.toLowerCase()})${spent!=null&&gone>0?`; ${ugx(spent)} planned to be spent by now`:''}${e.contract?`. The agreed contract is ${e.contract.statement.toLowerCase()}`:''}.`,'Construction cost calculator']);
+  const g=ecoLodge(),L=st.econ.lodge;if(g.perRoomNight!=null)H.push(['Hotel',`A guest night costs ${ugx(g.perGuest)} and an occupied room ${ugx(g.perRoomNight)}. The rate of ${ugx(L.rate)} is ${g.statement.toLowerCase()}${g.breakEvenOccupancy!=null?`; break-even occupancy is ${Math.ceil(g.breakEvenOccupancy)}%`:''}.`,'Guest cost calculator']);
+  if(me==='hotel'||(st.org||{}).isic==='I')H.splice(open.length?1:0,0,H.splice(H.findIndex(x=>x[0]==='Hotel'),1)[0]);
+  F.gauges.forEach(x=>{const q=WorksurfaceEconomy.gauge(x);H.push(['Economy',`${x.name}: ${q.text.toLowerCase()}. ${x.measured.toLocaleString('en-GB')} against ${x.allowed.toLocaleString('en-GB')} ${x.unit} (${x.against}).`,ecoSrc(x.src),true])});
+  F.items.filter(i=>i.for.includes(me)).slice(0,3).forEach(i=>H.push([i.scale,i.title+'.',ecoSrc(i.src),true]));
+  $('ecoLive').innerHTML=H.filter(Boolean).map(([k,t,s,html])=>`<li><span class="note">${esc(k)}</span> ${esc(t)} <small class="note">${html?s:esc(s)}</small></li>`).join('')}
+function ecoSet(path,v){const ks=path.split('.');let o=st.econ;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v;st.econ[ks[0]].example=false}
+let ecoT=0;
+$('ecoCalcs').addEventListener('input',e=>{const t=e.target;if(!t.dataset.eco||!st.econ)return;ecoSet(t.dataset.eco,t.type==='checkbox'?t.checked:t.type==='number'?(t.value===''?'':+t.value):t.value);if(t.dataset.eco==='job.vatRegistered')ecoFormB();ecoOutB();ecoOutG();renderEcoLive();clearTimeout(ecoT);ecoT=setTimeout(save,600)});
+$('ecoCalcs').addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.eco){ecoSet(e.target.dataset.eco,e.target.value);ecoOutB();renderEcoLive();save()}});
+$('ecoCalcs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!st.econ)return;const j=st.econ.job;
+  if(b.id==='ecoAddLine'){j.lines.push({name:'',qty:'',price:'',cur:'UGX'});j.example=false;ecoFormB();ecoOutB();save();const n=document.querySelectorAll('.eco-boq tbody tr');n[n.length-1].querySelector('input').focus()}
+  else if(b.dataset.ecoRm){j.lines.splice(+b.dataset.ecoRm,1);j.example=false;ecoFormB();ecoOutB();renderEcoLive();save()}
+  else if(b.hasAttribute('data-eco-job')){ECO.ask='job';ecoOutB()}
+  else if(b.hasAttribute('data-eco-no')){ECO.ask=null;ecoOutB()}
+  else if(b.hasAttribute('data-eco-job-ok')){const x=ecoJob(),cal=calNow(),end=x.days>0&&/^\d{4}-\d{2}-\d{2}$/.test(j.start)?WC.kampalaDay(WC.addWorkingHours(WC.kampalaMs(j.start,cal.start),x.days*WC.dailyWorkHours(cal),cal)):off(7);
+    const t={id:Date.now(),name:(j.name||'Construction job').slice(0,80),owner:'',status:'Not started',stage:0,start:j.start||iso(TODAY),due:end,done:0,target:1,cost:Math.round(x.cost),value:Math.round(x.price),missing:[]};
+    st.tasks.push(t);logL(t,`Task added from the construction cost calculator: cost ${ugx(x.cost)}, price ${ugx(x.price)}`);notify(`Task added: ${t.name}`,'status');ECO.ask=null;save();renderGrid();render()}});
+$('ecoReaders').addEventListener('click',e=>{const b=e.target.closest('[data-eco-r]');if(!b)return;st.econ.reader=b.dataset.ecoR;ECO.ask=null;save();renderEconomy()});
+$('ecoYou').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const F=ECO.feed,me=ecoReader(),r=F.readers.find(x=>x.id===me);
+  if(b.dataset.ecoAsk){ECO.ask=me+':'+b.dataset.ecoAsk;renderEconomy();const ok=document.querySelector('[data-eco-ok]');if(ok)ok.focus()}
+  else if(b.hasAttribute('data-eco-no')){ECO.ask=null;renderEconomy()}
+  else if(b.dataset.ecoOk){const d=r.do[+b.dataset.ecoOk],src=r.src.map(k=>F.sources[k][0]).join('; ');
+    const t={id:Date.now(),name:d.length>80?d.slice(0,79)+'…':d,owner:'',status:'Not started',stage:0,start:iso(TODAY),due:off(7),done:0,target:1,cost:0,value:0,missing:[]};
+    st.tasks.push(t);logL(t,`Task added from the economic bulletin, issue ${F.issue} (${r.name}): ${d} Source: ${src}`);notify(`Task added: ${t.name}`,'status');ECO.ask=null;save();renderGrid();renderEconomy()}});
 if(portalView&&Array.from(document.querySelectorAll('.tabs [data-tab]')).some(b=>b.dataset.tab===portalView))st.tab=portalView;
 window.WorksurfaceGux?.setup({
  context:()=>{const t=sel();return {tab:st.tab,task:t,step:t?stepOf(t):null,next:t?nextStep(t).text:''}},

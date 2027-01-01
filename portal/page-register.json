@@ -103,6 +103,11 @@
       "id": "app",
       "number": "20",
       "route": "index.html"
+    },
+    {
+      "id": "economy",
+      "number": "21",
+      "route": "economy/index.html"
     }
   ]
 }

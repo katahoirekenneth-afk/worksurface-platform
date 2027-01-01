@@ -1,0 +1,26 @@
+'use strict';
+// Construction estimate and guest-night cost, checked against hand-worked figures.
+const test=require('node:test'),a=require('node:assert/strict'),C=require('../calc-core.js');
+const near=(x,y,t=.01)=>a.ok(Math.abs(x-y)<=t,`${x} vs ${y}`);
+const R={diesel:7000,power:500,water:6000,nssfPct:10,vatPct:18,vatFrom:300e6,loanPct:17.5,usd:4000};
+const job={lines:[{name:'Cement',qty:10,price:1000},{name:'Pump',qty:2,price:100,cur:'USD'}],workers:2,dayPay:10000,days:10,dieselPerDay:5,kwh:100,other:11000,overheadPct:10,contingencyPct:5,escalationPct:8,months:6,marginPct:15,paymentMonths:3};
+test('construction estimate by hand',()=>{const e=C.constructionEstimate(job,R);
+ near(e.materials,810000);near(e.labour,200000);near(e.nssf,20000);near(e.plant,350000);near(e.power,59000);near(e.direct,1450000);
+ near(e.overhead,145000);near(e.contingency,79750);near(e.escalation,810000*(Math.pow(1.08,.25)-1));near(e.finance,1595000*.175*.25);
+ const cost=1595000+79750+810000*(Math.pow(1.08,.25)-1)+1595000*.175*.25;near(e.cost,cost);near(e.price,cost*1.15);a.equal(e.vat,0);near(e.perDay,cost/10);
+ a.equal(e.statement,'Paying back');a.deepEqual(e.problems,[]);a.equal(e.contract,null)});
+test('VAT-registered contractor: no VAT in costs, VAT added to the price',()=>{const e=C.constructionEstimate({...job,vatRegistered:true},R);near(e.power,50000);near(e.vat,e.price*.18)});
+test('a fixed contract price below cost is not paying back',()=>{const e=C.constructionEstimate({...job,contractPrice:1e6},R);a.equal(e.contract.statement,'Not paying back');near(e.contract.gain,1e6-e.cost);
+ a.equal(C.constructionEstimate({...job,contractPrice:5e6},R).contract.statement,'Paying back')});
+test('negatives are listed and counted as zero; empty job has no verdict',()=>{const e=C.constructionEstimate({...job,workers:-3,lines:[{name:'Sand',qty:-1,price:5}]},R);a.deepEqual(e.problems,['workers','Sand']);near(e.labour,0);near(e.materials,0);
+ a.equal(C.constructionEstimate({},R).statement,'Not enough data')});
+test('planned spend spreads cost over working days',()=>{a.equal(C.plannedSpend(1000,10,4),400);a.equal(C.plannedSpend(1000,10,14),1000);a.equal(C.plannedSpend(1000,0,4),null)});
+const lodge={rooms:10,occupancyPct:50,guestsPerRoom:2,nights:30,staff:5,pay:300000,kwh:1000,diesel:100,water:50,foodPerGuest:10000,extras:5000,rent:2000000,other:500000,rate:100000,foodRisePct:12};
+test('guest-night cost by hand, not VAT registered',()=>{const g=C.guestNightCost(lodge,R);
+ const fixed=1500000*1.1+1000*500*1.18+50*6000*1.18+100*7000+2000000+500000;near(g.fixed,fixed);a.equal(g.roomNights,150);a.equal(g.guestNights,300);
+ near(g.perRoomNight,fixed/150+25000);near(g.perGuest,(fixed/150+25000)/2);near(g.breakEvenRate,fixed/150+25000);a.equal(g.vatRegistered,false);
+ near(g.breakEvenOccupancy,fixed/(100000-25000)/300*100);near(g.gainMonth,(100000-g.perRoomNight)*150);near(g.foodUp,g.perRoomNight+20000*.12);
+ a.equal(g.statement,g.perRoomNight<=100000?'Paying back':'Not paying back')});
+test('break-even rate pays back exactly; one shilling less does not',()=>{const g=C.guestNightCost(lodge,R);a.equal(C.guestNightCost({...lodge,rate:g.breakEvenRate},R).statement,'Paying back');a.equal(C.guestNightCost({...lodge,rate:g.breakEvenRate-1},R).statement,'Not paying back')});
+test('VAT registered above UGX 300m a year: rate counted net of VAT',()=>{const g=C.guestNightCost({...lodge,rooms:60,occupancyPct:100,rate:500000},R);a.equal(g.vatRegistered,true);near(g.netRate,500000/1.18);near(g.lines.power,500000);near(g.breakEvenRate,g.perRoomNight*1.18)});
+test('no rooms or no rate gives no verdict',()=>{a.equal(C.guestNightCost({...lodge,rooms:0},R).statement,'Not enough data');a.equal(C.guestNightCost({...lodge,rate:''},R).statement,'Not enough data');a.deepEqual(C.guestNightCost({...lodge,staff:-1},R).problems,['staff'])});

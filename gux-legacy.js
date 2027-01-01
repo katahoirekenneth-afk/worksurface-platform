@@ -6,12 +6,12 @@
  ['process','Process',['orbit','ladder','dynamics']],
  ['network','Network',['switch','sphere']],
  ['measure','Measure',['measure','field','calendar']],
- ['value','Value',['value','plan']],
+ ['value','Value',['value','plan','economy']],
  ['library','Library',['library']],
  ['guide','Guide',['guide']],
  ['setup','Setup',['start','std']]
  ];
- const views={tasks:'Grid',board:'Board',editor:'Editor',orbit:'β Orbit',ladder:'Ladder',dynamics:'Dynamics',switch:'Switchboard',sphere:'Timer & sphere',measure:'Work value',field:'11 dimensions',calendar:'Calendar',value:'Ledger',plan:'Planner',library:'Library',guide:'Guide',start:'Organization',std:'Standards'};
+ const views={tasks:'Grid',board:'Board',editor:'Editor',orbit:'β Orbit',ladder:'Ladder',dynamics:'Dynamics',switch:'Switchboard',sphere:'Timer & sphere',measure:'Work value',field:'11 dimensions',calendar:'Calendar',value:'Ledger',plan:'Planner',economy:'Economy',library:'Library',guide:'Guide',start:'Organization',std:'Standards'};
  let bridge=null,all=false,scope={},lastTab=null,lastFocus=null;
  const el=id=>document.getElementById(id),find=t=>groups.find(g=>g[2].includes(t));
  function setup(adapter){

@@ -1,0 +1,63 @@
+{
+ "schema":"rei-cost-rates/1","checked":"01/01/2027",
+ "sources":{
+  "uedcl":["UEDCL tariffs approved by the Electricity Regulatory Authority, October to December 2026","https://www.monitor.co.ug/uganda/news/national/uedcl-sets-new-power-tariffs-for-final-quarter-5620680","Official, via press"],
+  "era":["Electricity Regulatory Authority notice: next tariffs due in January 2027","https://x.com/ERA_Uganda/status/2110595428668350866","Official"],
+  "uedcl27":["UEDCL request for 2027, as reported by ChimpReports","https://chimpreports.com/ugandas-uedcl-seeks-14-4-distribution-price-hike/","Official, via press"],
+  "nwsc":["National Water and Sewerage Corporation tariff sheet, 2024","https://www.nwsc.co.ug/wp-content/uploads/2024/10/NWSC-TARIFF-BREAKDOWN-2024.pdf","Official, older"],
+  "nwsc26":["NWSC tariffs from July 2026, as reported by Our Future Water","https://ourfuturewaterintelligence.com/news/nwsc-domestic-water-tariff-up-since-2022","Official, via press"],
+  "cpi":["UBOS, Consumer Price Index, December 2026","https://www.ubos.org/wp-content/uploads/publications/12_2026CPI_Press_Release_December_2026.pdf","Official"],
+  "centre":["UBOS, inflation by town, November 2026","https://www.ubos.org/uganda-inflation-cpi/","Official"],
+  "ursb":["Uganda Registration Services Bureau, fees","https://eregistry.ursb.go.ug/services","Official"],
+  "ursb2":["URSB fee schedule, as reported by The Standard, October 2026","https://thestandard.co.ug/2026/10/31/how-to-register-a-business-in-uganda-step-by-step-guide-2026/","Official, via press"],
+  "kcca":["Kampala Capital City Authority, trading licence rates","https://www.kcca.go.ug/trading-licence-rates","Official"],
+  "ura":["Uganda Revenue Authority, small business tax","https://ura.go.ug/en/taxes-on-small-businesses/","Official"],
+  "tax":["256 Tax Consultants, Uganda tax rates 2026/27","https://256taxconsultants.ug/resources/knowledge-base","Tax adviser"],
+  "nssf":["Global Expansion, Uganda employer guide 2026","https://www.globalexpansion.com/countrypedia/uganda","Payroll adviser"],
+  "nlfs":["UBOS, National Labour Force Survey 2021","https://www.ubos.org/wp-content/uploads/publications/11_2022NLFS_2021_main_report.pdf","Official, older"],
+  "ubi":["UBOS, Uganda Business Inquiry 2019/20","https://www.ubos.org/wp-content/uploads/publications/05_2026UBI_2019_20_REPORT.pdf","Official, older"],
+  "boe":["Bank of Uganda, State of the Economy, December 2026","https://bou.or.ug/uploads/State_of_the_Economy_Report_December_2026_Bo_U_website_83c2d58314.pdf","Official"],
+  "uia":["Uganda Investment Authority, investor guidelines","https://ugandainvest.go.ug/want-to-invest-in-uganda-here-are-some-guidelines/","Official"],
+  "mof":["Finance Ministry tax incentives guide, as reported by Busoga Times","https://busogatimes.com/uganda-unveils-comprehensive-tax-incentives-matrix-to-attract-investment-in-strategic-sectors-which-one-suits-your-company/","Official, via press"],
+  "wbes":["World Bank Enterprise Survey, Uganda 2025","https://data.worldbank.org/indicator/IC.ELC.OUTG.ZS?locations=UG","Global"]
+ },
+ "rates":{
+  "power_commercial":{"name":"Electricity, commercial (average)","value":562.1,"unit":"UGX per kWh","src":["uedcl"]},
+  "power_service":{"name":"Electricity, medium service","value":423.9,"unit":"UGX per kWh","src":["uedcl"]},
+  "power_factory":{"name":"Electricity, medium manufacturer","value":363.8,"unit":"UGX per kWh","src":["uedcl"]},
+  "power_home":{"name":"Electricity, home (most units)","value":779.4,"unit":"UGX per kWh","src":["uedcl"]},
+  "water":{"name":"Water, business","value":6115,"unit":"UGX per m³","estimate":true,"note":"Our estimate. The 2024 business rate of 5,168, raised by the same 18.3% as the home rate. Check your bill. Sewerage is not included.","src":["nwsc","nwsc26"]},
+  "diesel":{"name":"Diesel","value":7329,"unit":"UGX per litre","src":["cpi"]},
+  "petrol":{"name":"Petrol","value":6987,"unit":"UGX per litre","src":["cpi"]},
+  "usd":{"name":"US dollar, November average","value":4185.8,"unit":"UGX","src":["boe"]},
+  "loan":{"name":"Shilling loan, average","value":17.5,"unit":"% a year","src":["boe"]},
+  "nssf":{"name":"Employer’s social security (NSSF)","value":10,"unit":"% of pay","src":["nssf"]},
+  "vat":{"name":"VAT","value":18,"unit":"%","src":["tax"]},
+  "vat_from":{"name":"Sales where VAT registration starts","value":300000000,"unit":"UGX a year","src":["tax"]},
+  "profit_tax":{"name":"Company income tax","value":30,"unit":"% of profit","src":["tax"]},
+  "bn":{"name":"Business name, reserve and register","value":90000,"unit":"UGX","src":["ursb2"]},
+  "co_name":{"name":"Company name reservation","value":35000,"unit":"UGX","src":["ursb"]},
+  "co_reg":{"name":"Company registration, capital up to UGX 5m","value":105000,"unit":"UGX","src":["ursb"]},
+  "co_pct":{"name":"Company registration, capital above UGX 5m","value":1.5,"unit":"% of capital","src":["ursb2"]}
+ },
+ "outlook":{"year2":8.0,"later":5.0,"src":["boe"],"rows":[
+  ["General costs","+7.5% to 8.0%","Bank of Uganda forecast for the next 12 months. This tracker uses 8%, then the 5% target.",["boe"]],
+  ["Costs other than food and fuel","+6.0% to 6.5%","Bank of Uganda core inflation forecast.",["boe"]],
+  ["Electricity","up to +2.2%","UEDCL asked for UGX 12.6 more per unit. If all of it were passed on, a commercial unit would rise by about 2.2%. The regulator decides, and new tariffs are due in January.",["uedcl27","uedcl","era"]],
+  ["Loans","likely up slightly","The Bank of Uganda expects lending rates to edge up from 17.5%.",["boe"]],
+  ["Growth in the economy","5.5% to 6.0%","Bank of Uganda forecast for 2026/27.",["boe"]]]},
+ "industries":{
+  "hotel":{"name":"Lodge or small hotel","grade":[210000,150000,84000,60000],"licence":"Lodge, under 20 rooms","power":"power_commercial","ubi":"Accommodation and food service","bench":[4054,2133,541.664],"ex":{"staff":9,"pay":350000,"kwh":1400,"water":90,"diesel":120,"petrol":0,"rent":4000000,"materials":4500000,"other":1500000,"income":24000000},"start":[["Beds, linen and furniture",45000000,"UGX"],["Generator",4000,"USD"]]},
+  "food":{"name":"Restaurant","grade":[187500,90000,75000,36000],"licence":"Restaurant","power":"power_commercial","ubi":"Accommodation and food service","bench":[4054,2133,541.664],"ex":{"staff":6,"pay":300000,"kwh":700,"water":45,"diesel":40,"petrol":20,"rent":1500000,"materials":7500000,"other":600000,"income":16000000},"start":[["Kitchen equipment",15000000,"UGX"],["Tables and fittings",6000000,"UGX"]]},
+  "shop":{"name":"Shop","grade":[210000,78750,84000,31500],"licence":"Retailer","power":"power_commercial","ubi":"Trade","bench":[16570,12016,1878.354],"caution":"UBOS counts only a trader’s margin as output, so compare with your margin, not your sales.","ex":{"staff":2,"pay":300000,"kwh":150,"water":5,"diesel":0,"petrol":30,"rent":800000,"materials":11000000,"other":250000,"income":14500000},"start":[["First stock",12000000,"UGX"],["Shelves and fittings",3000000,"UGX"]]},
+  "move":{"name":"Transport","grade":[412500,225000,165000,90000],"licence":"Transport","power":"power_commercial","ubi":"Transportation and storage","bench":[4333,2938,918.404],"ex":{"staff":2,"pay":500000,"kwh":30,"water":5,"diesel":1100,"petrol":0,"rent":300000,"materials":0,"other":2200000,"income":15500000},"start":[["Vehicle",18000,"USD"]]},
+  "build":{"name":"Construction","grade":[750000,525000,300000,210000],"licence":"Construction company","power":"power_commercial","excluded":true,"ubi":"Construction","bench":[6120,2240,834.499],"ex":{"staff":12,"pay":450000,"kwh":200,"water":60,"diesel":400,"petrol":80,"rent":1200000,"materials":28000000,"other":3000000,"income":50000000},"start":[["Tools and mixers",25000000,"UGX"],["Pickup",15000,"USD"]]},
+  "engineer":{"name":"Engineering consultancy","grade":[562500,337500,225000,135000],"licence":"Engineers, surveyors and architects","power":"power_commercial","excluded":true,"ubi":"Real estate and business services","bench":[10229,6903,2588.646],"ex":{"staff":4,"pay":1800000,"kwh":350,"water":8,"diesel":80,"petrol":120,"rent":1800000,"materials":400000,"other":1600000,"income":19000000},"start":[["Computers and software",5000,"USD"],["Survey equipment",3500,"USD"]]},
+  "factory":{"name":"Small factory or mill","grade":[225000,60000,90000,24000],"licence":"Grinding mill (nearest listed type)","power":"power_factory","ubi":"Manufacturing","bench":[19213,10824,2560.608],"ex":{"staff":8,"pay":350000,"kwh":6000,"water":40,"diesel":250,"petrol":0,"rent":2500000,"materials":26000000,"other":2000000,"income":46000000},"start":[["Machines",22000,"USD"],["Installation",8000000,"UGX"]]},
+  "farm":{"name":"Farm","grade":null,"power":"power_commercial","ubi":"Agriculture, forestry, fishing","bench":[3849,2903,703.833],"ex":{"staff":5,"pay":200000,"kwh":60,"water":0,"diesel":120,"petrol":30,"rent":500000,"materials":1800000,"other":500000,"income":7500000},"start":[["Seedlings and tools",6000000,"UGX"],["Pump",1200,"USD"]]},
+  "tech":{"name":"Office or technology firm","grade":[337500,187500,135000,75000],"licence":"Business consultant","power":"power_commercial","ubi":"Information and communication","bench":[2688,1568,512.993],"ex":{"staff":4,"pay":1500000,"kwh":300,"water":6,"diesel":30,"petrol":30,"rent":1500000,"materials":300000,"other":1400000,"income":14000000},"start":[["Computers",4000,"USD"],["Office set-up",3000000,"UGX"]]},
+  "clinic":{"name":"Clinic","grade":[300000,157500,120000,63000],"licence":"Clinic","power":"power_commercial","excluded":true,"ubi":"Human health and social work","bench":[4820,3273,1779.870],"ex":{"staff":5,"pay":800000,"kwh":450,"water":20,"diesel":60,"petrol":0,"rent":1500000,"materials":3500000,"other":1000000,"income":15000000},"start":[["Medical equipment",8000,"USD"],["Furniture and fittings",7000000,"UGX"]]}
+ },
+ "regions":{"src":["nlfs","centre"],"rows":[
+  ["kampala","Kampala",250000,"6.9–8.8%"],["bs","Buganda South",250000,"7.1%","Masaka"],["bn","Buganda North",200000,null],["busoga","Busoga",250000,"6.8%","Jinja"],["bukedi","Bukedi",300000,null],["elgon","Elgon",240000,"7.6%","Mbale"],["teso","Teso",120000,null],["karamoja","Karamoja",200000,null],["lango","Lango",150000,null],["acholi","Acholi",120000,"5.4%","Gulu"],["westnile","West Nile",300000,"6.7%","Arua"],["bunyoro","Bunyoro",200000,null],["tooro","Tooro",180000,"6.9%","Fort Portal"],["ankole","Ankole",150000,"7.5%","Mbarara"],["kigezi","Kigezi",120000,null]]}
+}
