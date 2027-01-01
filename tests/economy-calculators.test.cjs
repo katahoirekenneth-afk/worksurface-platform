@@ -24,3 +24,17 @@ test('guest-night cost by hand, not VAT registered',()=>{const g=C.guestNightCos
 test('break-even rate pays back exactly; one shilling less does not',()=>{const g=C.guestNightCost(lodge,R);a.equal(C.guestNightCost({...lodge,rate:g.breakEvenRate},R).statement,'Paying back');a.equal(C.guestNightCost({...lodge,rate:g.breakEvenRate-1},R).statement,'Not paying back')});
 test('VAT registered above UGX 300m a year: rate counted net of VAT',()=>{const g=C.guestNightCost({...lodge,rooms:60,occupancyPct:100,rate:500000},R);a.equal(g.vatRegistered,true);near(g.netRate,500000/1.18);near(g.lines.power,500000);near(g.breakEvenRate,g.perRoomNight*1.18)});
 test('no rooms or no rate gives no verdict',()=>{a.equal(C.guestNightCost({...lodge,rooms:0},R).statement,'Not enough data');a.equal(C.guestNightCost({...lodge,rate:''},R).statement,'Not enough data');a.deepEqual(C.guestNightCost({...lodge,staff:-1},R).problems,['staff'])});
+// Tender matching and the time left to bid, on the Kampala work calendar (Mon-Fri 08:00-17:00, lunch 13:00-14:00).
+const T=require('../economy/tenders.json'),E=require('../economy/economy-core.js'),cal=C.workCalendar({});
+const at=s=>Date.parse(s+'+03:00'),eng={isic:'M',skills:['supervision','water'],categories:[],prepDays:3};
+test('tender list is valid and every notice has a link',()=>{a.deepEqual(E.validateTenders(T),[]);const b=structuredClone(T);b.tenders[0].links[0][1]='http://x';b.tenders[1].level='rumour';a.equal(E.validateTenders(b).length,2)});
+test('match: specialisms count twice, sector once, wanted category once',()=>{const t={skills:['water','supervision','design'],isic:['M'],category:'consultancy',deadline:'2027-01-13'};
+ const m=C.tenderMatch(t,eng,at('2027-01-05T08:00:00'),cal);a.equal(m.fits,true);a.equal(m.score,2*2+1+1);a.deepEqual(m.skills,['water','supervision']);
+ const x=C.tenderMatch({...t,skills:['ict'],isic:['J']},eng,at('2027-01-05T08:00:00'),cal);a.equal(x.fits,false);
+ a.equal(C.tenderMatch(t,{...eng,categories:['works']},at('2027-01-05T08:00:00'),cal).fits,false)});
+test('time left: working days to the deadline, closed after it, too little time under the preparation days',()=>{
+ const t={skills:['water'],isic:['M'],category:'works',deadline:'2027-01-08',time:'11:00'};
+ const m=C.tenderMatch(t,eng,at('2027-01-05T08:00:00'),cal);a.equal(m.hoursLeft,8*3+3);near(m.daysLeft,27/8);a.equal(m.status,'Open');a.equal(m.calendarDays,3);
+ a.equal(C.tenderMatch(t,eng,at('2027-01-06T12:00:00'),cal).status,'Too little time to prepare');
+ a.equal(C.tenderMatch(t,eng,at('2027-01-08T11:00:00'),cal).status,'Closed');
+ a.equal(C.tenderMatch({...t,time:''},eng,at('2027-01-08T16:59:00'),cal).open,true);a.equal(C.tenderMatch({...t,deadline:'2027-02-30'},eng,at('2027-01-05T08:00:00'),cal).status,'Check the deadline')});

@@ -12,12 +12,12 @@ After each update to the artifact (publish_files or publish_version), commit the
 4. Add a version note to `docs/BASE44_v2_additions.md`.
 5. Commit on `main`. Put the artifact version id in the commit message, then push: `git push -u origin main`, retrying network errors with backoff.
 
-The artifact and `main` should always hold the same copies of the files the page loads. Since 01/01/2027 (26 files) that is:
+The artifact and `main` should always hold the same copies of the files the page loads. Since 01/01/2027 (27 files) that is:
 `index.html`, `calc-core.js`, `ladder-core.js`, `integrity-core.js`, `framework-contract.js`, `dynamics-core.js`, `gux-legacy.css`, `gux-legacy.js`, `v2/web/gux.css`, `v2/web/theme.js`, `v2/web/workfield.js`,
 for the Library view's File guide panel `portal/file-guide-panel.mjs`,
 and for the Planner view's Guide panel `portal/guide-panel.mjs` and `guide-engine/` (`manifest.json`, `guideEngine.mjs`, `standards.mjs`, `samples.mjs`, `guard.mjs`),
-and for the Economy view and the bulletin page (page 21) `economy/` (`index.html`, `feed.json`, `rates.json`, `markets.json`, `economy-core.js`, `costs-core.js`, `costs-ui.js`, `costs.css`).
-The monthly bulletin routine is in `docs/ECONOMIC_BULLETIN_SDD.md`: a new issue changes `economy/feed.json` (and `economy/rates.json` when rates change), which then go to the artifact too.
+and for the Economy view and the bulletin page (page 21) `economy/` (`index.html`, `feed.json`, `rates.json`, `tenders.json`, `markets.json`, `economy-core.js`, `costs-core.js`, `costs-ui.js`, `costs.css`).
+The monthly bulletin routine is in `docs/ECONOMIC_BULLETIN_SDD.md`: a new issue changes `economy/feed.json` (and `economy/rates.json` when rates change), which then go to the artifact too. `economy/tenders.json` is checked and refreshed the same way (see the SDD's tender section).
 The app stops working without `calc-core.js`: every value formula lives there.
 If a change on `main` adds a script or stylesheet to `index.html`, add that file to the artifact too.
 

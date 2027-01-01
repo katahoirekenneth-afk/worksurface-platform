@@ -43,5 +43,22 @@
     f.readers.forEach(r => src(r.id, r.src));
     return e;
   }
-  return { costSqueeze, gauge, validateFeed };
+  // Tender list: every notice needs an https link, a known level, skills and category, and a real deadline date.
+  function validateTenders(T) {
+    const e = [], day = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(d + 'T00:00:00Z').toISOString().slice(0, 10) === d;
+    if (T.schema !== 'rei-tenders/1') e.push('unknown schema');
+    (T.directories || []).forEach(d => /^https:\/\//.test(d[1]) || e.push(d[0] + ': link must be https'));
+    const ids = new Set();
+    (T.tenders || []).forEach(t => {
+      if (ids.has(t.id)) e.push(t.id + ': duplicate'); ids.add(t.id);
+      if (!T.levels[t.level]) e.push(t.id + ': unknown level');
+      if (!T.categories[t.category]) e.push(t.id + ': unknown category');
+      if (!t.skills.length || t.skills.some(s => !T.skills[s])) e.push(t.id + ': unknown skill');
+      if (!day(t.deadline)) e.push(t.id + ': deadline');
+      if (t.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(t.time)) e.push(t.id + ': time');
+      if (!t.links.length || t.links.some(l => !/^https:\/\//.test(l[1]))) e.push(t.id + ': link');
+    });
+    return e;
+  }
+  return { costSqueeze, gauge, validateFeed, validateTenders };
 });

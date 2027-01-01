@@ -100,3 +100,33 @@ On claude.ai, each person's plans and log go in their own private area (`data/us
 - To show live prices, get a partner feed or written permission from each marketplace.
 - Mark every paid ad "Paid ad". Ads never change the order of marketplaces or a price check.
 - Before selling space, set ad rules: no misleading claims, seller identity checked, a contact for complaints.
+
+## Tenders and bid offers
+
+### Purpose
+Show published tenders that fit the organization's sector and specialisms, how far each one is confirmed, and whether there is still time to prepare a bid, so that engineering, consulting and other professional firms find work they can bid for.
+
+### Parts
+| Part | File | Job |
+|---|---|---|
+| List | `economy/tenders.json` (`rei-tenders/1`) | Each tender with buyer, category, specialisms, ISIC sections, place, funder, deadline and time, confirmation level, note and links; official and press directories; "Before you bid" checklist |
+| Check | `economy/economy-core.js` `validateTenders` | Known level, category and specialisms, a real deadline date, https links, no duplicates |
+| Match | `calc-core.js` `tenderMatch` | Specialisms count twice, the ISIC section once, a wanted category once; working days left to the deadline on the work calendar; Open, Too little time to prepare, Closed |
+| Screen | Economy view, "Tenders and bid offers" | Profile (specialisms, kinds of tender, days needed to prepare), list with best match first, "Create bid task" after confirmation, one headline in Operations headlines |
+
+### Confirmation levels
+- **Official:** seen on the procuring entity's own site or the e-GP system (`egpuganda.go.ug`).
+- **Press report:** a newspaper report of an official notice.
+- **Lead:** seen only on an aggregator. Shown, but never as confirmed; the note says what to check.
+
+A bid task carries the tender's sources in its log and four open items: the official notice and bidding document, eligibility documents, key staff CVs and registration, and bid security.
+
+### Refreshing the list
+1. Each week, open the official directories in the list: e-GP bid notices (works, consultancy), New Vision and Daily Monitor tenders, UNGM, UEGCL and the other buyers you follow.
+2. Add a tender with its official link, or mark it `lead` with the aggregator link and a note. Give the deadline as printed; add the time when the notice has one.
+3. Remove tenders more than a month past their deadline, raise `checked`, run `node --test tests/*.test.cjs`, then update the artifact.
+
+### Limits found on 01/01/2027
+- The e-GP notice pages, New Vision's tender list, the World Bank notice page and UNGM's search fill in their content with JavaScript, and the Daily Monitor tenders page refused our reader. The list could not be read automatically, so tenders are added by a person from the official pages.
+- Reading or copying these sites automatically needs their permission or an official feed. Ask PPDA about a data feed for the e-GP system before automating.
+- The list gives no legal or procurement advice. The official notice and the PPDA rules decide.

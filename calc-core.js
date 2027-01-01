@@ -587,7 +587,25 @@
       statement: say(perRoomNight), foodUp, foodUpStatement: say(foodUp) };
   }
 
-  return Object.freeze({ VERSION, constructionEstimate, plannedSpend, guestNightCost, requireNumber, scoreJob, calculatePay, equityShares, taskProgress, handoff, planSummary,
+  // Tender matching: how well a published tender fits the organization's sector (ISIC section), declared specialisms
+  // and wanted categories, and whether there is still time to prepare a bid on the work calendar. The deadline is a
+  // Kampala date with an optional "HH:MM"; without a time, the end of the working day is used.
+  function tenderMatch(tender, profile, now, cal) {
+    const t = tender || {}, p = profile || {}, c = cal && cal.windows ? cal : workCalendar(cal || {});
+    const skills = (Array.isArray(t.skills) ? t.skills : []).filter((s) => (p.skills || []).includes(s));
+    const sector = Array.isArray(t.isic) && !!p.isic && t.isic.includes(p.isic);
+    const wanted = !(p.categories && p.categories.length) || p.categories.includes(t.category);
+    const fits = (skills.length > 0 || sector) && wanted;
+    const score = skills.length * 2 + (sector ? 1 : 0) + (wanted ? 1 : 0);
+    if (!validDay(t.deadline)) return { fits, score, skills, sector, wanted, known: false, status: 'Check the deadline' };
+    const hm = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(t.time || ''), closes = kampalaMs(t.deadline, hm ? +hm[1] * 60 + +hm[2] : c.end);
+    if (!(now < closes)) return { fits, score, skills, sector, wanted, known: true, closes, open: false, status: 'Closed' };
+    const hoursLeft = workingHoursBetween(now, closes, c), daysLeft = hoursLeft / dailyWorkHours(c), prep = Number(p.prepDays) > 0 ? Number(p.prepDays) : 0;
+    return { fits, score, skills, sector, wanted, known: true, closes, open: true, hoursLeft, daysLeft,
+      calendarDays: dayDiff(kampalaDay(now), t.deadline), status: daysLeft < prep ? 'Too little time to prepare' : 'Open' };
+  }
+
+  return Object.freeze({ VERSION, constructionEstimate, plannedSpend, guestNightCost, tenderMatch, requireNumber, scoreJob, calculatePay, equityShares, taskProgress, handoff, planSummary,
     skillFactor, learningExponent, learningHours, principal, workValueUnits, priceStack,
     OPERATORS, OPERATOR_TEXT, operatorStatement, standardMinutes, FM_TABLE, liftingLimit, liftingCheck,
     oldestWait, handoffFlow, WORK_ENERGY_CLASSES, STANDARD_BODY_AREA, workloadLift,

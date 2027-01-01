@@ -77,6 +77,7 @@ form.rf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}form.
 .eco-it{border-top:1px solid var(--line);padding:10px 0}.eco-it h4{margin:2px 0 4px;font-size:16px}.eco-it p{margin:0 0 4px}
 .eco-warn{color:#b3261e;font-weight:600;margin:10px 0 0}.eco-a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit}
 .eco-f label{display:flex;flex-direction:column;gap:4px;font-size:14px}.eco-f label.eco-chk{flex-direction:row;align-items:center;min-height:44px}.eco-f input,.eco-f select{min-height:44px;width:100%}.eco-f .eco-chk input{width:20px;min-height:20px}
+.eco-bid{border-top:1px solid var(--line);padding:12px 0}.eco-bid h4{margin:4px 0 2px;font-size:16px}.eco-bid.closed{opacity:.6}.eco-lv{font-weight:700}.eco-lv-official{color:light-dark(#0b6b45,#4fd6a0)}.eco-lv-lead{color:light-dark(#8a4b00,#ffb454)}#ecoBids label.eco-inl{display:inline-flex;flex-direction:row;align-items:center;gap:8px;font-size:14px;min-height:44px}#ecoPane a,[data-pane=economy] a{color:light-dark(#0645ad,#8ab4ff)}
 .eco-boq{min-width:560px}.eco-boq select{min-width:86px}.eco-boq td{padding:4px}.eco-boq button{min-height:40px}
 @media(max-width:560px){form.rf.eco-f{grid-template-columns:minmax(0,1fr)}}
 /* Board */
@@ -599,6 +600,12 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
       <form class="rf eco-f" id="ecoG" style="margin-top:10px"></form>
       <div id="ecoGOut" aria-live="polite"></div>
     </div>
+  </div>
+  <div class="card" id="ecoBids" style="margin-top:16px"><h2>Tenders and bid offers</h2>
+    <p class="note">Published tenders matched to your sector and specialisms. Each one says how far it is confirmed: <b>Official</b> (seen on the buyer's own site or the government e-procurement system), <b>Press report</b>, or <b>Lead</b> (seen only on a tender aggregator). Always bid from the official notice. The list was checked on the date shown and does not update on its own.</p>
+    <div id="ecoBidProfile" style="margin-top:10px"></div>
+    <div id="ecoBidList" aria-live="polite"></div>
+    <div id="ecoBidMore"></div>
   </div>
   <p class="note" style="margin-top:12px">General information, not financial, tax or legal advice. Rates were checked on the date shown in the rate list and do not update on their own.</p>
 </section>
@@ -2913,13 +2920,14 @@ const ECO={feed:null,rates:null,err:'',loading:false,ask:null};
 const ECO_ISIC={I:'hotel',F:'build',M:'build',H:'move',A:'farm',G:'trade',C:'trade',K:'finance',O:'public',Q:'public',P:'jobs'};
 function ecoLoad(){if(ECO.loading||ECO.feed||ECO.err)return;ECO.loading=true;
   const get=f=>fetch('economy/'+f).then(r=>{if(!r.ok)throw Error(f+' did not load');return r.json()});
-  Promise.all([get('feed.json'),get('rates.json')]).then(([F,R])=>{const bad=window.WorksurfaceEconomy?WorksurfaceEconomy.validateFeed(F):[];if(bad.length)throw Error(bad[0]);
+  Promise.all([get('feed.json'),get('rates.json'),get('tenders.json')]).then(([F,R,T])=>{const tb=WorksurfaceEconomy.validateTenders(T);if(tb.length)throw Error('tender list: '+tb[0]);ECO.tenders=T;const bad=window.WorksurfaceEconomy?WorksurfaceEconomy.validateFeed(F):[];if(bad.length)throw Error(bad[0]);
     if(!['diesel','power_commercial','water','nssf','vat','vat_from','loan','usd'].every(k=>R.rates&&R.rates[k]&&R.rates[k].value>0))throw Error('rate list is incomplete');ECO.feed=F;ECO.rates=R;ecoDefaults();renderEconomy()})
    .catch(e=>{ECO.err=e.message||'could not load';renderEconomy()}).finally(()=>{ECO.loading=false})}
 function ecoRates(){const r=ECO.rates.rates;return{diesel:r.diesel.value,power:r.power_commercial.value,water:r.water.value,nssfPct:r.nssf.value,vatPct:r.vat.value,vatFrom:r.vat_from.value,loanPct:r.loan.value,usd:r.usd.value}}
 function ecoDefaults(){const E=st.econ=st.econ||{},h=ECO.rates.industries.hotel.ex;
   if(!E.job)E.job={example:true,name:'Example: two-classroom block',start:iso(TODAY),lines:[['Cement, 50 kg bags',600,34000],['Steel bars, kg',4000,4800],['Sand, lorry trips',20,250000],['Aggregate, lorry trips',15,350000],['Concrete blocks',6000,1800],['Roofing sheets',120,45000]].map(([name,qty,price])=>({name,qty,price,cur:'UGX'})),
     workers:12,dayPay:20000,days:66,dieselPerDay:6,kwh:200,other:3000000,overheadPct:10,contingencyPct:5,escalationPct:ECO.rates.outlook.year2,months:3,marginPct:15,paymentMonths:2,vatRegistered:false,contractPrice:''};
+  if(!E.bids){const by={F:['building','roads','water'],M:['design','supervision','survey','environment'],D:['energy'],E:['water'],J:['ict'],I:['building']};E.bids={skills:by[(st.org||{}).isic]||['design','supervision'],categories:[],prepDays:5,all:false,tracked:{}}}
   if(!E.lodge)E.lodge={example:true,rooms:12,occupancyPct:60,guestsPerRoom:1.5,nights:30,staff:h.staff,pay:h.pay,kwh:h.kwh,diesel:h.diesel,water:h.water,foodPerGuest:14000,extras:5000,rent:h.rent,other:h.other,rate:110000,foodRisePct:ECO.feed.calculator.rises.food}}
 function ecoReader(){const F=ECO.feed,ok=id=>F.readers.some(r=>r.id===id),E=st.econ||{},o=st.org||{};return ok(E.reader)?E.reader:ok(ECO_ISIC[o.isic])?ECO_ISIC[o.isic]:'build'}
 const ecoSrc=a=>(a||[]).map(k=>ECO.feed.sources[k]).filter(Boolean).map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join('; ');
@@ -2937,7 +2945,7 @@ function renderEconomy(){if(!$('ecoLive'))return;if(!ECO.feed){ecoLoad();$('ecoM
    <p class="note">${r.calc?'Working: '+esc(r.calc)+'. ':''}Source: ${ecoSrc(r.src)}</p>
    <h3 style="margin:14px 0 4px">News for this line of work</h3>${items.map(i=>`<article class="eco-it"><span class="note">${esc(i.scale)}</span><h4>${esc(i.title)}</h4><p>${esc(i.body)}</p><p class="note">${i.gain?'Who gains (α): '+esc(i.gain)+'. ':''}Who pays (β): ${esc(i.pay)}. ${i.calc?'Working: '+esc(i.calc)+'. ':''}Source: ${ecoSrc(i.src)}</p></article>`).join('')||'<p class="note">No stories for this line of work in this issue.</p>'}`;
   const first=['F','M'].includes((st.org||{}).isic)||me==='build'?'ecoBuildCard':me==='hotel'||(st.org||{}).isic==='I'?'ecoGuestCard':'';if(first&&$('ecoCalcs').firstElementChild.id!==first)$('ecoCalcs').prepend($(first));
-  if(!document.activeElement||!$('ecoCalcs').contains(document.activeElement)){ecoFormB();ecoFormG()}ecoOutB();ecoOutG();renderEcoLive()}
+  if(!document.activeElement||!$('ecoCalcs').contains(document.activeElement)){ecoFormB();ecoFormG()}ecoOutB();ecoOutG();renderBids();renderEcoLive()}
 const ecoF=(path,label,v,hint='',a='')=>`<label>${esc(label)}<input type="number" inputmode="decimal" min="0" step="any" data-eco="${path}" value="${esc(v??'')}" ${a}>${hint?`<small class="note">${hint}</small>`:''}</label>`;
 function ecoFormB(){const j=st.econ.job,R=ECO.rates.rates;
   $('ecoB').innerHTML=`<label class="full">Job name<input data-eco="job.name" maxlength="80" value="${esc(j.name)}"></label><label>Start date<input type="date" data-eco="job.start" value="${esc(j.start)}"></label>${ecoF('job.days','Working days on site',j.days)}
@@ -2981,6 +2989,7 @@ function renderEcoLive(){if(!ECO.feed||!$('ecoLive'))return;const F=ECO.feed,now
   if(e.cost>0)H.push(['Construction',`${j.name}: full cost ${ugx(e.cost)}, quote ${ugx(e.price)} (${e.statement.toLowerCase()})${spent!=null&&gone>0?`; ${ugx(spent)} planned to be spent by now`:''}${e.contract?`. The agreed contract is ${e.contract.statement.toLowerCase()}`:''}.`,'Construction cost calculator']);
   const g=ecoLodge(),L=st.econ.lodge;if(g.perRoomNight!=null)H.push(['Hotel',`A guest night costs ${ugx(g.perGuest)} and an occupied room ${ugx(g.perRoomNight)}. The rate of ${ugx(L.rate)} is ${g.statement.toLowerCase()}${g.breakEvenOccupancy!=null?`; break-even occupancy is ${Math.ceil(g.breakEvenOccupancy)}%`:''}.`,'Guest cost calculator']);
   if(me==='hotel'||(st.org||{}).isic==='I')H.splice(open.length?1:0,0,H.splice(H.findIndex(x=>x[0]==='Hotel'),1)[0]);
+  if(ECO.tenders&&st.econ.bids){const R=bidRows().filter(r=>r.m.fits&&r.m.open),n=R.filter(r=>r.m.status==='Open'),lead=R.filter(r=>r.t.level==='lead').length;if(R.length){const nx=R.slice().sort((a,b)=>a.m.closes-b.m.closes)[0];H.splice(1,0,['Tenders',`${R.length} open tender${R.length>1?'s':''} match your work${n.length<R.length?`, ${R.length-n.length} with too little time to prepare`:''}. The next closes ${fd(nx.t.deadline)}: “${nx.t.title}”.${lead?` ${lead} ${lead>1?'are leads':'is a lead'} from an aggregator: confirm on the official notice.`:''}`,'Tender list checked '+ECO.tenders.checked])}}
   F.gauges.forEach(x=>{const q=WorksurfaceEconomy.gauge(x);H.push(['Economy',`${x.name}: ${q.text.toLowerCase()}. ${x.measured.toLocaleString('en-GB')} against ${x.allowed.toLocaleString('en-GB')} ${x.unit} (${x.against}).`,ecoSrc(x.src),true])});
   F.items.filter(i=>i.for.includes(me)).slice(0,3).forEach(i=>H.push([i.scale,i.title+'.',ecoSrc(i.src),true]));
   $('ecoLive').innerHTML=H.filter(Boolean).map(([k,t,s,html])=>`<li><span class="note">${esc(k)}</span> ${esc(t)} <small class="note">${html?s:esc(s)}</small></li>`).join('')}
@@ -3003,6 +3012,38 @@ $('ecoYou').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   else if(b.dataset.ecoOk){const d=r.do[+b.dataset.ecoOk],src=r.src.map(k=>F.sources[k][0]).join('; ');
     const t={id:Date.now(),name:d.length>80?d.slice(0,79)+'…':d,owner:'',status:'Not started',stage:0,start:iso(TODAY),due:off(7),done:0,target:1,cost:0,value:0,missing:[]};
     st.tasks.push(t);logL(t,`Task added from the economic bulletin, issue ${F.issue} (${r.name}): ${d} Source: ${src}`);notify(`Task added: ${t.name}`,'status');ECO.ask=null;save();renderGrid();renderEconomy()}});
+
+/* Tenders and bid offers: matched with calc-core.js tenderMatch on the one clock and the work calendar. */
+const BID_LEVEL={official:'Official',press:'Press report',lead:'Lead: confirm first'};
+function bidRows(){const T=ECO.tenders,b=st.econ.bids,now=CLK.now(),cal=calNow(),o=st.org||{},prof={isic:o.isic||'M',skills:b.skills,categories:b.categories,prepDays:b.prepDays};
+  return T.tenders.map(t=>({t,m:WC.tenderMatch(t,prof,now,cal)})).sort((x,y)=>(y.m.open===true)-(x.m.open===true)||(y.m.fits-x.m.fits)||(y.m.score-x.m.score)||String(x.t.deadline).localeCompare(y.t.deadline))}
+function renderBids(){if(!ECO.tenders||!$('ecoBidList'))return;const T=ECO.tenders,b=st.econ.bids,tog=(k,v,l)=>`<button type="button" data-bid-${k}="${esc(v)}" aria-pressed="${(k==='skill'?b.skills:b.categories).includes(v)}" class="${(k==='skill'?b.skills:b.categories).includes(v)?'on':''}">${esc(l)}</button>`;
+  if(!document.activeElement||!$('ecoBidProfile').contains(document.activeElement))$('ecoBidProfile').innerHTML=`<p class="note" style="margin:0 0 4px">Your specialisms</p><div class="tools" role="group" aria-label="Your specialisms">${Object.entries(T.skills).map(([k,l])=>tog('skill',k,l)).join('')}</div>
+   <p class="note" style="margin:0 0 4px">Kinds of tender (none chosen: all)</p><div class="tools" role="group" aria-label="Kinds of tender">${Object.entries(T.categories).map(([k,l])=>tog('cat',k,l)).join('')}</div>
+   <div class="tools" style="align-items:center"><label class="eco-inl">Working days you need to prepare a bid <input type="number" min="0" step="1" inputmode="numeric" id="bidPrep" value="${esc(b.prepDays)}" style="width:5em;min-height:44px"></label><label class="eco-inl"><input type="checkbox" id="bidAll" ${b.all?'checked':''} style="width:20px;height:20px"> Show tenders outside my work</label></div>`;
+  const R=bidRows(),show=R.filter(r=>b.all||r.m.fits),hid=R.length-show.length;
+  $('ecoBidList').innerHTML=(show.map(({t,m})=>{const when=m.known?`Closes ${fd(t.deadline)}${t.time?' at '+t.time:''} Kampala time`:'Deadline not clear';
+    const left=!m.known?'':!m.open?'Closed':`${(Math.floor(m.daysLeft*10)/10).toLocaleString('en-GB')} working days left`;
+    const why=[...m.skills.map(k=>T.skills[k].toLowerCase()),m.sector?'your sector':''].filter(Boolean);
+    return `<article class="eco-bid${m.open?'':' closed'}" data-bid="${esc(t.id)}"><p class="note" style="margin:0"><b class="eco-lv eco-lv-${esc(t.level)}">${esc(BID_LEVEL[t.level])}</b> · ${esc(T.categories[t.category])}${t.place?' · '+esc(t.place):''}${t.funder?' · '+esc(t.funder):''}</p>
+     <h4>${esc(t.title)}</h4><p style="margin:0">${esc(t.entity)}</p>
+     <p style="margin:6px 0 0"><b>${esc(m.status==='Open'?when:m.status)}</b>${m.status!=='Open'&&m.known&&m.open?' · '+esc(when):''}${left&&m.open?' · '+esc(left):''}</p>
+     <p class="note" style="margin:4px 0 0">${why.length?'Matches: '+esc(why.join(', '))+'. ':'Outside your chosen specialisms. '}${esc(t.note)}</p>
+     <p class="note" style="margin:4px 0 0">${t.links.map(l=>`<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join(' · ')}</p>
+     ${!m.open?'':b.tracked[t.id]?'<p class="note" style="margin:6px 0 0">A bid task is on your task list.</p>':ECO.ask==='bid:'+t.id?`<div class="tools" style="margin:8px 0 0"><button type="button" class="pri" data-bid-ok="${esc(t.id)}">Add a bid task due ${fd(t.deadline)}</button><button type="button" data-bid-no>Cancel</button></div>`:`<div class="tools" style="margin:8px 0 0"><button type="button" data-bid-ask="${esc(t.id)}">Create bid task</button></div>`}</article>`}).join('')||'<p class="note" style="margin-top:12px">No tenders in this list match your specialisms. Tick “Show tenders outside my work”, or search the official sources below.</p>')+(hid?`<p class="note" style="margin-top:8px">${hid} more outside your work are hidden.</p>`:'');
+  $('ecoBidMore').innerHTML=`<h3 style="margin:16px 0 4px">Before you bid</h3><ol class="eco-do">${T.before_you_bid.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+   <h3 style="margin:14px 0 4px">Where to find more</h3><ul class="eco-do">${T.directories.map(d=>`<li><a href="${esc(d[1])}" target="_blank" rel="noopener">${esc(d[0])}</a> <span class="note">(${esc(d[2])})</span></li>`).join('')}</ul>
+   <p class="note">List checked ${esc(T.checked)}. Deadlines are as published; a buyer can extend or cancel a tender, so the official notice decides.</p>`}
+$('ecoBids').addEventListener('click',e=>{const x=e.target.closest('button');if(!x||!st.econ)return;const b=st.econ.bids,T=ECO.tenders;
+  if(x.dataset.bidSkill!==undefined){const k=x.dataset.bidSkill;b.skills=b.skills.includes(k)?b.skills.filter(y=>y!==k):[...b.skills,k];save();$('ecoBidProfile').innerHTML='';renderBids();renderEcoLive();$('ecoBidProfile').querySelector(`[data-bid-skill="${k}"]`).focus()}
+  else if(x.dataset.bidCat!==undefined){const k=x.dataset.bidCat;b.categories=b.categories.includes(k)?b.categories.filter(y=>y!==k):[...b.categories,k];save();$('ecoBidProfile').innerHTML='';renderBids();renderEcoLive();$('ecoBidProfile').querySelector(`[data-bid-cat="${k}"]`).focus()}
+  else if(x.dataset.bidAsk){ECO.ask='bid:'+x.dataset.bidAsk;renderBids();const ok=document.querySelector('[data-bid-ok]');if(ok)ok.focus()}
+  else if(x.hasAttribute('data-bid-no')){ECO.ask=null;renderBids()}
+  else if(x.dataset.bidOk){const t=T.tenders.find(y=>y.id===x.dataset.bidOk);if(!t)return;const name='Bid: '+t.title,task={id:Date.now(),name:name.length>80?name.slice(0,79)+'…':name,owner:'',status:'Not started',stage:0,start:iso(TODAY),due:t.deadline,done:0,target:1,cost:0,value:0,
+    missing:['Official notice and bidding document','Eligibility documents: registration, trading licence, tax clearance','Key staff CVs and professional registration','Bid security, if the notice asks for one']};
+    st.tasks.push(task);b.tracked[t.id]=task.id;logL(task,`Bid task from the tender list (${BID_LEVEL[t.level]}): ${t.entity}. Closes ${fd(t.deadline)}${t.time?' at '+t.time:''}. Sources: ${t.links.map(l=>l[0]+' '+l[1]).join('; ')}`);
+    notify(`Bid task added: ${t.title}`,'status');ECO.ask=null;save();renderGrid();renderBids();renderEcoLive()}});
+$('ecoBids').addEventListener('change',e=>{if(!st.econ)return;const b=st.econ.bids;if(e.target.id==='bidAll'){b.all=e.target.checked;save();renderBids()}else if(e.target.id==='bidPrep'){b.prepDays=Math.max(0,Math.round(+e.target.value||0));save();renderBids();renderEcoLive()}});
 if(portalView&&Array.from(document.querySelectorAll('.tabs [data-tab]')).some(b=>b.dataset.tab===portalView))st.tab=portalView;
 window.WorksurfaceGux?.setup({
  context:()=>{const t=sel();return {tab:st.tab,task:t,step:t?stepOf(t):null,next:t?nextStep(t).text:''}},

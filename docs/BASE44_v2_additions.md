@@ -636,3 +636,14 @@ Add a static welcome page, searchable master index, fourteen feature guides and 
 - `calc-core.js`: `constructionEstimate` (bill of quantities, crew with NSSF, plant diesel, site power, overhead, contingency, price rise to mid-job, cost of waiting to be paid, margin, VAT; coϒ of price and of an agreed fixed price against cost), `plannedSpend`, `guestNightCost` (cost per occupied room-night and per guest, break-even rate and occupancy, monthly gain, food-price test; VAT handled above UGX 300m a year).
 - New Economy view (Value workspace): Operations headlines recalculated every minute on the one clock from the task list, both calculators and the bulletin; the briefing for the organization's line of work (from its ISIC section); "Create task" on each suggested action, after confirmation, with the sources in the task log; both calculators, the one for the organization's line of work first; "Create task with this cost and price" for a construction job.
 - Tests: `tests/economy-calculators.test.cjs` (9, hand-worked), `tests/browser-economy.cjs` (fixed clock, 400 and 1280 px), smoke and Streamlit page counts raised to 18 tabs and 21 pages.
+
+## Version 1798808011-8d16 (01/01/2027): Tenders and bid offers
+
+- Economy view: new "Tenders and bid offers" card. Tenders from `economy/tenders.json` are matched to the organization's specialisms (chosen in the card), its ISIC sector and the kinds of tender wanted, with the best match first.
+- Each tender shows how far it is confirmed: Official (buyer's own site or e-GP), Press report, or Lead (aggregator only; confirm on the official notice). Links go to the source.
+- Time left is counted in working days on the one clock and work calendar (`calc-core.js` `tenderMatch`); tenders with fewer days left than the days you need to prepare are marked "Too little time to prepare".
+- "Create bid task" asks for confirmation, then adds a task due on the closing date, with four open items and the sources in its log.
+- Operations headlines gain one line: how many open tenders match and which closes next.
+- "Before you bid" checklist and a list of official tender sources (e-GP works and consultancy, New Vision, Daily Monitor, UNGM, UEGCL).
+- First list checked 01/01/2027: 10 tenders, 1 official (UEGCL Isimba floating solar owner's engineer), 9 leads.
+- Tests: `validateTenders` in `economy/economy-core.js`; three new checks in `tests/economy-calculators.test.cjs`; `tests/browser-economy.cjs` covers the card at 400 and 1280 px.
