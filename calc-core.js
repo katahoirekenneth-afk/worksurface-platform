@@ -605,7 +605,40 @@
       calendarDays: dayDiff(kampalaDay(now), t.deadline), status: daysLeft < prep ? 'Too little time to prepare' : 'Open' };
   }
 
-  return Object.freeze({ VERSION, constructionEstimate, plannedSpend, guestNightCost, tenderMatch, requireNumber, scoreJob, calculatePay, equityShares, taskProgress, handoff, planSummary,
+  // Hours left on a task: its estimate less the hours already spent. Unknown stays unknown (null), never zero.
+  function hoursLeft(estimate, spent = 0) {
+    if (!(typeof estimate === 'number' && Number.isFinite(estimate) && estimate >= 0)) return null;
+    const s = typeof spent === 'number' && Number.isFinite(spent) && spent > 0 ? spent : 0;
+    return Math.max(0, estimate - s);
+  }
+
+  const DAY_MS = 86400000;
+  // Monday (Kampala) of the week that contains ms.
+  const weekOf = (ms) => { const d = kampalaDay(ms), w = new Date(d + 'T00:00:00Z').getUTCDay(); return new Date(Date.parse(d + 'T00:00:00Z') - ((w + 6) % 7) * DAY_MS).toISOString().slice(0, 10); };
+
+  // One weekly record for one scope (Operations state SDD section 4). tasks: [{ status, hours, missing, arrived, sample }]
+  // where hours is hours left (null when unknown), missing is a count of missing items and arrived a Kampala day or ''.
+  // Each open task counts once: held (Blocked or something missing), else active (In progress), else queued (Not started).
+  // Capacity is working hours in the week on the work calendar × people. queueAllowed starts equal to capacity.
+  function axisWeek(tasks, { week, people, cal, queueAllowed } = {}) {
+    if (!validDay(week) || new Date(week + 'T00:00:00Z').getUTCDay() !== 1) throw new Error('week must be a Monday, YYYY-MM-DD');
+    const c = cal && cal.windows ? cal : workCalendar(cal || {}), from = kampalaMs(week), to = from + 7 * DAY_MS;
+    const real = (tasks || []).filter((t) => t && !t.sample), unknown = [];
+    const r = { week, arrived: 0, queued: 0, active: 0, held: 0, tasks: real.length };
+    for (const t of real) {
+      const h = typeof t.hours === 'number' && Number.isFinite(t.hours) && t.hours >= 0 ? t.hours : null;
+      const inWeek = validDay(t.arrived) && t.arrived >= week && kampalaMs(t.arrived) < to;
+      if (h === null) { if (t.status !== 'Done' || inWeek) unknown.push(t.name || t.id || '?'); continue; }
+      if (inWeek) r.arrived += typeof t.estimate === 'number' && Number.isFinite(t.estimate) ? t.estimate : h;
+      if (t.status === 'Done') continue;
+      if (t.status === 'Blocked' || (t.missing || 0) > 0) r.held += h; else if (t.status === 'In progress') r.active += h; else r.queued += h;
+    }
+    const n = Number(people), capacity = n > 0 ? workingHoursBetween(from, to, c) * n : 0;
+    return { ...r, capacity, queueAllowed: Number(queueAllowed) > 0 ? Number(queueAllowed) : capacity,
+      complete: unknown.length === 0 && capacity > 0, unknown, reason: !(capacity > 0) ? 'No capacity: add the headcount' : unknown.length ? unknown.length + ' task' + (unknown.length > 1 ? 's have' : ' has') + ' no hours' : '' };
+  }
+
+  return Object.freeze({ VERSION, hoursLeft, weekOf, axisWeek, constructionEstimate, plannedSpend, guestNightCost, tenderMatch, requireNumber, scoreJob, calculatePay, equityShares, taskProgress, handoff, planSummary,
     skillFactor, learningExponent, learningHours, principal, workValueUnits, priceStack,
     OPERATORS, OPERATOR_TEXT, operatorStatement, standardMinutes, FM_TABLE, liftingLimit, liftingCheck,
     oldestWait, handoffFlow, WORK_ENERGY_CLASSES, STANDARD_BODY_AREA, workloadLift,

@@ -1,0 +1,12 @@
+const t=require('node:test'),A=require('node:assert/strict'),R=require('../regression-core.js');
+const wk=n=>new Date(Date.parse('2026-06-29T00:00:00Z')+n*6048e5).toISOString().slice(0,10);
+const row=(n,o)=>({scope:'T',type:'team',week:wk(n),arrived:10,queued:10,active:10,held:5,capacity:80,queueAllowed:80,...o});
+const near=(a,b,d=1e-9)=>A.ok(Math.abs(a-b)<d,a+' vs '+b);
+t('known line, known noise',()=>{const e=[1,-1,-1,1,1,-1,-1,1,1,-1,-1,1,1,-1,-1,1],f=R.fit(e.map((v,n)=>row(n,{arrived:n+1,queued:5+2*(n+1)+v})),'arrived','queued','during');
+ near(f.slope,2);near(f.intercept,5);A.equal(f.n,16)});
+t('moments shift the right way',()=>{const a=[5,9,4,8,3,9,2,7,6,1,8,4,9,3,7];const rows=a.map((v,n)=>row(n,{arrived:v,active:n?3*a[n-1]+[0,.2,.1,-.3,-.1,.3,.2,-.2][n%8]:7}));
+ const f=R.fit(rows,'arrived','active','after');near(f.slope,3,.1);A.equal(f.n,14);A.equal(f.statement,'Clear link');A.equal(R.pairs(rows,'arrived','active','before')[0].week,wk(1))});
+t('gaps are not filled',()=>{const rows=[0,1,2,4,5].map(n=>row(n));A.equal(R.pairs(rows,'arrived','active','after').length,3)});
+t('short or flat data gives no result',()=>{A.equal(R.fit([row(0),row(1)],'arrived','active','during').statement,'Not enough data');A.equal(R.fit(Array.from({length:20},(_,n)=>row(n,{active:n})),'arrived','active','during').statement,'Not enough data')});
+t('bad rows are named; people are refused',()=>{A.match(R.check([row(0,{type:'individual'})])[0],/type/);A.match(R.check([row(0,{week:'2026-06-30'})])[0],/Monday/);A.match(R.check([row(0),row(0)])[0],/repeated/);A.equal(R.check([row(0)]).length,0)});
+t('organization needs every team',()=>{const b=row(0,{scope:'U',active:7});A.equal(R.total([row(0),row(1),b],'Org').length,1);A.equal(R.total([row(0),b],'Org')[0].active,17)});

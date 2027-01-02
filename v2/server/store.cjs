@@ -1,6 +1,6 @@
 'use strict';
 const {DatabaseSync}=require('node:sqlite'),fs=require('node:fs'),path=require('node:path');
-const S=require('./security.cjs'), D=require('../../dynamics-core.js'), I=require('../../integrity-core.js'), W=require('../web/workfield.js');
+const S=require('./security.cjs'), R=require('../../regression-core.js'), D=require('../../dynamics-core.js'), I=require('../../integrity-core.js'), W=require('../web/workfield.js');
 const {id,token,sha,fail,text,choice,number,email,slug,hashPassword,verifyPassword,canonical,now}=S;
 const roles=['owner','editor','viewer'], statuses=['Not started','In progress','Blocked','Done'];
 const STAGES=['Mission/Conception','Cash flow','Communication','Systems','Legal','Product','Outcome/Perception'];
@@ -140,6 +140,22 @@ function createStore(filename){
       audit(a.orgId,a.id,'workfield.measurement-recorded',tid,m);return m;
     });
   }
+  // Operations state weekly record (USER FRAMEWORK — PROVISIONAL): owners only, append-only, organization-scoped, audited.
+  function recordAxisWeek(a,input){
+    owner(a);const r={type:choice(input.type,['task group','project','file folder','team'],'scope type'),scope:text(input.scope,'scope',120),week:safeDay(input.week)};
+    for(const f of R.FIELDS)r[f]=number(input[f],f,0,1e7,false);
+    const bad=R.check([r]);if(bad.length)throw fail(400,bad[0].replace(/^Row 1: /,''));
+    if(r.week>W.kampalaDay())throw fail(400,'That week has not started');
+    const corrects=input.correctsId?text(input.correctsId,'corrected record',64):null,reason=optional(input.reason,'reason',500);
+    if(corrects&&!reason.trim())throw fail(400,'A correction needs a reason');
+    if(corrects&&!one('SELECT id FROM axis_weeks WHERE org_id=? AND id=?',a.orgId,corrects))throw fail(404,'Record to correct not found');
+    if(!corrects&&one('SELECT id FROM axis_weeks WHERE org_id=? AND scope_type=? AND scope=? AND week=?',a.orgId,r.type,r.scope,r.week))throw fail(409,'This scope and week already has a record. Send a correction with a reason');
+    return tx(()=>{const rid=id(),complete=input.complete===false?0:1;
+      run('INSERT INTO axis_weeks VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',rid,a.orgId,r.type,r.scope,r.week,r.arrived,r.queued,r.active,r.held,r.capacity,r.queueAllowed,complete,reason,corrects,optional(input.source,'source',200)||'v2 server',a.id,now());
+      audit(a.orgId,a.id,corrects?'axis-week.corrected':'axis-week.recorded',rid,{...r,complete:!!complete,corrects,reason});return {id:rid,...r,complete:!!complete}})}
+  // Latest record for each scope and week (a correction replaces what it corrects); everyone in the organization can read.
+  function axisWeeks(a){const rows=all('SELECT * FROM axis_weeks WHERE org_id=? ORDER BY created_at',a.orgId),gone=new Set(rows.map(r=>r.corrects_id).filter(Boolean));
+    return rows.filter(r=>!gone.has(r.id)).map(r=>({id:r.id,type:r.scope_type,scope:r.scope,week:r.week,arrived:r.arrived,queued:r.queued,active:r.active,held:r.held,capacity:r.capacity,queueAllowed:r.queue_allowed,complete:!!r.complete,reason:r.reason,correctsId:r.corrects_id}))}
   function addProject(a,input){editor(a);const name=text(input.name,'project',120),objective=text(input.objective,'objective',1000),tid=team(a,input.teamId||null),pid=id();
     return tx(()=>{run('INSERT INTO projects VALUES (?,?,?,?,?,?)',pid,a.orgId,name,objective,tid,now());audit(a.orgId,a.id,'project.created',pid,{name,objective,teamId:tid});return {id:pid}})}
   function addTask(a,input){
@@ -193,7 +209,7 @@ function createStore(filename){
     });
   }
   function auditView(a){return {check:verifyAudit(a.orgId),records:all('SELECT seq,ts,actor,action,entity,prev,hash FROM audit WHERE org_id=? ORDER BY seq DESC LIMIT 100',a.orgId)}}
-  return {db,provision,login,authenticate,logout,overview,invite,accept,memberStatus,addTeam,addDepartment,assignDepartment,recordField,addProject,addTask,patchTask,record,addEvidence,details,analytics,decide,auditView,
+  return {db,provision,login,authenticate,logout,overview,invite,accept,memberStatus,addTeam,addDepartment,assignDepartment,recordField,recordAxisWeek,axisWeeks,addProject,addTask,patchTask,record,addEvidence,details,analytics,decide,auditView,
     assistantAudit:(a,tid,provider)=>tx(()=>audit(a.orgId,a.id,'assistant.request',tid,{provider})),close:()=>db.close()};
 }
 module.exports={createStore,STAGES,ledger};

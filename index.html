@@ -78,7 +78,8 @@ form.rf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}form.
 .eco-warn{color:#b3261e;font-weight:600;margin:10px 0 0}.eco-a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit}
 .eco-f label{display:flex;flex-direction:column;gap:4px;font-size:14px}.eco-f label.eco-chk{flex-direction:row;align-items:center;min-height:44px}.eco-f input,.eco-f select{min-height:44px;width:100%}.eco-f .eco-chk input{width:20px;min-height:20px}
 .eco-bid{border-top:1px solid var(--line);padding:12px 0}.eco-bid h4{margin:4px 0 2px;font-size:16px}.eco-bid.closed{opacity:.6}.eco-lv{font-weight:700}.eco-lv-official{color:light-dark(#0b6b45,#4fd6a0)}.eco-lv-lead{color:light-dark(#8a4b00,#ffb454)}#ecoBids label.eco-inl{display:inline-flex;flex-direction:row;align-items:center;gap:8px;font-size:14px;min-height:44px}#ecoPane a,[data-pane=economy] a{color:light-dark(#0645ad,#8ab4ff)}
-.eco-boq{min-width:560px}.eco-boq select{min-width:86px}.eco-boq td{padding:4px}.eco-boq button{min-height:40px}
+.eco-boq{min-width:560px}
+.ops-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}.ops-grid button{text-align:left;font-size:13px;line-height:1.3;min-height:44px}.ops-grid button.on{outline:2px solid currentColor}.ops-ax{font-family:ui-monospace,monospace}.ops-bar{display:grid;grid-template-columns:6.5em 1fr auto;gap:8px;align-items:center;font-size:14px}.ops-bar>span:last-child{white-space:nowrap}.ops-bar i{display:block;height:10px;border-radius:5px;background:var(--line)}.ops-bar i b{display:block;height:100%;border-radius:5px;background:currentColor;opacity:.7}.ops-opt{border-top:1px solid var(--line);padding:8px 0}.eco-boq select{min-width:86px}.eco-boq td{padding:4px}.eco-boq button{min-height:40px}
 @media(max-width:560px){form.rf.eco-f{grid-template-columns:minmax(0,1fr)}}
 /* Board */
 .bd{display:grid;grid-template-columns:repeat(4,minmax(200px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
@@ -769,12 +770,27 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
   <div class="card" style="margin-top:16px"><h2>Operations plan</h2><div id="obPlan" style="display:grid;gap:10px"></div></div>
 </section>
 <section class="band sbx" data-pane="switch" hidden>
-  <div class="card"><h2>Switchboard</h2>
+  <div class="card"><h2>Value chain</h2>
     <p class="note">Each task is checked against the active inequality, using its own record: i is input committed (cost), Σ output earned (value × progress), j throughput per day since start, and k spare days before the due date at that pace. Each measure is scaled to the largest task, so the units can differ. A link lights when it holds; the first measure weighs 4, then 3, 2, 1.</p>
     <div class="tools" id="sbModes" role="group" aria-label="Inequality" style="margin-top:10px"><button data-sbm="prod">Production · i &gt; Σ &gt; j &gt; k</button><button data-sbm="cap">Capacity density · j &gt; k &gt; i &gt; Σ</button><button data-sbm="custom">Custom order</button><button id="sbTurn">Turn 180°</button></div>
     <div class="sbc" id="sbChain" aria-live="polite"></div>
     <div class="tools" id="sbCus" hidden style="margin-top:10px"></div>
     <div class="scroll" style="margin-top:12px"><table class="vt" id="sbRank"></table></div>
+  </div>
+  <div class="card" id="opsCard" style="margin-top:16px"><h2>Operations state</h2>
+    <p class="note"><b>USER FRAMEWORK — PROVISIONAL.</b> Four readings from this week's working hours: <b>iθ input</b> (hours that arrived ÷ capacity), <b>∑ buffer</b> (hours queued ÷ allowed queue), <b>jσ load</b> (hours in progress ÷ capacity) and <b>kλ limit</b> (hours held ÷ all open hours). Their order, highest first, is one of 24 states. This is a different measurement from the Value chain above: there k is spare days, here kλ is held work. Results are diagnostic and never change a task.</p>
+    <div class="tools" id="opsScopes" role="group" aria-label="Scope" style="margin-top:10px"></div>
+    <div id="opsNow" aria-live="polite"></div>
+    <h3 style="margin-top:16px">Weekly record</h3>
+    <p class="note">One record per team at the close of each work week (Sunday midnight, Kampala time), taken when this page is open within a day of the close. A missed week stays missing; it is never rebuilt from today's tasks.</p>
+    <div id="opsWeeks"></div>
+    <h3 style="margin-top:16px">Regression</h3>
+    <div class="tools" style="align-items:center"><label class="eco-inl">x, what people set <select id="opsX"><option value="arrived">Input (hours arrived)</option><option value="held">Limit (hours held)</option></select></label><label class="eco-inl">y, what responds <select id="opsY"><option value="active">Load (hours in progress)</option><option value="queued">Buffer (hours queued)</option></select></label><label class="eco-inl">z, moment <select id="opsZ"><option value="after">After (y a week later)</option><option value="during">During (same week)</option><option value="before">Before (y a week earlier, a check)</option></select></label></div>
+    <div id="opsReg" aria-live="polite"></div>
+    <h3 style="margin-top:16px">24-state console</h3>
+    <p class="note">Sample mode only. Clicking a state loads sample readings; nothing here touches your tasks or the weekly record.</p>
+    <div class="ops-grid" id="opsGrid" role="group" aria-label="The 24 states"></div>
+    <div id="opsSim" aria-live="polite"></div>
   </div>
   <div class="ed" style="margin-top:16px">
     <div class="card"><h2>Live dial: timer and network</h2>
@@ -950,6 +966,10 @@ ol.plan{margin:10px 0 0;padding-left:22px}ol.plan li{padding:6px 0;border-bottom
 <script src="integrity-core.js"></script>
 <script src="framework-contract.js"></script>
 <script src="dynamics-core.js"></script>
+<script src="axis-core.js"></script>
+<script src="regression-core.js"></script>
+<script src="org-report-core.js"></script>
+<script src="linkage-core.js"></script>
 <script src="v2/web/workfield.js"></script>
 <script src="gux-legacy.js"></script>
 <script>
@@ -979,9 +999,9 @@ const SAMPLE=[
 const KEY='wsplat-v1';
 let st={reviews:null,tasks:SAMPLE.map((t,i)=>({...t,id:i+1,sample:true})),next:7,sel:1,tab:'tasks',norms:{region:'UG',tone:'plain',max:20,owner:true},notes:[],seen:{},doc:'',tpl:'status',kb:'desk',kstat:{},sort:null,ledger:[],cat:[],catN:1,lmetric:'xi',libF:'all'};
 try{let s=JSON.parse(localStorage.getItem(KEY));if(!s){const d=JSON.parse(localStorage.getItem('wsdesk-v1'));if(d&&Array.isArray(d.tasks))s=d}if(s&&Array.isArray(s.tasks))st={...st,...s}}catch(e){}
-st.tasks.forEach(t=>{if(!Number.isInteger(t.stage)||t.stage<0||t.stage>6)t.stage=0;if(!Array.isArray(t.missing))t.missing=[];if(t.sample===undefined&&Number.isInteger(t.id)&&t.id>=1&&t.id<=SAMPLE.length&&t.name===SAMPLE[t.id-1].name&&!t.ops)t.sample=true});if(!Array.isArray(st.ledger))st.ledger=[];if(!Array.isArray(st.cat))st.cat=[];
+st.tasks.forEach(t=>{if(t.arrived===undefined)t.arrived='';if(!Number.isInteger(t.stage)||t.stage<0||t.stage>6)t.stage=0;if(!Array.isArray(t.missing))t.missing=[];if(t.sample===undefined&&Number.isInteger(t.id)&&t.id>=1&&t.id<=SAMPLE.length&&t.name===SAMPLE[t.id-1].name&&!t.ops)t.sample=true});if(!Array.isArray(st.ledger))st.ledger=[];if(!Array.isArray(st.cat))st.cat=[];
 if(!Array.isArray(st.reviews)){const tt=st.tasks;st.reviews=[{task:(tt[2]||{}).name||'',taskId:(tt[2]||{}).id,date:off(-7),rating:4,by:'Accounts',good:'Invoices arrived on time.',change:'Batch smaller suppliers together.',err:-1},{task:(tt[1]||{}).name||'',taskId:(tt[1]||{}).id,date:off(-4),rating:2,by:'Dispatch',good:'Riders logged trips daily.',change:'Allow time for missing statements.',err:4},{task:(tt[0]||{}).name||'',taskId:(tt[0]||{}).id,date:off(-2),rating:3,by:'Stores lead',good:'Count sheets were ready.',change:'Start the cold room earlier in the day.',err:1}]}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}push()};
+const save=()=>{let n;try{n=CLK.now()}catch(e){n=Date.now()}st.tasks.forEach(t=>{if(t.arrived===undefined)t.arrived=WC.kampalaDay(n)});try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}push()};
 const N=()=>st.norms,fd=s=>{const d=parse(s);if(!d)return'';return N().region==='UG'?`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`:iso(d)};
 const ugx=n=>'UGX '+Math.round(+n||0).toLocaleString('en-GB'),pct=x=>Math.round(x*100)+'%';
 const sel=()=>st.tasks.find(t=>t.id===st.sel)||st.tasks[0];
@@ -1168,7 +1188,7 @@ const human=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toF
 function render(){clockWatch();if(st.tab==='keys')st.tab='editor';trackHist();{const o=st.org,el=$('orgTag');el.hidden=!(o&&o.name);if(o&&o.name)el.textContent=o.name+(o.isic?' · ISIC '+o.isic:'')+(o.district?' · '+o.district:'')}document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==st.tab);document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab===st.tab);b.setAttribute('aria-selected',b.dataset.tab===st.tab)});
   $('nRegion').value=N().region;$('nTone').value=N().tone;$('nMax').value=N().max;$('nOwner').checked=!!N().owner;
   scan();renderNext();if(st.tab==='tasks'&&!$('grid').contains(document.activeElement))renderGrid();if(st.tab==='editor'){renderEditor();renderKb()}if(st.tab==='sphere')renderSphere();
-  if(st.tab==='board')renderBoard();if(st.tab==='orbit')renderOrbit();if(st.tab==='ladder')drawLadder();if(st.tab==='library')renderLib();if(st.tab==='measure')renderMeasure();if(st.tab==='calendar')renderCalendar();if(st.tab==='economy')renderEconomy();if(st.tab==='value')renderValue();if(st.tab==='plan')renderPlan();if(st.tab==='std')renderStd();if(st.tab==='dynamics')renderDynamics();if(st.tab==='switch')renderSB();if(st.tab==='start')renderStart();
+  if(st.tab==='board')renderBoard();if(st.tab==='orbit')renderOrbit();if(st.tab==='ladder')drawLadder();if(st.tab==='library')renderLib();if(st.tab==='measure')renderMeasure();if(st.tab==='calendar')renderCalendar();if(st.tab==='economy')renderEconomy();if(st.tab==='value')renderValue();if(st.tab==='plan')renderPlan();if(st.tab==='std')renderStd();if(st.tab==='dynamics')renderDynamics();if(st.tab==='switch'){renderSB();renderOps()}if(st.tab==='start')renderStart();
   $('gloss').innerHTML='<thead><tr><th>Maths term</th><th>Say instead</th><th>What it tells you</th></tr></thead><tbody>'+GLOSS.map(g=>`<tr><td class="mono">${esc(g[0])}</td><td><b>${esc(g[1])}</b></td><td>${esc(g[2])}</td></tr>`).join('')+'</tbody>';
   renderNotes();window.WorksurfaceGux?.update();save()}
 // ---------- Sphere tab ----------
@@ -1920,7 +1940,7 @@ function clockTick(){const now=CLK.now(),cal=calNow(),w=WC.workState(now,cal);
   $('clkChip').textContent=`${kFmt(now,{weekday:'short',day:'2-digit',month:'2-digit'})} ${kTime(now)} · ${w.state==='working'?dur(w.leftToday)+' of work left':w.state==='holiday'?w.holiday:w.state}`;
   if(st.tab==='calendar'&&$('ckNow'))$('ckNow').textContent=kFmt(now,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
   const day=WC.kampalaDay(now);if(day!==ckLastDay){ckLastDay=day;TODAY=new Date();TODAY.setHours(0,0,0,0);render();return}
-  if(now-(clockTick.last||0)>=60000){clockTick.last=now;const n0=st.notes.length;try{autoTick(now)}catch(e){}if(st.notes.length!==n0){renderNotes();save()}if(st.tab==='calendar')renderCalendar();if(st.tab==='measure'){renderTw();renderCo()}if(st.tab==='economy')renderEcoLive();renderTheatre()}}
+  if(now-(clockTick.last||0)>=60000){clockTick.last=now;const n0=st.notes.length;try{autoTick(now)}catch(e){}if(st.notes.length!==n0){renderNotes();save()}if(st.tab==='calendar')renderCalendar();if(st.tab==='measure'){renderTw();renderCo()}if(st.tab==='economy')renderEcoLive();try{opsRecord(now)}catch(e){}if(st.tab==='switch')renderOps();renderTheatre()}}
 setInterval(clockTick,1000);
 $('clkChip').addEventListener('click',()=>{st.tab='calendar';render();window.WorksurfaceGux?.update()});
 
@@ -1967,7 +1987,7 @@ function taskTime(t,now=CLK.now(),cal=calNow()){
   return{el,cd,spentH,leftH,ppl,est,done}}
 // The schedule: open work on the work calendar, one task at a time per owner, earliest deadline first. Worked out once a minute or on any change.
 let SCM={k:'',v:null};
-function leftHours(t){try{return Math.max(0,wvCalc(t,+t.target||0).H-wvCalc(t,Math.min(+t.done||0,+t.target||0)).H)}catch(e){return null}}
+function leftHours(t){try{return WC.hoursLeft(wvCalc(t,+t.target||0).H,wvCalc(t,Math.min(+t.done||0,+t.target||0)).H)}catch(e){return null}}
 function schedNow(now=CLK.now(),cal=calNow()){const items=st.tasks.filter(t=>t.status!=='Done').map(t=>({id:t.id,owner:String(t.owner||'No owner'),hours:leftHours(t)||0,people:+(t.co||{}).ppl>0?+(t.co||{}).ppl:1,startDay:t.start,dueDay:t.due}));
   const k=Math.floor(now/6e4)+'|'+JSON.stringify(items)+'|'+JSON.stringify(st.cal||{});if(SCM.k===k)return SCM.v;
   let v;try{const S=WC.scheduleWork(items,{now,cal});v={...S,byId:Object.fromEntries(S.items.map(x=>[x.id,x])),err:''}}catch(e){v={blocks:[],items:[],owners:{},byId:{},err:e.message}}
@@ -2126,6 +2146,7 @@ function reportRows(t,now,cal){const T=taskTime(t,now,cal),out=[],st2=[];
   out.push(['Deadline',T.cd.valid?`${fd(t.due)} ${hhmm(cal.end)} · `+(T.done?'done':T.cd.overdue?`overdue by ${dur(-T.cd.workingHours)} of working time`:`${T.cd.calendarDays} day${T.cd.calendarDays===1?'':'s'}, ${T.cd.workdays} work day${T.cd.workdays===1?'':'s'}, ${dur(T.cd.workingHours)} of working time left`):'no due date']);
   out.push(['Time spent',T.spentH?`${dur(T.spentH)} on the timer in ${(t.sess||[]).length} session${(t.sess||[]).length===1?'':'s'}`:'nothing timed yet']);
   out.push(['Estimate',T.done?'finished'+(t.clk&&t.clk.finished?` ${kDate(t.clk.finished)} ${kTime(t.clk.finished)}`:''):T.est&&T.est.valid?`${dur(T.leftH)} of standard work left${T.ppl>1?` shared by ${T.ppl} people`:''}: finish ${kDate(T.est.finish)} ${kTime(T.est.finish)}. ${dl}.`:'set the work in Measure to estimate']);
+  try{const ol=opsTeamLine(t);if(ol)out.push(['Operations state',ol])}catch(e){}
   out.push(['Work value',`${nf(E.wvu,1)} of ${nf(R.wvu,1)} WVU earned (planned ${dur(R.H)} of standard work)`]);
   const k=t.clk||{},last=[['reported',k.reported],['delegated',k.delegated],['finished',k.finished]].filter(x=>x[1]).sort((a,b)=>b[1]-a[1])[0];
   if(last)out.push(['Last change',`${last[0]} ${kDate(last[1])} ${kTime(last[1])}`]);
@@ -2991,6 +3012,7 @@ function renderEcoLive(){if(!ECO.feed||!$('ecoLive'))return;const F=ECO.feed,now
   if(me==='hotel'||(st.org||{}).isic==='I')H.splice(open.length?1:0,0,H.splice(H.findIndex(x=>x[0]==='Hotel'),1)[0]);
   if(ECO.tenders&&st.econ.bids){const R=bidRows().filter(r=>r.m.fits&&r.m.open),n=R.filter(r=>r.m.status==='Open'),lead=R.filter(r=>r.t.level==='lead').length;if(R.length){const nx=R.slice().sort((a,b)=>a.m.closes-b.m.closes)[0];H.splice(1,0,['Tenders',`${R.length} open tender${R.length>1?'s':''} match your work${n.length<R.length?`, ${R.length-n.length} with too little time to prepare`:''}. The next closes ${fd(nx.t.deadline)}: “${nx.t.title}”.${lead?` ${lead} ${lead>1?'are leads':'is a lead'} from an aggregator: confirm on the official notice.`:''}`,'Tender list checked '+ECO.tenders.checked])}}
   F.gauges.forEach(x=>{const q=WorksurfaceEconomy.gauge(x);H.push(['Economy',`${x.name}: ${q.text.toLowerCase()}. ${x.measured.toLocaleString('en-GB')} against ${x.allowed.toLocaleString('en-GB')} ${x.unit} (${x.against}).`,ecoSrc(x.src),true])});
+  try{const oh=opsHeadline(now);if(oh)H.splice(1,0,oh)}catch(e){}
   F.items.filter(i=>i.for.includes(me)).slice(0,3).forEach(i=>H.push([i.scale,i.title+'.',ecoSrc(i.src),true]));
   $('ecoLive').innerHTML=H.filter(Boolean).map(([k,t,s,html])=>`<li><span class="note">${esc(k)}</span> ${esc(t)} <small class="note">${html?s:esc(s)}</small></li>`).join('')}
 function ecoSet(path,v){const ks=path.split('.');let o=st.econ;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v;st.econ[ks[0]].example=false}
@@ -3044,6 +3066,92 @@ $('ecoBids').addEventListener('click',e=>{const x=e.target.closest('button');if(
     st.tasks.push(task);b.tracked[t.id]=task.id;logL(task,`Bid task from the tender list (${BID_LEVEL[t.level]}): ${t.entity}. Closes ${fd(t.deadline)}${t.time?' at '+t.time:''}. Sources: ${t.links.map(l=>l[0]+' '+l[1]).join('; ')}`);
     notify(`Bid task added: ${t.title}`,'status');ECO.ask=null;save();renderGrid();renderBids();renderEcoLive()}});
 $('ecoBids').addEventListener('change',e=>{if(!st.econ)return;const b=st.econ.bids;if(e.target.id==='bidAll'){b.all=e.target.checked;save();renderBids()}else if(e.target.id==='bidPrep'){b.prepDays=Math.max(0,Math.round(+e.target.value||0));save();renderBids();renderEcoLive()}});
+/* ---------- Operations state (USER FRAMEWORK — PROVISIONAL): axis-core.js, regression-core.js, org-report-core.js ----------
+   Hours come from leftHours (calc-core hoursLeft) and capacity from the work calendar; weekly records from calc-core axisWeek. */
+const AXS=window.WorksurfaceAxis,REGS=window.WorksurfaceRegression,ORGR=window.WorksurfaceOrgReport;
+const OPX={scope:'org',sim:null,pending:null,log:[],target:''};
+const OPS_SYM={i:'iθ',S:'∑',j:'jσ',k:'kλ'},OPS_KEY={axis_input:'iθ input',axis_buffer:'∑ buffer',axis_load:'jσ load',axis_limit:'kλ limit'};
+const opsOrder=o=>[...o].map(a=>OPS_SYM[a]).join(' > ');
+const opsName=st0=>`#${st0.id} ${st0.name}`;
+const opsOrgName=()=>(st.org&&st.org.name)||'Organization';
+function opsTaskItems(list){return list.map(t=>{let est=null;try{est=wvCalc(t,+t.target||0).H}catch(e){}return{name:t.name,id:t.id,status:t.status,hours:leftHours(t),estimate:Number.isFinite(est)?est:null,missing:(t.missing||[]).length,arrived:t.arrived||'',sample:!!(t.sample||t.obsSample)}})}
+function opsTeams(){if(!obHasTeams())return[];const real=st.tasks.filter(t=>!t.sample&&!t.obsSample);return st.org.teams.filter(m=>m&&m.name).map(m=>({scope:String(m.name),people:+m.n||0,tasks:real.filter(t=>obTeamOf(t)===m.name)}))}
+// This week's readings so far, for each team, from live tasks.
+function opsLive(now=CLK.now()){const week=WC.weekOf(now),cal=calNow();return opsTeams().map(s=>({...WC.axisWeek(opsTaskItems(s.tasks),{week,people:s.people,cal}),scope:s.scope,type:'team'}))}
+// Saved records (append-only). Only complete ones go into states and regression.
+const opsRows=()=>(st.axisWeeks||[]).filter(r=>r.complete).map(r=>({scope:r.scope,type:r.type,week:r.week,arrived:r.arrived,queued:r.queued,active:r.active,held:r.held,capacity:r.capacity,queueAllowed:r.queueAllowed}));
+// At the first minute tick after a week closes (Sunday midnight, Kampala), within one day, save one record per team.
+function opsRecord(now=CLK.now()){const T=opsTeams();if(!T.length)return;const wk=ORGR.lastClosedWeek(now),closes=WC.kampalaMs(wk)+7*864e5;
+  if(now<closes||now-closes>864e5)return;st.axisWeeks=st.axisWeeks||[];if(st.axisWeeks.some(r=>r.week===wk))return;
+  const cal=calNow(),at=new Date(now).toISOString();
+  T.forEach(s=>{const r=WC.axisWeek(opsTaskItems(s.tasks),{week:wk,people:s.people,cal});st.axisWeeks.push({type:'team',scope:s.scope,week:wk,arrived:r.arrived,queued:r.queued,active:r.active,held:r.held,capacity:r.capacity,queueAllowed:r.queueAllowed,complete:r.complete,reason:r.reason,tasks:r.tasks,takenAt:at,source:'Worksurface tasks on this device'})});
+  const rep=opsOrgReport(now);autoSay('ops-week:'+wk,rep.status==='Not enough data'?`Weekly operations state for the week of ${fd(wk)}: not enough data (${rep.reason||'see the Switchboard'}).`:`Weekly operations state for the week of ${fd(wk)}: ${rep.headline}.`);save()}
+function opsOrgReport(now=CLK.now()){return ORGR.build({rows:opsRows(),name:opsOrgName(),source:{system:'Worksurface tasks on this device',record:'weekly records'},feed:ECO.feed||null,now})}
+function opsMissing(r){if(r.capacity<=0)return'capacity hours: add the team headcount in Start';if(r.unknown&&r.unknown.length)return`hours for ${r.unknown.length} task${r.unknown.length>1?'s':''} (${r.unknown.slice(0,3).map(String).join(', ')}${r.unknown.length>3?'…':''})`;return''}
+function opsReadout(m,title){
+  if(m.capacity<=0||(m.unknown&&m.unknown.length))return`<p style="margin:8px 0 0"><b>${esc(title)}: not enough data.</b> Missing: ${esc(opsMissing(m))}. No state is shown until every open task has hours.</p>`;
+  const rep=AXS.report({type:'team',id:title},m,m.week);
+  if(rep.status!=='Read')return`<p style="margin:8px 0 0"><b>${esc(title)}: not enough data.</b> ${esc(rep.missing.join(', '))}.</p>`;
+  const s0=AXS.BY[rep.order],H={axis_input:m.arrived,axis_buffer:m.queued,axis_load:m.active,axis_limit:m.held};
+  return`<p style="margin:8px 0 4px"><b>${esc(title)}: ${esc(opsName(s0))}</b> <span class="ops-ax note">${esc(opsOrder(rep.order))}</span> · ${esc(s0.meaning)}.</p>
+   <div style="display:grid;gap:4px">${Object.entries(rep.readings).map(([k,v])=>`<div class="ops-bar"><span class="ops-ax">${esc(OPS_KEY[k])}</span><i><b style="width:${Math.min(100,v*100).toFixed(0)}%"></b></i><span>${(v).toFixed(2)} · ${Math.round(H[k])} h</span></div>`).join('')}</div>
+   <p class="note" style="margin:6px 0 0">${Math.round(m.capacity)} h of capacity this week. ${rep.alarm?'<b>Check:</b> load is above buffer plus limit. This check fires in many ordinary busy weeks, so compare it with what the team lead sees before acting.':'Load is within buffer plus limit.'}</p>
+   <p class="note" style="margin:8px 0 0">Options for a lead to consider. Choosing one here changes nothing.</p>
+   ${rep.options.map(o=>`<div class="ops-opt"><b>${esc(o.name)}</b> <span class="ops-ax">${esc(OPS_KEY[o.axis].split(' ')[0])} ×${o.scalar.toFixed(2)}</span>, about ${Math.round(o.hours)} h → ${esc(opsName(AXS.BY[o.to]))}${o.approval?' · <b>needs an owner’s approval</b>':''}<br><span class="note">${esc(o.text)}.</span></div>`).join('')}`}
+function renderOps(){if(!$('opsCard')||!AXS)return;const T=opsTeams(),now=CLK.now(),live=opsLive(now);
+  if(OPX.scope!=='org'&&!T.some(t=>t.scope===OPX.scope))OPX.scope='org';
+  $('opsScopes').innerHTML=[['org',opsOrgName()+' (all teams)'],...T.map(t=>[t.scope,t.scope])].map(([k,l])=>`<button type="button" data-ops-scope="${esc(k)}" aria-pressed="${OPX.scope===k}" class="${OPX.scope===k?'on':''}">${esc(l)}</button>`).join('');
+  const real=st.tasks.filter(t=>!t.sample&&!t.obsSample),teamless=real.filter(t=>!T.some(m=>obTeamOf(t)===m.scope)).length,samples=st.tasks.length-real.length;
+  let h='';
+  if(!T.length)h=`<p style="margin:8px 0 0"><b>Not enough data.</b> No teams yet. Add teams and their headcount in Start, then give each task an owner from a team.</p>`;
+  else if(OPX.scope==='org'){const tot=REGS.total(live,opsOrgName())[0];h=tot?opsReadout({...tot,unknown:live.flatMap(r=>r.unknown)},opsOrgName()+' this week so far'):''}
+  else{const r=live.find(x=>x.scope===OPX.scope);h=opsReadout(r,OPX.scope+' this week so far')}
+  h+=`<p class="note" style="margin:6px 0 0">Source: ${real.length} task${real.length===1?'':'s'} on this device${teamless?`; ${teamless} with no team ${teamless>1?'are':'is'} left out`:''}${samples?`; ${samples} sample task${samples>1?'s are':' is'} left out`:''}. Read ${esc(kTime(now))}.</p>`;
+  $('opsNow').innerHTML=h;
+  // Weekly record and the organization report
+  const all=(st.axisWeeks||[]).filter(r=>OPX.scope==='org'||r.scope===OPX.scope),weeks=[...new Set(all.map(r=>r.week))].sort().reverse().slice(0,8);
+  let w=weeks.length?`<div class="scroll"><table class="vt"><thead><tr><th>Week of</th><th>${OPX.scope==='org'?'Team':'State'}</th><th>${OPX.scope==='org'?'State':'Taken'}</th></tr></thead><tbody>${weeks.flatMap(wk=>all.filter(r=>r.week===wk).map(r=>{const q=r.complete?REGS.states([r])[0]:null;const sx=q&&q.state?opsName(q.state)+(q.alarm?' · check':''):'Incomplete: '+(r.reason||'no state');return`<tr><td>${fd(wk)}</td>${OPX.scope==='org'?`<td>${esc(r.scope)}</td><td>${esc(sx)}</td>`:`<td>${esc(sx)}</td><td>${esc(kFmt(Date.parse(r.takenAt),{weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}))}</td>`}</tr>`})).join('')}</tbody></table></div>`:'<p class="note">No weekly record yet. The first is taken after this week closes.</p>';
+  if(OPX.scope==='org'&&weeks.length){const rep=opsOrgReport(now);w+=`<p style="margin:10px 0 4px"><b>Organization report:</b> ${esc(rep.headline)} <span class="note">(${esc(rep.status)})</span></p>`+(rep.lines.length?`<ul class="eco-do">${rep.lines.map(l=>`<li><b>${esc(l.section)}.</b> ${esc(l.text)} <small class="note">${esc(l.source.system)} · ${esc(l.source.record)} (${l.source.records}) · ${esc(fd(l.asOf))} · ${esc(l.path.join(' → '))}</small></li>`).join('')}</ul>`:`<p class="note">${esc(rep.reason||'')}</p>`)}
+  $('opsWeeks').innerHTML=w;renderOpsReg();renderOpsSim()}
+function opsRegRows(){const rows=opsRows();return OPX.scope==='org'?REGS.total(rows,opsOrgName()):rows.filter(r=>r.type==='team'&&r.scope===OPX.scope)}
+function renderOpsReg(){const f=REGS.fit(opsRegRows(),$('opsX').value,$('opsY').value,$('opsZ').value),X=REGS.X[f.x],Y=REGS.Y[f.y];
+  const body=f.statement==='Not enough data'?`Not enough data: ${f.reason}. Statements start after ${REGS.MIN} matched weeks${f.moment==='during'?'':`, which needs ${REGS.MIN+1} weeks in a row`}.`:`${f.statement}. ${f.reason}. Slope ${f.slope.toFixed(2)} h of ${Y.toLowerCase()} per hour of ${X.toLowerCase()} (range ${f.low.toFixed(2)} to ${f.high.toFixed(2)}), R² ${f.r2.toFixed(2)}, from ${f.n} weeks.`;
+  OPX.regText=`${OPX.scope==='org'?opsOrgName():OPX.scope}: ${X} against ${Y}, ${f.moment}. ${body} A link shows that two measures move together. It does not prove that one causes the other. USER FRAMEWORK — PROVISIONAL.`;
+  $('opsReg').innerHTML=`<p style="margin:8px 0 0"><b>${esc(f.statement)}.</b> ${esc(f.statement==='Not enough data'?body.replace(/^Not enough data: /,''):body.replace(f.statement+'. ',''))}</p><p class="note" style="margin:4px 0 0">A link shows that two measures move together. It does not prove that one causes the other.</p><div class="tools" style="margin-top:6px"><button type="button" id="opsCopy">Copy report</button></div>`}
+// 24-state console, sample readings only.
+function renderOpsSim(){if(!$('opsGrid').childElementCount||$('opsGrid').dataset.cur!==(OPX.sim?AXS.detect(OPX.sim.v):'')){const cur=OPX.sim?AXS.detect(OPX.sim.v):'';$('opsGrid').dataset.cur=cur;
+    $('opsGrid').innerHTML=AXS.STATES.map(x=>`<button type="button" data-ops-state="${x.order}" aria-pressed="${cur===x.order}" class="${cur===x.order?'on':''}"><b>#${x.id} ${esc(x.name)}</b><br><span class="ops-ax note">${esc(opsOrder(x.order))}</span></button>`).join('')}
+  if(!OPX.sim){$('opsSim').innerHTML='<p class="note">Pick a state to try its actions.</p>';return}
+  const v=OPX.sim.v,o=AXS.detect(v),alarm=AXS.overflow(v),acts=(alarm?[AXS.dump(v)]:[]).concat(AXS.actions(v));
+  $('opsSim').innerHTML=`<p style="margin:10px 0 4px"><b>Sample: ${esc(opsName(AXS.BY[o]))}</b> <span class="ops-ax note">${esc(opsOrder(o))}</span>${alarm?' · <b>check on</b>: load is above buffer plus limit':''}</p>
+   <p class="ops-ax note" style="margin:0">${['i','S','j','k'].map(a=>`${OPS_SYM[a]} ${v[a].toFixed(2)}`).join(' · ')}</p>
+   <div class="tools" style="margin-top:8px">${acts.map((a,n)=>`<button type="button" data-ops-act="${n}" class="${OPX.pending===n?'pri':''}">${OPX.pending===n?'Approve: ':''}${esc(a.name)} ${esc(OPS_SYM[a.axis])} ×${a.scalar.toFixed(2)} → #${AXS.BY[a.next].id}${a.approval&&OPX.pending!==n?' (approval)':''}</button>`).join('')}</div>
+   <div class="tools" style="margin-top:8px;align-items:center"><label class="eco-inl">Target <select id="opsTarget"><option value="">Choose a state</option>${AXS.STATES.map(x=>`<option value="${x.order}" ${OPX.target===x.order?'selected':''}>#${x.id} ${esc(x.name)}</option>`).join('')}</select></label><button type="button" id="opsRun">Run to target</button><button type="button" id="opsUndo" ${OPX.sim.hist.length?'':'disabled'}>Undo</button></div>
+   ${OPX.log.length?`<ol class="eco-do" style="margin-top:8px">${OPX.log.slice(-8).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}`}
+function opsApply(a,how){OPX.sim.hist.push(OPX.sim.v);OPX.sim.v=a.after;OPX.log.push(`${how}${a.name}: ${OPS_SYM[a.axis]} ×${a.scalar.toFixed(2)}, ${opsName(AXS.BY[a.from])} → ${opsName(AXS.BY[AXS.detect(a.after)])}`);OPX.pending=null}
+$('opsCard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.opsScope){OPX.scope=b.dataset.opsScope;renderOps();$('opsScopes').querySelector(`[data-ops-scope="${CSS.escape(OPX.scope)}"]`).focus()}
+  else if(b.dataset.opsState){OPX.sim={v:AXS.seed(b.dataset.opsState),hist:[]};OPX.pending=null;OPX.log=[`Loaded sample readings for ${opsName(AXS.BY[b.dataset.opsState])}.`];renderOpsSim();const f=$('opsSim').querySelector('[data-ops-act]');if(f)f.focus()}
+  else if(b.dataset.opsAct!==undefined&&OPX.sim){const v=OPX.sim.v,acts=(AXS.overflow(v)?[AXS.dump(v)]:[]).concat(AXS.actions(v)),n=+b.dataset.opsAct,a=acts[n];if(!a)return;
+    if(a.approval&&OPX.pending!==n){OPX.pending=n;renderOpsSim();$('opsSim').querySelector(`[data-ops-act="${n}"]`).focus();return}opsApply(a,a.approval?'Approved. ':'');renderOpsSim()}
+  else if(b.id==='opsUndo'&&OPX.sim&&OPX.sim.hist.length){OPX.sim.v=OPX.sim.hist.pop();OPX.pending=null;OPX.log.push('Undone.');renderOpsSim()}
+  else if(b.id==='opsRun'&&OPX.sim){const to=$('opsTarget').value;OPX.target=to;if(!to){OPX.log.push('Choose a target first.');renderOpsSim();return}
+    for(let n=0;n<8;n++){const o=AXS.detect(OPX.sim.v);if(o===to){OPX.log.push(`Reached ${opsName(AXS.BY[to])}.`);break}
+      const step=AXS.route(o,to)[0],acts=AXS.actions(OPX.sim.v),i=acts.findIndex(a=>a.key===step.key),a=acts[i];
+      if(a.approval){OPX.pending=i+(AXS.overflow(OPX.sim.v)?1:0);OPX.log.push(`Paused: ${a.name} needs an owner’s approval.`);break}opsApply(a,'Run: ')}
+    renderOpsSim()}
+  else if(b.id==='opsCopy'){navigator.clipboard?.writeText(OPX.regText).then(()=>notify('Regression report copied','status'),()=>notify('Copy failed','status'))}});
+$('opsCard').addEventListener('change',e=>{if(['opsX','opsY','opsZ'].includes(e.target.id))renderOpsReg();if(e.target.id==='opsTarget')OPX.target=e.target.value});
+// One line for a task's report card: a task has no state of its own, so show its team's (USER FRAMEWORK — PROVISIONAL).
+function opsTeamLine(t){if(!AXS||!t||t.sample||t.obsSample)return null;const team=obTeamOf(t);if(!team)return null;const r=opsLive().find(x=>x.scope===team);if(!r)return null;
+  if(r.capacity<=0||r.unknown.length)return`${team}: not enough data this week (${opsMissing(r)}). Full report in the Switchboard.`;
+  const rep=AXS.report({type:'team'},r,r.week);return rep.status==='Read'?`${team} this week so far: ${opsName(AXS.BY[rep.order])}${rep.alarm?', check on':''}. A task has no state of its own. Full report in the Switchboard.`:null}
+// One line for Operations headlines, under "Organization".
+function opsHeadline(now=CLK.now()){if(!AXS||!opsTeams().length)return null;
+  if(opsRows().length){const r=opsOrgReport(now),f=ORGR.feedItems(r)[0];return f?['Organization',`${r.headline} (${r.status}). ${f.text}`,f.source]:['Organization',`${r.headline}. ${r.reason||''}`,'Weekly records on this device']}
+  const live=opsLive(now),tot=REGS.total(live,opsOrgName())[0],unk=live.flatMap(r=>r.unknown);
+  if(!tot||unk.length||tot.capacity<=0)return['Organization',`Operations state this week: not enough data (${tot&&tot.capacity<=0?'no capacity hours':`${unk.length} task${unk.length===1?' has':'s have'} no hours`}).`,'Live tasks on this device'];
+  const rep=AXS.report({type:'organization'},tot,tot.week);return['Organization',rep.status==='Read'?`Operations state this week so far: ${opsName(AXS.BY[rep.order])}. The weekly report begins when the first week closes.`:'Operations state this week: not enough data.','Live tasks on this device · USER FRAMEWORK — PROVISIONAL']}
 if(portalView&&Array.from(document.querySelectorAll('.tabs [data-tab]')).some(b=>b.dataset.tab===portalView))st.tab=portalView;
 window.WorksurfaceGux?.setup({
  context:()=>{const t=sel();return {tab:st.tab,task:t,step:t?stepOf(t):null,next:t?nextStep(t).text:''}},

@@ -24,11 +24,16 @@ const NOTATION=Object.freeze({
   co_tau_wait:Object.freeze({symbol:'coτ',meaning:'age of oldest open task ÷ allowed age',unit:'ratio',provenance:PROVENANCE.USER_FRAMEWORK}),
   co_rho_load:Object.freeze({symbol:'coρ',meaning:'workload hours ÷ capacity hours',unit:'ratio',provenance:PROVENANCE.USER_FRAMEWORK}),
   co_upsilon_return:Object.freeze({symbol:'coϒ',meaning:'output value j_output ÷ input cost i_input',unit:'ratio',provenance:PROVENANCE.USER_FRAMEWORK}),
+  axis_input:Object.freeze({symbol:'iθ',meaning:'operations state: hours arrived in the week ÷ capacity hours',unit:'ratio',provenance:PROVENANCE.USER_FRAMEWORK}),
+  axis_buffer:Object.freeze({symbol:'∑',meaning:'operations state: hours queued ÷ allowed queue hours',unit:'ratio',provenance:PROVENANCE.USER_FRAMEWORK}),
+  axis_load:Object.freeze({symbol:'jσ',meaning:'operations state: hours in progress ÷ capacity hours',unit:'ratio',provenance:PROVENANCE.USER_FRAMEWORK}),
+  axis_limit:Object.freeze({symbol:'kλ',meaning:'operations state: hours held ÷ all open hours',unit:'ratio',provenance:PROVENANCE.USER_FRAMEWORK}),
   lifting_check:Object.freeze({symbol:'Lifting',meaning:'load ÷ NIOSH recommended weight limit',unit:'ratio',provenance:PROVENANCE.STANDARD})
 });
 const OUTPUT_POLICY=Object.freeze({
   tensor:Object.freeze({classification:'USER FRAMEWORK — PROVISIONAL',authority:'diagnostic-only',canonical:false}),
-  workfield11D:Object.freeze({classification:'USER FRAMEWORK — PROVISIONAL',authority:'diagnostic-only',canonical:false})
+  workfield11D:Object.freeze({classification:'USER FRAMEWORK — PROVISIONAL',authority:'diagnostic-only',canonical:false}),
+  operationsState:Object.freeze({classification:'USER FRAMEWORK — PROVISIONAL',authority:'diagnostic-only',canonical:false})
 });
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const nonempty=x=>typeof x==='string'&&!!x.trim();

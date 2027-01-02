@@ -114,3 +114,18 @@ test('HTTP authentication, origin, CSRF, cookies, cross-tenant ID and end-to-end
     assert.equal((await req('/logout','POST',{})).r.status,200);assert.equal((await req('/workspace')).r.status,401)
   }finally{await new Promise(r=>server.close(r));store.close()}
 });
+test('operations state weekly records: owners only, append-only, corrections keep the original, tenants apart',()=>{
+  const s=createStore(':memory:');try{
+    const A=setup(s),B=setup(s,person('other','owner@other.test')),rec={type:'team',scope:'Engineering',week:'2026-12-28',arrived:20,queued:10,active:30,held:5,capacity:80,queueAllowed:80};
+    const r=s.recordAxisWeek(A.a,rec);assert.equal(r.scope,'Engineering');
+    assert.throws(()=>s.recordAxisWeek(A.a,rec),e=>e.status===409);
+    assert.throws(()=>s.recordAxisWeek(A.a,{...rec,week:'2026-12-29'}),e=>e.status===400);
+    assert.throws(()=>s.recordAxisWeek(A.a,{...rec,type:'individual'}),e=>e.status===400);
+    assert.throws(()=>s.recordAxisWeek(A.a,{...rec,active:40,correctsId:r.id}),e=>e.status===400);
+    const c=s.recordAxisWeek(A.a,{...rec,active:40,correctsId:r.id,reason:'Timesheet arrived late'});
+    assert.deepEqual(s.axisWeeks(A.a).map(x=>[x.id,x.active]),[[c.id,40]]);assert.equal(s.axisWeeks(B.a).length,0);
+    assert.throws(()=>s.db.exec(`UPDATE axis_weeks SET active=1 WHERE id='${r.id}'`),/append only/);
+    assert.throws(()=>s.db.exec(`DELETE FROM axis_weeks`),/append only/);
+    assert.ok(s.auditView(A.a).records.some(x=>x.action==='axis-week.corrected'))
+  }finally{s.close()}
+});
