@@ -656,3 +656,15 @@ Merged by the owner (PR #13) and updated in the artifact: `index.html`, `calc-co
 - Weekly record in the browser at the week's close; v2 server table `axis_weeks` (append-only, owners only, audited).
 - Operations headlines: an "Organization" line. Task report card: the team's state.
 - Tests: `tests/axis-core`, `regression-core`, `org-report-core`, `linkage-core`, `operations-week` (unit) and `tests/browser-operations.cjs` (400 px dark, 1280 px light).
+
+## Artifact 1798881439-7c38 (02/01/2027): People on this project
+- Report card (Calendar view), new "People on this project" table under the project. It has one row per owner and a whole-project row:
+  - tasks, with how many are open;
+  - hours of standard work planned, done and left (from Measure), and time on the clock;
+  - days, and work days, since their first project task started;
+  - estimated finish, from the schedule (`schedNow`, where each owner works one task at a time across all their tasks);
+  - deadline: the latest due date of their open project tasks, with the working hours to spare or late.
+- The whole project finishes when its last owner does. The copied plain-text report includes the table.
+- Only `calc-core.js` time functions are used (`elapsedSince`, `kampalaMs`, `workingHoursBetween`); no new formula.
+- Matches the employee portal's project People view (hourly job), which uses each member's share of working time.
+- Tests: `tests/browser-calendar.cjs` checks the rows, the finish (3 h 11 m from 10:00: 14:10) and the last-owner rule, at 400 px and 1280 px.

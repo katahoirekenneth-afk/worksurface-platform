@@ -67,7 +67,7 @@ textarea#doc{width:100%;min-height:420px;font:16px/1.6 Geist,sans-serif;resize:v
 .cl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:10px}.cl span{display:inline-flex;align-items:center;gap:6px}.cl i{width:12px;height:12px;border-radius:3px;display:inline-block}
 .mt{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 10px;align-items:center;font-size:14px;margin-top:6px}
 .mbar{position:relative;height:14px;background:var(--bg);border:1px solid var(--line);border-radius:7px;overflow:hidden}.mbar i{position:absolute;inset:0 auto 0 0;background:var(--ink)}.mbar b{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--acc)}
-.rc{display:grid;grid-template-columns:minmax(8em,max-content) minmax(0,1fr);gap:4px 14px;margin:6px 0 0;font-size:15px}.rc dt{font-weight:600}.rc dd{margin:0}
+[data-rc-people] td,[data-rc-people] th{white-space:nowrap}.rc{display:grid;grid-template-columns:minmax(8em,max-content) minmax(0,1fr);gap:4px 14px;margin:6px 0 0;font-size:15px}.rc dt{font-weight:600}.rc dd{margin:0}
 .ro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.ro div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}.ro b{display:block;font:500 20px/1.2 "Geist Mono",monospace}.ro span{font-size:13px;color:var(--mute)}
 .rv{border-bottom:1px solid var(--line);padding:8px 0;font-size:15px}.rv small{color:var(--mute)}
 form.rf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}form.rf .full{grid-column:1/-1}
@@ -2164,8 +2164,32 @@ function renderReport(now=CLK.now(),cal=calNow()){const t=sel();if(!t)return;con
     ['Estimated finish',fin.length?`${kDate(Math.max(...fin))} ${kTime(Math.max(...fin))} (last task)`:'—'],['Work value',`${nf(ew,1)} of ${nf(pw,1)} WVU earned`],
     ['Needs action',Object.keys(flag).length?Object.entries(flag).sort((a,b)=>(b[0]==='Unsafe')-(a[0]==='Unsafe')).map(([k,v])=>`${k}: ${v.join(', ')}`).join(' · '):'nothing flagged']];
   const kv=rows=>rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
-  $('rcBody').innerHTML=`<p class="note" style="margin:0">As of ${esc(kDate(now))} ${kTime(now)} Kampala.</p><dl class="rc">${kv(R.out)}</dl><h3 style="margin:12px 0 4px;font-size:16px">Statements</h3><ul class="chk">${stHtml}</ul><h3 style="margin:12px 0 4px;font-size:16px">Project: ${esc(P)}</h3><dl class="rc" data-rc-project>${kv(proj)}</dl>`;
-  RC_TEXT=[`Report card: ${t.name}`,`As of ${kDate(now)} ${kTime(now)} Kampala`,...R.out.map(([k,v])=>`${k}: ${v}`),'Statements:',...R.stm.map(([sym,,stt,why])=>`  ${sym}: ${stt}${why&&stt!=='Not enough data'&&!Object.values(WC.OPERATORS).some(o=>o.ok===stt)?' ('+why+')':''}`),`Project: ${P}`,...proj.map(([k,v])=>`  ${k}: ${v}`)].join('\n')}
+  const PP=projPeople(ts,now,cal);
+  const ppHtml=`<h3 style="margin:12px 0 4px;font-size:16px">People on this project</h3><div class="scroll"><table class="vt" data-rc-people><thead><tr><th>Owner</th><th>Tasks (open)</th><th>Planned</th><th>Done</th><th>Left</th><th>Timed</th><th>Days (work days)</th><th>Estimated finish</th><th>Deadline</th><th>Margin</th></tr></thead><tbody>`+
+    PP.map(r=>`<tr data-rc-person="${esc(r.key)}"${r.key===''?' style="font-weight:600"':''}><th scope="row">${esc(r.name)}</th>${r.cells.map(([v,c])=>`<td${c?` style="color:${c}"`:''}>${esc(v)}</td>`).join('')}</tr>`).join('')+
+    `</tbody></table></div><p class="note">Per owner, from their tasks in this project. Planned, done and left are hours of standard work from Measure; timed is the clock on those tasks. Days count from their first project task's start. The finish comes from the schedule, where each owner works one task at a time across all their tasks, earliest deadline first; the whole project finishes when its last owner does. The deadline is the latest due date of their open tasks in the project.</p>`;
+  $('rcBody').innerHTML=`<p class="note" style="margin:0">As of ${esc(kDate(now))} ${kTime(now)} Kampala.</p><dl class="rc">${kv(R.out)}</dl><h3 style="margin:12px 0 4px;font-size:16px">Statements</h3><ul class="chk">${stHtml}</ul><h3 style="margin:12px 0 4px;font-size:16px">Project: ${esc(P)}</h3><dl class="rc" data-rc-project>${kv(proj)}</dl>${ppHtml}`;
+  RC_TEXT=[`Report card: ${t.name}`,`As of ${kDate(now)} ${kTime(now)} Kampala`,...R.out.map(([k,v])=>`${k}: ${v}`),'Statements:',...R.stm.map(([sym,,stt,why])=>`  ${sym}: ${stt}${why&&stt!=='Not enough data'&&!Object.values(WC.OPERATORS).some(o=>o.ok===stt)?' ('+why+')':''}`),`Project: ${P}`,...proj.map(([k,v])=>`  ${k}: ${v}`),
+    'People on this project:',...PP.map(r=>`  ${r.name}: ${r.cells.map(([v],i)=>PP_HEAD[i]+' '+v).join('; ')}`)].join('\n')}
+// People on a project: per owner, hours planned, done and left (standard work from Measure), time on the clock, days since their
+// first project task started, and the estimated finish from the schedule against the latest due date of their open project tasks.
+const PP_HEAD=['tasks (open)','planned','done','left','timed','days (work days)','estimated finish','deadline','margin'];
+function projPeople(ts,now,cal){
+  const row=(key,name,list)=>{const TT=list.map(x=>[x,taskTime(x,now,cal)]),open=TT.filter(([x])=>x.status!=='Done');
+    let plan=0,done=0,left=0,timed=0,unknown=0;for(const[x,T]of TT){try{plan+=wvCalc(x,+x.target||0).H;done+=wvCalc(x,Math.min(+x.done||0,+x.target||0)).H}catch(e){}timed+=T.spentH;if(x.status!=='Done'){if(T.leftH==null)unknown++;else left+=T.leftH}}
+    const starts=list.map(x=>x.start).filter(Boolean).sort(),el=starts.length?WC.elapsedSince(starts[0],now,cal):{valid:false};
+    const fins=open.map(([,T])=>T.est&&T.est.valid?T.est.finish:null),all=open.length>0&&fins.every(Number.isFinite),fin=all?Math.max(...fins):null;
+    const dues=open.map(([x])=>x.due).filter(Boolean).sort(),due=dues.length?dues[dues.length-1]:null,dl=due?WC.kampalaMs(due,cal.end):null;
+    const slack=fin!=null&&dl!=null?(fin<=dl?WC.workingHoursBetween(fin,dl,cal):-WC.workingHoursBetween(dl,fin,cal)):null;
+    const finTxt=!open.length?'All done':unknown?`${unknown} open task${unknown===1?' has':'s have'} no estimate`:fin==null?'Set the work in Measure to estimate':`${kDate(fin)} ${kTime(fin)}`;
+    return{key,name,fin,cells:[[`${list.length} (${open.length})`],[dur(plan)],[dur(done)],[dur(left)+(unknown?` + ${unknown} unknown`:'')],[timed?dur(timed):'—'],
+      [el.valid&&el.started?`${el.calendarDays} (${el.workdays})`:el.valid?`starts ${fd(starts[0])}`:'—'],[finTxt,slack!=null&&slack<0?'var(--bad)':''],[due?fd(due):'—'],
+      [slack==null?'—':slack>=0?`${dur(slack)} to spare`:`${dur(-slack)} late`,slack==null?'':slack>=0?'var(--ok)':'var(--bad)']]}};
+  const owners=[...new Set(ts.map(x=>String(x.owner||'No owner')))].sort();
+  const rows=owners.map(o=>row(o,o,ts.filter(x=>String(x.owner||'No owner')===o)));
+  const total=row('','Whole project',ts),working=rows.filter(r=>r.cells[0][0].indexOf('(0)')<0);
+  if(working.length&&working.every(r=>r.fin!=null)){const last=working.reduce((a,b)=>b.fin>a.fin?b:a);total.cells[6]=[`${kDate(last.fin)} ${kTime(last.fin)} · last: ${last.name}`,total.cells[6][1]]}
+  return rows.concat([total])}
 $('rcCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(RC_TEXT);toast('Report card copied as text.')}catch(e){toast('Copy is blocked here: select the report and copy it.')}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cksel],[data-ckd],[data-ckxdel]');if(!b||!$('ckMonth'))return;
   if(b.dataset.cksel){st.sel=+b.dataset.cksel;render()}

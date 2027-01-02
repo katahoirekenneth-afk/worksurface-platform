@@ -32,6 +32,15 @@ const files=new Map([['/','index.html'],['/framework-contract.js','framework-con
    const rc=await page.locator('#rcBody').textContent();
    assert.match(rc,/As of Wed, 30\/12\/2026 10:00 Kampala/);assert.match(rc,/Time since start6 days, 3 work days/);
    assert.match(rc,/coτ/);assert.match(rc,/Project:/);assert.doesNotMatch(rc,/°|score/i);
+   // People on this project: per owner, hours planned, done and left, days since their first project task, finish and deadline.
+   const ppl=await page.locator('[data-rc-person]').evaluateAll(r=>r.map(x=>[x.getAttribute('data-rc-person'),[...x.children].map(c=>c.textContent)]));
+   assert.deepEqual(ppl.map(r=>r[0]),['Facilities','Stores lead','']);
+   const sl=ppl[1][1];
+   assert.deepEqual([sl[1],sl[6],sl[8]],['1 (1)','6 (3)','01/01/2027']);
+   assert.match(sl[7],/Wed, 30\/12\/2026 14:1\d/,'3 h 11 m of standard work from 10:00: 3 h before the break, the rest after 14:00');
+   assert.match(sl[9],/to spare/);
+   assert.match(ppl[2][1][7],/ · last: Facilities$/,'the project finishes when its last owner does');
+   assert.match(await page.locator('#rcBody').textContent(),/People on this project/);
    // Work calendar: add Saturday, then a holiday; every countdown follows.
    await page.locator('[data-ckday-w="6"]').check();
    assert.match(await page.locator('#ckCalNote').textContent(),/8 working hours a day, 48 a week/);
