@@ -998,10 +998,45 @@ const SAMPLE=[
  {name:'Warehouse layout redesign',owner:'Facilities',status:'Blocked',stage:3,start:off(-12),due:off(10),done:0.6,target:1,cost:150000,value:120000,missing:['Racking supplier quotes']}];
 const KEY='wsplat-v1';
 let st={reviews:null,tasks:SAMPLE.map((t,i)=>({...t,id:i+1,sample:true})),next:7,sel:1,tab:'tasks',norms:{region:'UG',tone:'plain',max:20,owner:true},notes:[],seen:{},doc:'',tpl:'status',kb:'desk',kstat:{},sort:null,ledger:[],cat:[],catN:1,lmetric:'xi',libF:'all'};
-try{let s=JSON.parse(localStorage.getItem(KEY));if(!s){const d=JSON.parse(localStorage.getItem('wsdesk-v1'));if(d&&Array.isArray(d.tasks))s=d}if(s&&Array.isArray(s.tasks))st={...st,...s}}catch(e){}
+// Inside the employee portal (same origin, in the portal's frame) the tasks come live from the portal: Firebase,
+// under the portal's rules. Edits go back through the portal, and this browser keeps only view settings and the timer.
+// As the standalone app or the artifact nothing changes.
+const HOST=(()=>{try{return window.parent!==window&&parent.location.origin===location.origin}catch(e){return false}})();
+const HOST_KEY='wsplat-host-v1',HOST_PREFS=['tab','sel','norms','kb','tpl','sort','lmetric','libF'],HOST_FIELDS=['status','stage','done','missing','hoursLeft'];
+// Tabs whose feature already lives in the portal open the portal's screen instead, so nothing is done twice.
+const HOST_LINK={tasks:['my-work','My work'],board:['my-work','My work'],field:['measurement-dynamics','11D Radar & value'],dynamics:['measurement-dynamics','11D Radar & value'],std:['standards-pilot','Standards & pilots'],start:['account','Account & organization']};
+const HOST_ROLE={operator:'Employee',reviewer:'Team leader',manager:'Administrator',owner:'Executive'};
+let HS=null,SAVED=null,HOST_PRE=null;const hostBase=new Map();
+try{let s=JSON.parse(localStorage.getItem(KEY));if(!s){const d=JSON.parse(localStorage.getItem('wsdesk-v1'));if(d&&Array.isArray(d.tasks))s=d}if(s&&Array.isArray(s.tasks))SAVED=s}catch(e){}
+if(SAVED)st={...st,...SAVED};
+if(HOST){try{const p=JSON.parse(localStorage.getItem(HOST_KEY))||{};for(const k of HOST_PREFS)if(p[k]!==undefined)st[k]=p[k]}catch(e){}}
+// The bridge (same origin only).
+function hostLive(){return HOST&&!!HS&&HS.live===true}
+function hostPost(m){try{parent.postMessage(m,location.origin)}catch(e){}}
+// A portal task id (Firestore, text) becomes a stable number, so selections and the timer survive a reload.
+function hostNum(id){let h=2166136261;for(const c of String(id)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return 1e6+(h>>>0)%9e8}
+const hostPick=t=>JSON.stringify(Object.fromEntries(HOST_FIELDS.map(k=>[k,t[k]??null])));
+function fromHost(h){const day=v=>typeof v==='string'?v.slice(0,10):'';const num=(v,d)=>Number.isFinite(+v)&&v!==null&&v!==''?+v:d;
+  return {id:hostNum(h.id),hostId:String(h.id),name:String(h.title||'Untitled task'),owner:String(h.assigneeName||h.department||''),status:['Not started','In progress','Blocked','Done'].includes(h.status)?h.status:'Not started',
+    stage:Number.isInteger(h.stage)&&h.stage>=0&&h.stage<=6?h.stage:0,start:day(h.createdAtIso),arrived:day(h.createdAtIso),due:day(h.dueDate),done:num(h.done,0),target:num(h.target,1)||1,unit:String(h.unit||''),
+    cost:num(h.budgetUgx,0),value:num(h.valueUgx,0),missing:Array.isArray(h.missing)?h.missing.map(String):[],hoursLeft:num(h.hoursLeft,null),hoursEstimate:num(h.hoursEstimate,null),project:String(h.projectName||''),department:String(h.department||''),live:true}}
+// Changes made here go back to the portal, which saves them under its rules and sends the tasks again.
+function hostSync(){for(const t of st.tasks){if(!t.hostId)continue;const now=hostPick(t),was=hostBase.get(t.hostId);if(now===was)continue;
+  const b=JSON.parse(was||'{}'),patch={};for(const k of HOST_FIELDS)if(JSON.stringify(t[k]??null)!==JSON.stringify(b[k]??null))patch[k]=t[k]??null;
+  hostBase.set(t.hostId,now);hostPost({type:'ws-host-task-update',v:1,id:t.hostId,name:t.name,patch})}}
+function hostBar(){let el=$('hostBar');if(!el){el=document.createElement('div');el.id='hostBar';el.setAttribute('role','status');el.className='note';el.style.cssText='margin:0 0 10px;padding:8px 12px;border:1px solid var(--line,#8884);border-radius:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between';document.querySelector('header').prepend(el)}
+  if(!hostLive()){el.innerHTML=`<span>Not signed in to the portal: these records stay in this browser only, as in the standalone app.</span>`;return}
+  const u=HS.user||{};el.innerHTML=`<span><b>${esc(u.name||'Signed in')}</b>${u.role?' · '+esc(HOST_ROLE[u.role]||u.role):''}${u.org?' · '+esc(u.org):''} · ${st.tasks.length} live task${st.tasks.length===1?'':'s'} from the portal. This browser keeps only your view settings, the timer and the planner’s learned settings.</span><button type="button" id="hostForget">Forget settings</button>`;
+  $('hostForget').onclick=()=>{try{localStorage.removeItem(HOST_KEY);localStorage.removeItem('ws-timer')}catch(e){}toast('View settings and the timer are cleared from this browser.')};
+  document.querySelectorAll('.tabs [data-tab]').forEach(b=>{const l=HOST_LINK[b.dataset.tab];if(!l||b.dataset.hostLink)return;b.dataset.hostLink=l[0];b.title='Opens '+l[1]+' in the portal';b.setAttribute('aria-label',b.textContent.trim()+', opens '+l[1]+' in the portal');b.insertAdjacentHTML('beforeend','<span aria-hidden="true"> ↗</span>')});
+  // Theatre mode is the outlook for leads: team leaders, administrators and executives.
+  const lead=['reviewer','manager','owner'].includes(u.role);if($('thOpen'))$('thOpen').hidden=!lead}
+function hostFallback(){HS={live:false};if(HOST_PRE)Object.assign(st,JSON.parse(HOST_PRE));hostBar();renderGrid();render()}
 st.tasks.forEach(t=>{if(t.arrived===undefined)t.arrived='';if(!Number.isInteger(t.stage)||t.stage<0||t.stage>6)t.stage=0;if(!Array.isArray(t.missing))t.missing=[];if(t.sample===undefined&&Number.isInteger(t.id)&&t.id>=1&&t.id<=SAMPLE.length&&t.name===SAMPLE[t.id-1].name&&!t.ops)t.sample=true});if(!Array.isArray(st.ledger))st.ledger=[];if(!Array.isArray(st.cat))st.cat=[];
 if(!Array.isArray(st.reviews)){const tt=st.tasks;st.reviews=[{task:(tt[2]||{}).name||'',taskId:(tt[2]||{}).id,date:off(-7),rating:4,by:'Accounts',good:'Invoices arrived on time.',change:'Batch smaller suppliers together.',err:-1},{task:(tt[1]||{}).name||'',taskId:(tt[1]||{}).id,date:off(-4),rating:2,by:'Dispatch',good:'Riders logged trips daily.',change:'Allow time for missing statements.',err:4},{task:(tt[0]||{}).name||'',taskId:(tt[0]||{}).id,date:off(-2),rating:3,by:'Stores lead',good:'Count sheets were ready.',change:'Start the cold room earlier in the day.',err:1}]}
-const save=()=>{let n;try{n=CLK.now()}catch(e){n=Date.now()}st.tasks.forEach(t=>{if(t.arrived===undefined)t.arrived=WC.kampalaDay(n)});try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}push()};
+const save=()=>{let n;try{n=CLK.now()}catch(e){n=Date.now()}st.tasks.forEach(t=>{if(t.arrived===undefined)t.arrived=WC.kampalaDay(n)});// Inside the portal the app's own records are never written (not even before the portal answers: the full-screen page
+// shares this storage), unless the portal has said nobody is signed in.
+if(HOST&&!(HS&&HS.live===false)){try{localStorage.setItem(HOST_KEY,JSON.stringify(Object.fromEntries(HOST_PREFS.map(k=>[k,st[k]]))))}catch(e){}hostSync()}else{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}push()};
 const N=()=>st.norms,fd=s=>{const d=parse(s);if(!d)return'';return N().region==='UG'?`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`:iso(d)};
 const ugx=n=>'UGX '+Math.round(+n||0).toLocaleString('en-GB'),pct=x=>Math.round(x*100)+'%';
 const sel=()=>st.tasks.find(t=>t.id===st.sel)||st.tasks[0];
@@ -1185,7 +1220,7 @@ function renderLib(){const t=sel();if(!t)return;const sp=stepOf(t),r=ROWS[sp];$(
 const tagHere=()=>{const t=sel(),sp=stepOf(t);return{taskId:t.id,stage:t.stage,corner:ROWS[sp].corner,step:sp}};
 const human=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
 
-function render(){clockWatch();if(st.tab==='keys')st.tab='editor';trackHist();{const o=st.org,el=$('orgTag');el.hidden=!(o&&o.name);if(o&&o.name)el.textContent=o.name+(o.isic?' · ISIC '+o.isic:'')+(o.district?' · '+o.district:'')}document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==st.tab);document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab===st.tab);b.setAttribute('aria-selected',b.dataset.tab===st.tab)});
+function render(){if(hostLive()&&HOST_LINK[st.tab])st.tab='orbit';clockWatch();if(st.tab==='keys')st.tab='editor';trackHist();{const o=st.org,el=$('orgTag');el.hidden=!(o&&o.name);if(o&&o.name)el.textContent=o.name+(o.isic?' · ISIC '+o.isic:'')+(o.district?' · '+o.district:'')}document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==st.tab);document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab===st.tab);b.setAttribute('aria-selected',b.dataset.tab===st.tab)});
   $('nRegion').value=N().region;$('nTone').value=N().tone;$('nMax').value=N().max;$('nOwner').checked=!!N().owner;
   scan();renderNext();if(st.tab==='tasks'&&!$('grid').contains(document.activeElement))renderGrid();if(st.tab==='editor'){renderEditor();renderKb()}if(st.tab==='sphere')renderSphere();
   if(st.tab==='board')renderBoard();if(st.tab==='orbit')renderOrbit();if(st.tab==='ladder')drawLadder();if(st.tab==='library')renderLib();if(st.tab==='measure')renderMeasure();if(st.tab==='calendar')renderCalendar();if(st.tab==='economy')renderEconomy();if(st.tab==='value')renderValue();if(st.tab==='plan')renderPlan();if(st.tab==='std')renderStd();if(st.tab==='dynamics')renderDynamics();if(st.tab==='switch'){renderSB();renderOps()}if(st.tab==='start')renderStart();
@@ -1422,7 +1457,7 @@ const selectTask=id=>{st.sel=+id;render()};
 // After a tab change, bring the tab bar to the top of the screen: on phones and short windows the new tab's content
 // starts below the header and the next-step card, so the switch looked as if nothing had happened.
 function showTab(){const n=document.querySelector('.tabs');if(!n)return;const y=n.getBoundingClientRect().top+scrollY-8;if(scrollY<y-2&&n.getBoundingClientRect().bottom+160>innerHeight||scrollY>y+2)scrollTo({top:y,behavior:'smooth'})}
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){st.tab=b.dataset.tab;render();b.scrollIntoView({block:'nearest',inline:'nearest'});showTab()}});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b&&hostLive()&&HOST_LINK[b.dataset.tab]){hostPost({type:'ws-host-navigate',v:1,node:HOST_LINK[b.dataset.tab][0]});return}if(b){st.tab=b.dataset.tab;render();b.scrollIntoView({block:'nearest',inline:'nearest'});showTab()}});
 $('nextBar').addEventListener('click',e=>{if(e.target.id==='doNext'){const t=sel();if(t)doAct(t,nextStep(t).act)}});
 $('bellBtn').addEventListener('click',()=>{const d=$('drawer');d.hidden=!d.hidden;$('bellBtn').setAttribute('aria-expanded',!d.hidden);if(!d.hidden){st.notes.forEach(n=>n.read=true);setTimeout(()=>{renderNotes();save()},1500)}});
 $('readAll').addEventListener('click',()=>{st.notes.forEach(n=>n.read=true);renderNotes();save()});
@@ -3202,6 +3237,22 @@ $('shareTaskSummary').addEventListener('click',async()=>{
   $('shareTaskNotice').textContent='Local draft snapshot shared. Open Mission control; all source tasks and evidence remain unchanged.';
  }catch(e){$('shareTaskNotice').textContent='Snapshot unavailable: '+e.message}
 });
+// ---- Inside the employee portal: start the bridge (functions next to HOST above) ----
+if(HOST){
+  // The app's own records wait aside until the portal answers: back if nobody is signed in, never shown beside live tasks.
+  HOST_PRE=JSON.stringify({tasks:st.tasks,reviews:st.reviews,ledger:st.ledger,notes:st.notes,sel:st.sel});st.tasks=[];
+  // Read-only view for the portal and its tests (the same-origin portal can read this frame anyway).
+  window.wsHostState=()=>({live:hostLive(),tab:st.tab,sel:st.sel,tasks:st.tasks.map(t=>({name:t.name,owner:t.owner,project:projOf(t),hostId:t.hostId||null,done:t.done}))});
+  window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||!e.data||e.data.v!==1)return;const m=e.data;
+    if(m.type==='ws-host-session'){if(!m.live){if(!HS||HS.live)hostFallback();return}
+      if(!hostLive()){st.reviews=[];st.ledger=[];st.notes=[]}
+      HS={live:true,user:m.user||{}};const ts=(Array.isArray(m.tasks)?m.tasks:[]).map(fromHost);hostBase.clear();ts.forEach(t=>hostBase.set(t.hostId,hostPick(t)));
+      st.tasks=ts;if(!ts.some(t=>t.id===st.sel))st.sel=ts[0]?ts[0].id:null;hostBar();render()}
+    else if(m.type==='ws-host-error')toast(String(m.message||'The portal did not accept that change.'))});
+  hostPost({type:'ws-host-hello',v:1});
+  setTimeout(()=>{if(!HS)hostFallback()},3000);
+}
+
 renderGrid();render();
 }
 </script>

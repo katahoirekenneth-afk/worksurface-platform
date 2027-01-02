@@ -668,3 +668,26 @@ Merged by the owner (PR #13) and updated in the artifact: `index.html`, `calc-co
 - Only `calc-core.js` time functions are used (`elapsedSince`, `kampalaMs`, `workingHoursBetween`); no new formula.
 - Matches the employee portal's project People view (hourly job), which uses each member's share of working time.
 - Tests: `tests/browser-calendar.cjs` checks the rows, the finish (3 h 11 m from 10:00: 14:10) and the last-owner rule, at 400 px and 1280 px.
+
+## Artifact 1798889848-e968 (02/01/2027): Inside the employee portal
+- When the page runs in the employee portal's Workbench frame (same origin), it connects to the portal. On its own, as the full-screen page or as the artifact (another origin), nothing changes and no message is sent.
+- Messages (each with `v: 1`, checked for the portal's origin and window):
+  - `ws-host-hello`: the app asks for the session;
+  - `ws-host-session`: the signed-in person, their role and their live tasks, or `live: false`;
+  - `ws-host-task-update`: changes made in the app, limited to status, stage, done, missing items and hours left;
+  - `ws-host-navigate`: open a portal screen;
+  - `ws-host-error`: the portal refused a change.
+- Signed in: the app works on the live tasks. Changes go back to the portal, which saves them under its rules and sends the tasks again.
+- Six tabs the portal already has open its screen instead, marked ↗:
+  - Tasks and Board open My work;
+  - 11 dimensions and Dynamics open 11D Radar & value;
+  - Standards opens Standards & pilots;
+  - Start opens Account & organization.
+- Theatre mode (the outlook for leads) shows for team leaders, administrators and executives.
+- Storage: inside the portal, the app's own records (`wsplat-v1`) are never written, not even before the portal answers. The full-screen page shares that storage. The browser keeps only view settings (`wsplat-host-v1`), the timer and the planner's learned settings. A "Forget settings" button clears them.
+- Not signed in, the app uses its own records as on its own.
+- Tests: `tests/browser-host.cjs`, with a stand-in portal at 400 px and 1280 px, covers:
+  - live tasks, linked tabs, an update sent back, a refusal shown and a foreign message ignored;
+  - nothing stored but settings, with no overflow;
+  - the lead and not-signed-in cases;
+  - another site embedding the app getting no bridge.
