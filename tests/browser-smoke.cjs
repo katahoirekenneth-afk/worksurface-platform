@@ -6,7 +6,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const files = new Map([['/','index.html'],['/calc-core.js','calc-core.js'],['/economy/economy-core.js','economy/economy-core.js'],['/economy/feed.json','economy/feed.json'],['/economy/rates.json','economy/rates.json'],['/economy/tenders.json','economy/tenders.json'],['/ladder-core.js','ladder-core.js'],['/integrity-core.js','integrity-core.js'],['/framework-contract.js','framework-contract.js'],['/dynamics-core.js','dynamics-core.js'],['/v2/web/workfield.js','v2/web/workfield.js'],['/v2/web/theme.js','v2/web/theme.js'],['/v2/web/gux.css','v2/web/gux.css'],['/gux-legacy.js','gux-legacy.js'],['/gux-legacy.css','gux-legacy.css']]);
+const files = new Map([['/','index.html'],['/calc-core.js','calc-core.js'],['/economy/economy-core.js','economy/economy-core.js'],['/economy/feed.json','economy/feed.json'],['/economy/rates.json','economy/rates.json'],['/economy/tenders.json','economy/tenders.json'],['/ladder-core.js','ladder-core.js'],['/integrity-core.js','integrity-core.js'],['/framework-contract.js','framework-contract.js'],['/dynamics-core.js','dynamics-core.js'],['/axis-core.js','axis-core.js'],['/regression-core.js','regression-core.js'],['/org-report-core.js','org-report-core.js'],['/linkage-core.js','linkage-core.js'],['/v2/web/workfield.js','v2/web/workfield.js'],['/v2/web/theme.js','v2/web/theme.js'],['/v2/web/gux.css','v2/web/gux.css'],['/gux-legacy.js','gux-legacy.js'],['/gux-legacy.css','gux-legacy.css']]);
 (async () => {
   const server = http.createServer((req,res) => {
     const f = files.get(new URL(req.url,'http://localhost').pathname);

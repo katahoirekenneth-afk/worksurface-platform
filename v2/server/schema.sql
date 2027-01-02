@@ -87,3 +87,16 @@ CREATE TABLE IF NOT EXISTS field_measurements(
 CREATE INDEX IF NOT EXISTS field_measurements_task ON field_measurements(org_id,task_id,version,axis);
 CREATE TRIGGER IF NOT EXISTS field_measurements_no_update BEFORE UPDATE ON field_measurements BEGIN SELECT RAISE(ABORT,'Work field measurement append only'); END;
 CREATE TRIGGER IF NOT EXISTS field_measurements_no_delete BEFORE DELETE ON field_measurements BEGIN SELECT RAISE(ABORT,'Work field measurement append only'); END;
+-- Operations state weekly records (USER FRAMEWORK — PROVISIONAL). One row per scope and week, taken when the week closes.
+-- Append-only: a correction is a new row with corrects_id and a reason. Organization totals are calculated, never stored here.
+CREATE TABLE IF NOT EXISTS axis_weeks(
+  id TEXT PRIMARY KEY, org_id TEXT NOT NULL, scope_type TEXT NOT NULL CHECK(scope_type IN ('task group','project','file folder','team')),
+  scope TEXT NOT NULL, week TEXT NOT NULL, arrived REAL NOT NULL CHECK(arrived>=0), queued REAL NOT NULL CHECK(queued>=0),
+  active REAL NOT NULL CHECK(active>=0), held REAL NOT NULL CHECK(held>=0), capacity REAL NOT NULL CHECK(capacity>=0),
+  queue_allowed REAL NOT NULL CHECK(queue_allowed>=0), complete INTEGER NOT NULL CHECK(complete IN (0,1)), reason TEXT NOT NULL,
+  corrects_id TEXT, source TEXT NOT NULL, actor_id TEXT NOT NULL, created_at TEXT NOT NULL,
+  FOREIGN KEY(org_id) REFERENCES orgs(id)
+) STRICT;
+CREATE INDEX IF NOT EXISTS axis_weeks_scope ON axis_weeks(org_id,scope_type,scope,week);
+CREATE TRIGGER IF NOT EXISTS axis_weeks_no_update BEFORE UPDATE ON axis_weeks BEGIN SELECT RAISE(ABORT,'Weekly record append only'); END;
+CREATE TRIGGER IF NOT EXISTS axis_weeks_no_delete BEFORE DELETE ON axis_weeks BEGIN SELECT RAISE(ABORT,'Weekly record append only'); END;

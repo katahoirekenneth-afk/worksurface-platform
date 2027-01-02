@@ -74,6 +74,8 @@ function createApp({dbFile=':memory:',setupToken='',publicOrigin=null,apiKey='',
       if(method==='POST'&&memberMatch)return send(res,200,store.memberStatus(user,memberMatch[1],await body(req)));
       if(method==='POST'&&route==='/departments')return send(res,201,store.addDepartment(user,await body(req)));
       if(method==='POST'&&route==='/department-teams')return send(res,201,store.assignDepartment(user,await body(req)));
+      if(method==='POST'&&route==='/axis-weeks')return send(res,201,store.recordAxisWeek(user,await body(req)));
+      if(method==='GET'&&route==='/axis-weeks')return send(res,200,{records:store.axisWeeks(user)});
       if(method==='POST'&&route==='/teams')return send(res,201,store.addTeam(user,await body(req)));
       if(method==='POST'&&route==='/projects')return send(res,201,store.addProject(user,await body(req)));
       if(method==='POST'&&route==='/tasks')return send(res,201,store.addTask(user,await body(req)));
