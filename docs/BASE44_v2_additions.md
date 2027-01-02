@@ -648,9 +648,9 @@ Add a static welcome page, searchable master index, fourteen feature guides and 
 - First list checked 01/01/2027: 10 tenders, 1 official (UEGCL Isimba floating solar owner's engineer), 9 leads.
 - Tests: `validateTenders` in `economy/economy-core.js`; three new checks in `tests/economy-calculators.test.cjs`; `tests/browser-economy.cjs` covers the card at 400 and 1280 px.
 
-## Branch claude/operations-state (02/01/2027): Operations state, Stage A
+## Artifact 1798876861-0d30 (02/01/2027): Operations state, Stage A
 
-Not yet on `main` or the artifact; waiting for the owner's review.
+Merged by the owner (PR #13) and updated in the artifact: `index.html`, `calc-core.js`, `framework-contract.js` and the new `axis-core.js`, `regression-core.js`, `org-report-core.js`, `linkage-core.js`.
 - Switchboard: the chain card is now "Value chain" (same formulas). New "Operations state" card: this week's state for the organization and each team from live tasks, options for a lead, weekly record, organization report with a source and path on every line, regression with x/y/z pickers, and the 24-state console in sample mode.
 - New modules: `axis-core.js`, `regression-core.js`, `org-report-core.js`, `linkage-core.js`. New in `calc-core.js`: `hoursLeft`, `weekOf`, `axisWeek`. New notation keys `axis_input`, `axis_buffer`, `axis_load`, `axis_limit`.
 - Weekly record in the browser at the week's close; v2 server table `axis_weeks` (append-only, owners only, audited).
